@@ -1,0 +1,29 @@
+# Godot 4
+.godot/
+*.translation
+export_presets.cfg
+export_credentials.cfg
+.mono/
+data_*/
+mono_crash.*.json
+
+# Build / xuất bản
+build/
+*.apk
+*.aab
+*.ipa
+*.xcarchive
+
+# Riêng tư: ghi chú, khoá, môi trường
+notes/
+.env
+*.key
+*.keystore
+*.p12
+*.mobileprovision
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,8 @@
+# Chuẩn hóa xuống dòng
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.glb binary
+*.gltf text
+*.ogg binary
+*.wav binary
