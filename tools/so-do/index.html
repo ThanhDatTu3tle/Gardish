@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ cấp quán Gardish</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Sơ đồ cấp quán</h1>
+  <p class="sub">Từ quốc gia tới dòng quán, hạng quán và chợ nguyên liệu. Dùng bộ lọc để thu gọn. Dòng cam là xe bánh mì, ô vàng là mục mới, nét đứt là chưa có hoặc chưa quyết.</p>
+
+  <section class="filters" aria-label="Bộ lọc">
+    <div class="fgroup"><span class="flabel">Quốc gia</span><div id="f-country" class="chips"></div></div>
+    <div class="fgroup"><span class="flabel">Hạng</span><div id="f-rank" class="chips"></div></div>
+    <div class="fgroup"><span class="flabel">Loại</span><div id="f-kind" class="chips"></div></div>
+    <div class="fgroup"><span class="flabel">Chỉ hiện</span><div id="f-flag" class="chips"></div></div>
+    <div class="fgroup grow"><label class="flabel" for="q">Tìm</label><input id="q" type="search" placeholder="vd: cà phê, ramen, chợ..."></div>
+    <button id="reset" type="button" class="reset">Xóa lọc</button>
+  </section>
+  <p id="count" class="count" aria-live="polite"></p>
+
+  <div id="board"></div>
+
+  <div class="note"><b>Chỗ lệch giữa ý đã chốt và code.</b> <span id="mismatch"></span></div>
+  <h2>Các điểm cần chốt</h2>
+  <ol class="q" id="questions"></ol>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

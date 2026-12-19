@@ -1,0 +1,9 @@
+{
+  "_doc": "Loại bàn. Giá 🟡 theo code cũ (bàn đơn mới thêm). Số bàn tối đa theo tier nằm ở tiers.json.",
+  "kinds": [
+    { "id": "single", "seats": 1, "cost": 150 },
+    { "id": "pair", "seats": 2, "cost": 250 },
+    { "id": "four", "seats": 4, "cost": 450 },
+    { "id": "six", "seats": 6, "cost": 800 }
+  ]
+}

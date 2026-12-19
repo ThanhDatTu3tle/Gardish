@@ -1,0 +1,5 @@
+[
+  { "id": "vn", "name": "country.vn", "flag": "🇻🇳", "early_access": true },
+  { "id": "jp", "name": "country.jp", "flag": "🇯🇵", "early_access": false },
+  { "id": "kr", "name": "country.kr", "flag": "🇰🇷", "early_access": false }
+]

@@ -1,0 +1,19 @@
+[
+  { "id": 0, "rank": 1, "name": "tier.0", "helpers_max": 0, "tables": { "six": 0, "four": 1, "pair": 2, "single": 0 }, "requires": {} },
+  { "id": 1, "rank": 2, "name": "tier.1", "helpers_max": 1, "tables": { "six": 0, "four": 2, "pair": 2, "single": 0 },
+    "requires": {}, "gifts": { "tables": { "four": 1 } } },
+  { "id": 2, "rank": 2, "name": "tier.2", "helpers_max": 2, "tables": { "six": 0, "four": 2, "pair": 3, "single": 2 },
+    "requires": { "level": 20, "pay": 2000, "lots": 1, "helpers": 1 },
+    "gifts": { "staff": { "shipper": 1 } }, "unlocks": ["orders", "farm"], "kitchen_max": 2, "shippers_max": 1,
+    "modifiers": { "traffic": 1.1 } },
+  { "id": 3, "rank": 2, "name": "tier.3", "helpers_max": 3, "tables": { "six": 1, "four": 2, "pair": 4, "single": 2 },
+    "requires": { "level": 30, "pay": 4000, "lots": 2, "helpers": 2, "tables_full": true },
+    "gifts": { "staff": { "cashier": 1 } }, "unlocks": ["online_orders"], "kitchen_max": 3, "shippers_max": 2,
+    "modifiers": { "traffic": 1.2 } },
+  { "id": 4, "rank": 3, "name": "tier.4", "helpers_max": 3, "tables": { "six": 1, "four": 3, "pair": 5, "single": 2 },
+    "requires": {}, "gifts": { "tables": { "four": 1, "pair": 1 } }, "kitchen_max": 4, "shippers_max": 2,
+    "modifiers": { "traffic": 1.3 } },
+  { "id": 5, "rank": 3, "name": "tier.5", "helpers_max": 4, "tables": { "six": 2, "four": 3, "pair": 6, "single": 4 },
+    "requires": { "level": 40, "pay": 7000, "lots": 3, "helpers": 3, "tables_full": true }, "kitchen_max": 4, "shippers_max": 2,
+    "modifiers": { "traffic": 1.4 } }
+]

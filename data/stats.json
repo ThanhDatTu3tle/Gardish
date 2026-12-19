@@ -1,0 +1,10 @@
+{
+  "_doc": "Chỉ số nâng bằng tiền, mỗi sao mở thêm 1 bậc. Ủng / dụng cụ nông dân chờ câu 7 đợt 3.",
+  "max_level": 5,
+  "costs": [500, 1000, 2000, 4000, 8000],
+  "per_level": 0.08,
+  "upgradable": [
+    { "id": "waiter_speed", "name": "stat.waiter_speed" },
+    { "id": "cook_speed", "name": "stat.cook_speed" }
+  ]
+}

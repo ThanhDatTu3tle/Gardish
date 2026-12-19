@@ -1,0 +1,95 @@
+keys,vi,en
+country.vn,Việt Nam,Vietnam
+country.jp,Nhật Bản,Japan
+country.kr,Hàn Quốc,Korea
+line.vn_banhmi,Xe bánh mì,Bánh mì cart
+line.vn_hutieu,Xe hủ tiếu gõ,Hủ tiếu noodle cart
+line.vn_oc,Xe ốc dạo,Snail cart
+line.vn_cafe,Xe cà phê,Coffee cart
+line.jp_ramen,Xe mì ramen,Ramen cart
+line.jp_yakitori,Xe xiên nướng,Yakitori cart
+line.jp_takoyaki,Xe takoyaki,Takoyaki cart
+line.jp_cafe,Xe cà phê,Coffee cart
+line.kr_tteokbokki,Xe tokbokki,Tteokbokki cart
+line.kr_cafe,Xe cà phê,Coffee cart
+rank.1,Xe hàng rong,Street cart
+rank.2,Quán ăn,Eatery
+rank.3,Nhà hàng,Restaurant
+rank.1.market,Chợ cóc,Pop-up market
+rank.2.market,Chợ bình dân,Neighborhood market
+rank.3.market,Chợ đầu mối,Wholesale market
+tier.0,Xe lề đường,Sidewalk cart
+tier.1,Quán nhỏ,Small eatery
+tier.2,Tiệm ăn,Diner
+tier.3,Quán đông khách,Busy diner
+tier.4,Nhà hàng,Restaurant
+tier.5,Nhà hàng nổi tiếng,Famous restaurant
+kitchen.1,Bếp mặc định,Basic kitchen
+kitchen.2,Bếp đôi,Double kitchen
+kitchen.3,Bếp lớn,Big kitchen
+kitchen.4,Bếp công nghiệp,Industrial kitchen
+stat.waiter_speed,Tốc độ phục vụ,Service speed
+stat.cook_speed,Tốc độ nấu,Cooking speed
+staff.helper,Nhân viên phục vụ,Server
+staff.chef,Đầu bếp,Cook
+staff.shipper,Shipper,Delivery rider
+staff.cashier,Thu ngân,Cashier
+staff.gardener,Người làm vườn,Gardener
+staff.guard,Bảo vệ,Guard
+site.vn_corner,Góc ngã tư,Street corner
+site.vn_main_road,Mặt tiền đường lớn,Main road frontage
+site.vn_quiet_alley,Hẻm yên tĩnh,Quiet alley
+site.vn_near_market,Gần chợ,Near the market
+site.vn_near_school,Gần trường học,Near a school
+site.vn_canal,Ven kênh,Canal side
+site.vn_riverside,View sông,Riverside
+site.vn_seaside,View biển,Seaside
+site.vn_old_quarter,Phố cổ,Old quarter
+site.vn_downtown,Trung tâm,Downtown
+site.vn_lakeside,Ven hồ,Lakeside
+site.vn_new_town,Khu đô thị mới,New town
+season.spring,Mùa Xuân,Spring
+season.summer,Mùa Hạ,Summer
+season.autumn,Mùa Thu,Autumn
+season.winter,Mùa Đông,Winter
+weekday.mon,Thứ Hai,Monday
+weekday.tue,Thứ Ba,Tuesday
+weekday.wed,Thứ Tư,Wednesday
+weekday.thu,Thứ Năm,Thursday
+weekday.fri,Thứ Sáu,Friday
+weekday.sat,Thứ Bảy,Saturday
+weekday.sun,Chủ nhật,Sunday
+fest.xmas,Giáng sinh,Christmas
+fest.vn_tet,Tết Nguyên Đán,Lunar New Year (Tết)
+fest.vn_ram_gieng,Rằm tháng Giêng,First Full Moon
+fest.vn_gio_to,Giỗ Tổ Hùng Vương,Hùng Kings' Festival
+fest.vn_30_4,Lễ 30/4 - 1/5,Reunification & Labour Day
+fest.vn_doan_ngo,Tết Đoan Ngọ,Double Fifth Festival
+fest.vn_phao_hoa,Lễ hội pháo hoa,Fireworks Festival
+fest.vn_vu_lan,Lễ Vu Lan,Vu Lan Festival
+fest.vn_quoc_khanh,Quốc khánh 2/9,National Day
+fest.vn_trung_thu,Tết Trung thu,Mid-Autumn Festival
+fest.vn_ong_tao,Ông Công ông Táo,Kitchen Gods' Day
+fest.vn_tat_nien,Tất niên,Year-end Feast
+fest.jp_setsubun,Setsubun,Setsubun
+fest.jp_hinamatsuri,Hinamatsuri,Hinamatsuri (Girls' Day)
+fest.jp_hanami,Hanami,Hanami (Cherry Blossoms)
+fest.jp_golden_week,Golden Week,Golden Week
+fest.jp_tanabata,Tanabata,Tanabata
+fest.jp_hanabi,Lễ hội pháo hoa mùa hè,Summer Fireworks
+fest.jp_obon,Obon,Obon
+fest.jp_tsukimi,Tsukimi (ngắm trăng),Tsukimi (Moon Viewing)
+fest.jp_shichigosan,Shichi-Go-San,Shichi-Go-San
+fest.jp_omisoka,Ōmisoka (giao thừa),Ōmisoka (New Year's Eve)
+fest.jp_shogatsu,Shōgatsu (năm mới),Shōgatsu (New Year)
+fest.kr_seollal,Seollal (Tết),Seollal (Lunar New Year)
+fest.kr_daeboreum,Daeboreum (rằm tháng Giêng),Daeboreum (First Full Moon)
+fest.kr_cherry,Ngắm hoa anh đào,Cherry Blossom Season
+fest.kr_children,Ngày Thiếu nhi,Children's Day
+fest.kr_buddha,Phật đản,Buddha's Birthday
+fest.kr_dano,Dano,Dano
+fest.kr_boknal,Boknal,Boknal (Hottest Days)
+fest.kr_chuseok,Chuseok,Chuseok
+fest.kr_hangul,Ngày chữ Hangul,Hangul Day
+fest.kr_kimjang,Kimjang (muối kim chi),Kimjang (Kimchi Making)
+fest.kr_dongji,Dongji (đông chí),Dongji (Winter Solstice)

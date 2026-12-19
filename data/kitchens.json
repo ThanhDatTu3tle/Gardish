@@ -1,0 +1,6 @@
+[
+  { "id": 1, "name": "kitchen.1", "chefs": 2, "pass_slots": 6, "requires": {} },
+  { "id": 2, "name": "kitchen.2", "chefs": 3, "pass_slots": 8, "requires": { "tier": 2, "level": 22, "pay": 1000 } },
+  { "id": 3, "name": "kitchen.3", "chefs": 4, "pass_slots": 10, "requires": { "tier": 3, "level": 33, "pay": 2000 } },
+  { "id": 4, "name": "kitchen.4", "chefs": 6, "pass_slots": 12, "requires": { "tier": 4, "level": 44, "pay": 4000 } }
+]

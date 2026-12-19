@@ -27,3 +27,6 @@ notes/
 Thumbs.db
 .vscode/
 .idea/
+
+# Bản dịch sinh ra khi Godot import i18n/*.csv
+i18n/*.translation

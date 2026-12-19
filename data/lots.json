@@ -1,0 +1,9 @@
+{
+  "_doc": "Ô đất hoang: mở từ hạng Quán ăn. Giá theo code cũ 🟡, cỡ ô tính sau.",
+  "min_rank": 2,
+  "lots": [
+    { "id": 1, "cost": 200 },
+    { "id": 2, "cost": 500 },
+    { "id": 3, "cost": 900 }
+  ]
+}

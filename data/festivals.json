@@ -1,0 +1,43 @@
+{
+  "_doc": "Lịch lễ từng nước (mục 2.2). season 0..3, day 1..21. Hiệu ứng 🟡 chờ câu 6 đợt 3.",
+  "festivals": [
+    { "id": "vn_tet", "country": "vn", "season": 0, "day": 1, "name": "fest.vn_tet" },
+    { "id": "vn_ram_gieng", "country": "vn", "season": 0, "day": 4, "name": "fest.vn_ram_gieng" },
+    { "id": "vn_gio_to", "country": "vn", "season": 0, "day": 17, "name": "fest.vn_gio_to" },
+    { "id": "vn_30_4", "country": "vn", "season": 0, "day": 20, "name": "fest.vn_30_4" },
+    { "id": "vn_doan_ngo", "country": "vn", "season": 1, "day": 8, "name": "fest.vn_doan_ngo" },
+    { "id": "vn_phao_hoa", "country": "vn", "season": 1, "day": 12, "name": "fest.vn_phao_hoa" },
+    { "id": "vn_vu_lan", "country": "vn", "season": 2, "day": 4, "name": "fest.vn_vu_lan" },
+    { "id": "vn_quoc_khanh", "country": "vn", "season": 2, "day": 6, "name": "fest.vn_quoc_khanh" },
+    { "id": "vn_trung_thu", "country": "vn", "season": 2, "day": 10, "name": "fest.vn_trung_thu" },
+    { "id": "vn_giang_sinh", "country": "vn", "season": 3, "day": 12, "name": "fest.xmas" },
+    { "id": "vn_ong_tao", "country": "vn", "season": 3, "day": 18, "name": "fest.vn_ong_tao" },
+    { "id": "vn_tat_nien", "country": "vn", "season": 3, "day": 21, "name": "fest.vn_tat_nien" },
+
+    { "id": "jp_setsubun", "country": "jp", "season": 0, "day": 1, "name": "fest.jp_setsubun" },
+    { "id": "jp_hinamatsuri", "country": "jp", "season": 0, "day": 7, "name": "fest.jp_hinamatsuri" },
+    { "id": "jp_hanami", "country": "jp", "season": 0, "day": 13, "name": "fest.jp_hanami" },
+    { "id": "jp_golden_week", "country": "jp", "season": 0, "day": 21, "name": "fest.jp_golden_week" },
+    { "id": "jp_tanabata", "country": "jp", "season": 1, "day": 14, "name": "fest.jp_tanabata" },
+    { "id": "jp_hanabi", "country": "jp", "season": 1, "day": 18, "name": "fest.jp_hanabi" },
+    { "id": "jp_obon", "country": "jp", "season": 2, "day": 2, "name": "fest.jp_obon" },
+    { "id": "jp_tsukimi", "country": "jp", "season": 2, "day": 10, "name": "fest.jp_tsukimi" },
+    { "id": "jp_shichigosan", "country": "jp", "season": 3, "day": 2, "name": "fest.jp_shichigosan" },
+    { "id": "jp_xmas", "country": "jp", "season": 3, "day": 12, "name": "fest.xmas" },
+    { "id": "jp_omisoka", "country": "jp", "season": 3, "day": 13, "name": "fest.jp_omisoka" },
+    { "id": "jp_shogatsu", "country": "jp", "season": 3, "day": 14, "name": "fest.jp_shogatsu" },
+
+    { "id": "kr_seollal", "country": "kr", "season": 0, "day": 1, "name": "fest.kr_seollal" },
+    { "id": "kr_daeboreum", "country": "kr", "season": 0, "day": 4, "name": "fest.kr_daeboreum" },
+    { "id": "kr_cherry", "country": "kr", "season": 0, "day": 14, "name": "fest.kr_cherry" },
+    { "id": "kr_children", "country": "kr", "season": 0, "day": 21, "name": "fest.kr_children" },
+    { "id": "kr_buddha", "country": "kr", "season": 1, "day": 4, "name": "fest.kr_buddha" },
+    { "id": "kr_dano", "country": "kr", "season": 1, "day": 8, "name": "fest.kr_dano" },
+    { "id": "kr_boknal", "country": "kr", "season": 1, "day": 16, "name": "fest.kr_boknal" },
+    { "id": "kr_chuseok", "country": "kr", "season": 2, "day": 10, "name": "fest.kr_chuseok" },
+    { "id": "kr_hangul", "country": "kr", "season": 2, "day": 15, "name": "fest.kr_hangul" },
+    { "id": "kr_kimjang", "country": "kr", "season": 3, "day": 4, "name": "fest.kr_kimjang" },
+    { "id": "kr_dongji", "country": "kr", "season": 3, "day": 11, "name": "fest.kr_dongji" },
+    { "id": "kr_xmas", "country": "kr", "season": 3, "day": 12, "name": "fest.xmas" }
+  ]
+}

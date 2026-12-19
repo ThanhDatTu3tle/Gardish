@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "rank.1", "market": "rank.1.market", "first_tier": 0, "requires": {} },
+  { "id": 2, "name": "rank.2", "market": "rank.2.market", "first_tier": 1, "requires": { "level": 12, "pay": 2000 }, "site_choice": true },
+  { "id": 3, "name": "rank.3", "market": "rank.3.market", "first_tier": 4, "requires": { "level": 30, "pay": 5000, "tier": 3 }, "site_choice": true }
+]

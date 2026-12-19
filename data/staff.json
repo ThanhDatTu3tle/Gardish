@@ -1,0 +1,16 @@
+{
+  "_doc": "Vị trí nhân sự. Lương theo tuần 🟡 (câu 13–14 đợt 3). hire_cost = tiền thuê một lần.",
+  "roles": [
+    { "id": "helper", "name": "staff.helper", "hire_cost": 300, "wage": 300 },
+    { "id": "chef", "name": "staff.chef", "hire_cost": 400, "wage": 400 },
+    { "id": "shipper", "name": "staff.shipper", "hire_cost": 600, "wage": 350 },
+    { "id": "cashier", "name": "staff.cashier", "hire_cost": 0, "wage": 300, "hireable": false },
+    { "id": "gardener", "name": "staff.gardener", "hire_cost": 350, "wage": 300 },
+    { "id": "guard", "name": "staff.guard", "hire_cost": 500, "wage": 250, "max": 1 }
+  ],
+  "default_chefs": 2,
+  "gifts_paid": false,
+  "gardener_levels": [24, 30, 36],
+  "quit_after_unpaid": 2,
+  "payday_weekday": 6
+}

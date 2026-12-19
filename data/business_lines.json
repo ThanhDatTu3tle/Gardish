@@ -1,0 +1,12 @@
+[
+  { "id": "vn_banhmi", "country": "vn", "name": "line.vn_banhmi", "ready": true },
+  { "id": "vn_hutieu", "country": "vn", "name": "line.vn_hutieu", "ready": false },
+  { "id": "vn_oc", "country": "vn", "name": "line.vn_oc", "ready": false },
+  { "id": "vn_cafe", "country": "vn", "name": "line.vn_cafe", "ready": false },
+  { "id": "jp_ramen", "country": "jp", "name": "line.jp_ramen", "ready": false },
+  { "id": "jp_yakitori", "country": "jp", "name": "line.jp_yakitori", "ready": false },
+  { "id": "jp_takoyaki", "country": "jp", "name": "line.jp_takoyaki", "ready": false },
+  { "id": "jp_cafe", "country": "jp", "name": "line.jp_cafe", "ready": false },
+  { "id": "kr_tteokbokki", "country": "kr", "name": "line.kr_tteokbokki", "ready": false },
+  { "id": "kr_cafe", "country": "kr", "name": "line.kr_cafe", "ready": false }
+]

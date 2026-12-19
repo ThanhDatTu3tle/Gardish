@@ -1,0 +1,12 @@
+{
+  "_doc": "1 năm = 4 mùa × 3 tuần × 7 ngày = 84 ngày. Mùa bắt đầu từ Lập xuân / Lập hạ / Lập thu / Lập đông.",
+  "days_per_week": 7,
+  "weeks_per_season": 3,
+  "seasons": [
+    { "id": "spring", "name": "season.spring" },
+    { "id": "summer", "name": "season.summer" },
+    { "id": "autumn", "name": "season.autumn" },
+    { "id": "winter", "name": "season.winter" }
+  ],
+  "weekdays": ["weekday.mon", "weekday.tue", "weekday.wed", "weekday.thu", "weekday.fri", "weekday.sat", "weekday.sun"]
+}

@@ -1,0 +1,19 @@
+{
+  "_doc": "Kho mặt bằng chọn 1 trong 3 khi lên hạng (mục 4.1). Chỉ số 🟡. traffic/patience/... là hệ số nhân.",
+  "offer_size": 3,
+  "rerolls_per_card": 1,
+  "sites": [
+    { "id": "vn_corner", "country": "vn", "rank": 2, "name": "site.vn_corner", "modifiers": { "traffic": 1.12, "patience": 0.95 } },
+    { "id": "vn_main_road", "country": "vn", "rank": 2, "name": "site.vn_main_road", "modifiers": { "traffic": 1.08 } },
+    { "id": "vn_quiet_alley", "country": "vn", "rank": 2, "name": "site.vn_quiet_alley", "modifiers": { "patience": 1.12, "regulars": 1.15, "traffic": 0.92 } },
+    { "id": "vn_near_market", "country": "vn", "rank": 2, "name": "site.vn_near_market", "modifiers": { "market_price": 0.92, "mess": 1.1 } },
+    { "id": "vn_near_school", "country": "vn", "rank": 2, "name": "site.vn_near_school", "modifiers": { "traffic_day": 1.15, "traffic_night": 0.85 } },
+    { "id": "vn_canal", "country": "vn", "rank": 2, "name": "site.vn_canal", "modifiers": { "patience": 1.08, "traffic_rain": 0.85 } },
+    { "id": "vn_riverside", "country": "vn", "rank": 3, "name": "site.vn_riverside", "modifiers": { "patience": 1.12 } },
+    { "id": "vn_seaside", "country": "vn", "rank": 3, "name": "site.vn_seaside", "modifiers": { "tourists": 1.2, "traffic_summer": 1.15, "traffic_winter": 0.85 } },
+    { "id": "vn_old_quarter", "country": "vn", "rank": 3, "name": "site.vn_old_quarter", "modifiers": { "tourists": 1.15, "traffic_festival": 1.15 } },
+    { "id": "vn_downtown", "country": "vn", "rank": 3, "name": "site.vn_downtown", "modifiers": { "traffic": 1.12, "patience": 0.92 } },
+    { "id": "vn_lakeside", "country": "vn", "rank": 3, "name": "site.vn_lakeside", "modifiers": { "patience": 1.08, "traffic_night": 1.1 } },
+    { "id": "vn_new_town", "country": "vn", "rank": 3, "name": "site.vn_new_town", "modifiers": { "traffic": 0.95, "space": 1.15 } }
+  ]
+}

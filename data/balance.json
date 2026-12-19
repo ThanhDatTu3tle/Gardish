@@ -1,0 +1,15 @@
+{
+  "_doc": "Mọi con số cân bằng chung. Thời lượng tính bằng phút game. Nguồn: docs/03-LUAT-CHOI.md bản 3.",
+  "save_version": 1,
+  "time": { "open_minute": 300, "close_minute": 1380, "real_seconds_per_day": 1800 },
+  "money": { "start": 200, "debt_limit": 1000, "rescue_amount": 1000, "rescue_max": 1 },
+  "xp": { "base": 50, "exponent": 1.5, "per_coin": 0.5, "order_ratio": 0.3 },
+  "stars": {
+    "max": 5,
+    "thresholds": [50, 100, 200, 400, 800],
+    "points": { "green": 2, "yellow": 0, "red": -1, "walkout": -6, "order": 2 },
+    "traffic_per_star": 1.3
+  },
+  "events": { "chance": 0.6, "from_day": 2 },
+  "dish_price_by_tier": { "3": 1.03, "4": 1.05, "5": 1.10 }
+}
