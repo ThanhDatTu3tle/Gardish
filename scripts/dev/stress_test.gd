@@ -4,8 +4,11 @@ extends Node3D
 ##   godot --path . res://scenes/stress_test.tscn -- --report [--near] [--no-outline] [--npc=24]   (in số đo rồi thoát)
 
 const Furniture := preload("res://scripts/view/furniture.gd")
+const Props := preload("res://scripts/view/props.gd")
+const Cart := preload("res://scripts/view/cart.gd")
 const Floor := preload("res://scripts/sim/floor.gd")
 const Npc := preload("res://scripts/view/npc.gd")
+const People := preload("res://scripts/view/people.gd")
 const Batch := preload("res://scripts/view/batch.gd")
 const Kit := preload("res://scripts/view/mesh_kit.gd")
 
@@ -92,7 +95,7 @@ func _world() -> void:
 
 
 func _table_pos(k: int) -> Vector3:
-	return Vector3((k % 3 - 1) * 2.8, 0, (k / 3) * 2.4 - 1.2)
+	return Vector3((k % 3 - 1) * 3.1, 0, (k / 3) * 2.6 - 1.3)
 
 
 func _furniture() -> void:
@@ -103,11 +106,22 @@ func _furniture() -> void:
 	var dishes := _batch(dish.build(), 0.7)
 	var chairs := Furniture.chair_batch()
 	add_child(chairs)
+	var tables := Furniture.table_batch()
+	add_child(tables)
+	if Cart.available():   # xe bánh mì, giỏ, bếp nướng
+		var x := -1.6
+		for part in [Cart.grill(), Cart.build(), Cart.basket()]:
+			part.position = Vector3(x, 0, -2.0)
+			x += 1.6
+			add_child(part)
+	var trays := Props.tray_batch()
+	add_child(trays)
 	for k in 6:
 		var pos := _table_pos(k)
-		var t := Furniture.table(Floor.table_width(4))
+		var t := Furniture.table_pegs(tables, 4)
 		t.position = pos
 		add_child(t)
+		t.add_child(Props.tray_peg(trays, 4))
 		for i in 4:
 			var sp := Floor.seat_offset(i, 4)
 			var c := Furniture.chair_peg(chairs)
@@ -143,7 +157,9 @@ func _fill_npcs(count: int) -> void:
 			seats.append([k, i])
 	for j in count:
 		var n = Npc.new()
-		n.setup(SHIRTS[j % SHIRTS.size()], Color(0.22, 0.16, 0.13), j % 4)
+		var cast: Array = People.LIST.keys()
+		if not n.setup_person(cast[j % cast.size()]):
+			n.setup(SHIRTS[j % SHIRTS.size()], Color(0.22, 0.16, 0.13), j % 4)
 		npc_root.add_child(n)
 		if j < 8:   # 8 khách ngồi, còn lại đi lại quanh quán
 			var sp := Floor.seat_offset(seats[j][1], 4)

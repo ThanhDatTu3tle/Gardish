@@ -2,17 +2,19 @@ extends Node3D
 ## NPC chibi có khung xương thật (Skeleton3D) và MỘT lưới bám xương: đầu to, thân ngắn, chân ngắn. Dáng: đứng, đi, ngồi, ăn.
 ## Tên xương: Pelvis, Spine, Neck, Head, Mouth, HipL/R, KneeL/R, ShoulderL/R, ElbowL/R. Khi có model GLB thật (Tripo rig),
 ## ánh xạ tên xương vào `bone` và giữ nguyên hàm pose() / step(). Một lưới + một vật liệu = 2 lần vẽ mỗi người (thân + viền).
-## Quay mặt +z; gốc ở bàn chân. Cao ~1 m khi đứng, ngồi vừa ghế (mặt ngồi cao 0,36) và bàn (mặt bàn cao 0,6).
+## Quay mặt +z; gốc ở bàn chân. Cao ~1,15 m khi đứng, ngồi vừa ghế (mặt ngồi cao 0,36) và bàn (mặt bàn cao 0,6).
 
 const Furniture := preload("res://scripts/view/furniture.gd")
 const Kit := preload("res://scripts/view/mesh_kit.gd")
+const People := preload("res://scripts/view/people.gd")
 
 const LEG := 0.28            ## cao hông khi đứng (đùi 0,15 + cẳng 0,13)
 const THIGH := 0.15
 const SHIN := 0.13
-const SEAT_PELVIS := 0.41    ## cao hông khi ngồi (mặt ghế 0,36 + nửa hông)
+const SEAT_PELVIS := 0.36 / SIZE + 0.05   ## cao hông khi ngồi (mặt ghế 0,36 m thật + nửa hông)
 const SIT_BACK := 0.05       ## ngồi lùi về phía lưng ghế
 const HEIGHT := 1.0
+const SIZE := 1.15          ## phóng cả người so với số đo gốc ở trên (chốt 22/12): đứng cạnh bàn ghế cho cân
 
 const SKIN := Color(0.98, 0.85, 0.72)
 const SHOE := Color(0.35, 0.22, 0.18)
@@ -46,11 +48,54 @@ var sit_blend := 0.0
 var eat_time := 0.0
 var wobble := 0.0
 
+## Nhân vật có model riêng (People.LIST); rỗng = người khối cơ bản dựng bằng _build_mesh.
+var who := ""
+var hip_y := LEG
+var seat_y := SEAT_PELVIS
+var arm_turn := {}           ## xương vai / khuỷu -> [xoay từ dáng chữ A về buông thẳng, độ dang tay]
+
+
+## Người có model riêng. Trả về false nếu chưa có file đã phủ màu (khi đó gọi setup() dựng người khối cơ bản).
+func setup_person(id: String) -> bool:
+	var path := People.DIR + id
+	if not People.LIST.has(id) or not ResourceLoader.exists(path + ".res") or not ResourceLoader.exists(path + ".png"):
+		return false
+	who = id
+	var d: Dictionary = People.LIST[id]
+	hip_y = d.hip
+	seat_y = 0.36 / People.UNIT + float(d.r) * 0.85
+	skel = Skeleton3D.new()
+	skel.name = "Skeleton"
+	skel.scale = Vector3.ONE * People.UNIT
+	var at := {}
+	for j in People.joints(id):
+		var i := skel.add_bone(j[0])
+		bone[j[0]] = i
+		at[j[0]] = j[2]
+		if j[1] != "":
+			skel.set_bone_parent(i, bone[j[1]])
+		skel.set_bone_rest(i, Transform3D(Basis.IDENTITY, j[2] - at.get(j[1], Vector3.ZERO)))
+	skel.reset_bone_poses()
+	add_child(skel)
+	for s in [1.0, -1.0]:
+		var q := Quaternion((People.ARM_DIR * Vector3(s, 1, 1)).normalized(), Vector3.DOWN)
+		arm_turn["L" if s > 0.0 else "R"] = [q, float(d.spread) * s]
+	var mi := MeshInstance3D.new()
+	mi.name = "Body"
+	mi.mesh = load(path + ".res")
+	mi.skin = skel.create_skin_from_rest_transforms()
+	skel.add_child(mi)
+	mi.skeleton = NodePath("..")
+	Furniture.dress_person(mi, id, load(path + ".png"))
+	pose(0.0, false, false, false)
+	return true
+
 
 ## kind: 0 tóc ngắn, 1 búi tóc, 2 nón lá, 3 mũ lưỡi trai.
 func setup(shirt: Color, hair: Color, kind := 0) -> void:
 	skel = Skeleton3D.new()
 	skel.name = "Skeleton"
+	skel.scale = Vector3.ONE * SIZE
 	for b in BONES:
 		var i := skel.add_bone(b[0])
 		bone[b[0]] = i
@@ -68,7 +113,7 @@ func setup(shirt: Color, hair: Color, kind := 0) -> void:
 	mi.skin = skel.create_skin_from_rest_transforms()
 	skel.add_child(mi)
 	mi.skeleton = NodePath("..")
-	Furniture.dress(mi, Color.WHITE, HEIGHT)
+	Furniture.dress(mi, Color.WHITE, HEIGHT * SIZE)
 	pose(0.0, false, false, false)
 
 
@@ -90,7 +135,7 @@ func pose(ph: float, _moving: bool, _sitting: bool, eating: bool) -> void:
 	var w := walk_blend
 	var sb := sit_blend
 	var bob := absf(sin(ph)) * 0.03 * w
-	skel.set_bone_pose_position(bone["Pelvis"], Vector3(0, lerpf(LEG + bob, SEAT_PELVIS, sb), -SIT_BACK * sb))
+	skel.set_bone_pose_position(bone["Pelvis"], Vector3(0, lerpf(hip_y + bob, seat_y, sb), -SIT_BACK * sb))
 	_turn("Spine", Vector3(lerpf(0.1 * w, -0.05, sb), 0, 0))
 	_turn("Head", Vector3(sin(wobble * 1.3) * 0.03, 0, sin(wobble * 0.9) * 0.05 + sin(ph) * 0.05 * w))
 	var bite := 0.5 + 0.5 * sin(eat_time * 5.0)
@@ -102,12 +147,23 @@ func pose(ph: float, _moving: bool, _sitting: bool, eating: bool) -> void:
 		_turn("Hip" + side, Vector3(lerpf(swing * 0.6 * w, -PI / 2.0, sb), 0, 0))
 		_turn("Knee" + side, Vector3(lerpf(maxf(0.0, -swing) * 0.6 * w, PI / 2.0, sb), 0, 0))
 		if biting and s == 1:
-			_turn("ShoulderR", Vector3(-1.3 - bite * 0.3, 0, -0.05))
-			_turn("ElbowR", Vector3(-1.7, 0, 0))
+			_arm(side, Vector3(-1.3 - bite * 0.3, 0, -0.05), -1.7)
 		else:
-			_turn("Shoulder" + side, Vector3(lerpf(-swing * 0.7 * w, -0.9, sb), 0, 0.12 * dir))
-			_turn("Elbow" + side, Vector3(lerpf(-0.2 * w, -0.9, sb), 0, 0))
-	skel.set_bone_pose_scale(bone["Mouth"], Vector3(1.0, 0.6 + bite * 1.2 if biting else 0.6, 1.0))
+			_arm(side, Vector3(lerpf(-swing * 0.7 * w, -0.9, sb), 0, 0.12 * dir), lerpf(-0.2 * w, -0.9, sb))
+	if bone.has("Mouth"):
+		skel.set_bone_pose_scale(bone["Mouth"], Vector3(1.0, 0.6 + bite * 1.2 if biting else 0.6, 1.0))
+
+
+## Xoay tay theo góc tính từ tư thế buông thẳng. Model thật nghỉ ở dáng chữ A nên phải xoay bù trước.
+func _arm(side: String, euler: Vector3, elbow: float) -> void:
+	if not arm_turn.has(side):
+		_turn("Shoulder" + side, euler)
+		_turn("Elbow" + side, Vector3(elbow, 0, 0))
+		return
+	var q: Quaternion = arm_turn[side][0]
+	var out := Quaternion(Vector3.BACK, float(arm_turn[side][1]) * (1.0 - 0.75 * clampf(-euler.x, 0.0, 1.0)))   # giơ ra trước thì khép tay lại
+	skel.set_bone_pose_rotation(bone["Shoulder" + side], Quaternion.from_euler(Vector3(euler.x, 0, 0)) * out * q)
+	skel.set_bone_pose_rotation(bone["Elbow" + side], q.inverse() * Quaternion.from_euler(Vector3(elbow, 0, 0)) * q)
 
 
 func _turn(bone_name: String, euler: Vector3) -> void:
@@ -139,7 +195,7 @@ func _build_mesh(shirt: Color, hair: Color, kind: int) -> ArrayMesh:
 			_part(k, "Head", Kit.sphere(0.245, 20, 10), Vector3(0, 0.05, -0.035), hair, Vector3(1.0, 0.9, 1.0))
 			_part(k, "Head", Kit.sphere(0.09, 10, 5), Vector3(0, 0.27, -0.05), hair)
 		2:  # nón lá
-			_part(k, "Head", Kit.cone(0.0, 0.38, 0.2, 24), Vector3(0, 0.24, 0), Color(0.88, 0.78, 0.5))
+			_part(k, "Head", Kit.cone(0.0, 0.33, 0.19, 24), Vector3(0, 0.24, 0), Color(0.88, 0.78, 0.5))
 		3:  # mũ lưỡi trai
 			_part(k, "Head", Kit.sphere(0.245, 20, 10), Vector3(0, 0.07, -0.01), hair, Vector3(1.0, 0.61, 1.0))
 			_part(k, "Head", Kit.cone(0.13, 0.14, 0.03), Vector3(0, 0.13, 0.2), hair, Vector3(1.0, 1.0, 0.9))

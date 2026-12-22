@@ -2,7 +2,7 @@
 
 Game quản lý nhà hàng + nông trại, 3D tông gouache, mobile-first (iOS + Android), Godot 4. Tên: **Gardish** (phụ đề: Quán Nhà Vườn · Cozy Restaurant Manager).
 
-- Bắt đầu bằng `docs/01-KE-HOACH-GODOT.md` (các giai đoạn, quyết định, rủi ro) và `docs/02-ART-BIBLE.md`.
+- Bắt đầu bằng `docs/01-KE-HOACH-GODOT.md` (các giai đoạn, quyết định, rủi ro) và `docs/02-ART-BIBLE.md`. Dàn nhân vật + prompt: `docs/04-NHAN-VAT.md`.
 - Bản gốc tham chiếu luật chơi: thư mục `../quan-nha-vuon` (TypeScript + Three.js; `src/data`, `src/sim`, `test`, `CLAUDE.md`).
 - Repo riêng tư. Ghi chú cá nhân để ở `notes/` (đã gitignore). Không commit khoá, `.env`, chứng chỉ iOS / Android.
 - Kiến trúc: lõi mô phỏng (luật chơi) tách khỏi đồ họa; dữ liệu nội dung ở file dữ liệu, không nhúng trong cảnh. Chi tiết chốt ở giai đoạn 0-2 của kế hoạch.
@@ -30,9 +30,12 @@ scripts/sim/     lõi mô phỏng GDScript thuần, KHÔNG dùng Node / cảnh /
   crew.gd          năng lượng đội, xỉu / bồi dưỡng, bữa trưa / tối;  weather.gd thời tiết + dù che mưa
   bot.gd           bot chơi thử (chỉ dùng lệnh) - scripts/dev/sim_year.gd cho bot chơi cả năm, in nhịp tiến trình
 scripts/view/     greybox.gd: lát cắt greybox xe bánh mì 3D (scenes/greybox.tscn, CẢNH CHÍNH) - chạm khách / bàn / quầy để phục vụ; `-- --auto` = tự chạy x3 + bot phục vụ (để chụp ảnh kiểm tra)
-                  npc.gd: NPC chibi có Skeleton3D + một lưới bám xương (Pelvis, Hip, Knee, Shoulder, Elbow, Head...) - dáng đứng / đi / ngồi / ăn, hàm step() + pose(); sẽ thay bằng model GLB có xương
-                  ghế đẩy sát gầm bàn khi trống, khách tới thì kéo ra rồi xích vào (greybox.gd `_sync_chairs`; hằng số ở furniture.gd); bàn kéo giãn bằng shader (stretch_x) để ghế lọt giữa hai chân
+                  npc.gd: NPC chibi có Skeleton3D + một lưới bám xương (Pelvis, Hip, Knee, Shoulder, Elbow, Head...) - dáng đứng / đi / ngồi / ăn, hàm step() + pose(). setup_person(id) = người có model thật; setup() = người khối cơ bản, chỉ dự phòng khi thiếu file
+                  people.gd: bảng số đo 9 nhân vật; lưới + texture ở assets/characters/ do tools/concept/nuong.gd tạo từ assets/models/*.glb (cách làm: docs/04-NHAN-VAT.md). Soi: scenes/people_view.tscn
+                  ghế đẩy sát gầm bàn khi trống, khách tới thì kéo ra rồi xích vào (greybox.gd `_sync_chairs`; hằng số ở furniture.gd); bàn 4, bàn 6 là 2, 3 bàn đôi kê sát (Floor.table_modules, Furniture.table_pegs), không kéo giãn model
                   furniture.gd: dựng bàn / ghế từ model GLB (assets/models/), co giãn về mét thật; độ ốm `slim` (ghế) / `table_slim` (bàn) và góc cạnh `facet` chỉnh ở đầu file (shader, không cần GLB mới); thiếu file thì greybox quay về khối hộp. Xem tỉ lệ: `godot --path . res://scenes/model_view.tscn ... -- --view=top|side|front|three`
+                  props.gd: đồ nhỏ dựng bằng code, không cần GLB (khay gia vị trên mỗi bàn: đũa, muỗng, nước mắm, nước tương, tương ớt; ~1.100 tam giác). Khối tròn xoay = mesh_kit `lathe()`, cạnh sắc thì `build(false, true)` để viền không hở. Soi: model_view `--view=tray`
+                  cart.gd: xe bánh mì (bread-cart.glb, bread-basket.glb, grill-1.glb là lưới trơn, tô màu theo từng mảnh rời bằng `Kit.add_model`), kính, chữ, nồi hấp và đồ trong tủ dựng bằng code; món bày trong tủ là bảng `GOODS` (bớt dòng = bớt món). Soi: model_view `--view=cart|cart_case|cart_top|cart_back|cart_basket|cart_grill`; trong quán: `-- --auto --gan`
                   batch.gd: vẽ gộp vật giống nhau bằng MultiMesh (renderer Mobile KHÔNG tự gộp) - vật lặp nhiều (ghế, món, cây) phải đi qua đây; mesh_kit.gd: gộp khối cơ bản thành một lưới màu đỉnh
                   Viền là lưới riêng không đổ bóng (Furniture.dress); đèn dùng Furniture.mobile_shadow (1 lớp bóng). Mục tiêu mỗi khung hình: ~200.000 tam giác kể cả viền, dưới 150-200 lần vẽ
                   Thử tải: scenes/stress_test.tscn (nút "Thử tải" ở bảng mở hàng); đo tự động: `godot --path . res://scenes/stress_test.tscn --disable-vsync -- --report [--near] [--no-outline] [--npc=24]`

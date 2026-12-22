@@ -5,6 +5,6 @@
     "pass": [1.0, 0.5],
     "waiter_home": [1.0, 1.5],
     "takeaway": [-1.5, 1.0],
-    "grid": { "origin": [3.0, 2.0], "cols": 4, "dx": 2.8, "dy": 2.4 }
+    "grid": { "origin": [3.0, 2.0], "cols": 4, "dx": 3.1, "dy": 2.6 }
   }
 }

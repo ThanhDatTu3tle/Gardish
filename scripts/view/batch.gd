@@ -17,11 +17,11 @@ func setup(mesh: Mesh, color: Color, height: float, local_xf := Transform3D.IDEN
 	mm.mesh = mesh
 	var body := MultiMeshInstance3D.new()
 	body.multimesh = mm
-	body.material_override = Furniture.toon(color, height, 0.0, thin)
+	body.material_override = Furniture.toon(color, height, thin)
 	add_child(body)
 	var o := MultiMeshInstance3D.new()
 	o.multimesh = mm
-	Furniture.make_outline(o, color, 0.0, thin)
+	Furniture.make_outline(o, color, thin)
 	add_child(o)
 
 

@@ -29,23 +29,143 @@ func add(mesh: PrimitiveMesh, xf: Transform3D, color: Color, outline := 1.0, bon
 		indices.append(base + i)
 
 
+## Thêm lưới từ GLB và tô theo bộ phận. paint(khung của mảnh rời, số tam giác của mảnh, tâm tam giác, pháp tuyến) -> Color,
+## toạ độ theo model gốc; alpha = độ dày viền, alpha âm = bỏ tam giác đó.
+func add_model(mesh: Mesh, xf: Transform3D, paint: Callable) -> void:
+	var a := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	# hàn đỉnh trùng chỗ rồi gom thành các mảnh rời
+	var ids := {}
+	var up := PackedInt32Array()
+	var at_v := PackedInt32Array()
+	for p in v:
+		var key := Vector3i((p * 5000.0).round())
+		if not ids.has(key):
+			ids[key] = up.size()
+			up.append(up.size())
+		at_v.append(ids[key])
+	for t in range(0, idx.size(), 3):
+		for e in [1, 2]:
+			up[_root(up, at_v[idx[t]])] = _root(up, at_v[idx[t + e]])
+	var boxes := {}
+	var counts := {}
+	for t in range(0, idx.size(), 3):
+		var r := _root(up, at_v[idx[t]])
+		if not boxes.has(r):
+			boxes[r] = AABB(v[idx[t]], Vector3.ZERO)
+			counts[r] = 0
+		counts[r] += 1
+		for e in 3:
+			boxes[r] = (boxes[r] as AABB).expand(v[idx[t + e]])
+	var nb := xf.basis.inverse().transposed()
+	var made := {}
+	for t in range(0, idx.size(), 3):
+		var r := _root(up, at_v[idx[t]])
+		var mid := (v[idx[t]] + v[idx[t + 1]] + v[idx[t + 2]]) / 3.0
+		var flat := (v[idx[t + 2]] - v[idx[t]]).cross(v[idx[t + 1]] - v[idx[t]]).normalized()
+		var c: Color = paint.call(boxes[r], counts[r], mid, flat)
+		if c.a < 0.0:
+			continue
+		var lin := c.srgb_to_linear()
+		for e in 3:
+			var i := idx[t + e]
+			var key := [i, c]
+			if not made.has(key):
+				made[key] = verts.size()
+				verts.append(xf * v[i])
+				normals.append((nb * n[i]).normalized())
+				colors.append(lin)
+				bones.append_array([0, 0, 0, 0])
+				weights.append_array([1.0, 0.0, 0.0, 0.0])
+			indices.append(made[key])
+
+
+static func _root(up: PackedInt32Array, i: int) -> int:
+	while up[i] != i:
+		i = up[i]
+	return i
+
+
+## Khối tròn xoay quanh trục y. profile: các điểm (bán kính, cao) đi từ đáy ngoài lên miệng rồi vòng vào trong;
+## colors: màu từng đoạn (thiếu thì lấy màu cuối). Mỗi đoạn rõ cạnh, quanh thân bo mềm.
+func lathe(profile: Array, colors_by_part: Array, seg: int, xf := Transform3D.IDENTITY, outline := 1.0) -> void:
+	for k in profile.size() - 1:
+		var p: Vector2 = profile[k]
+		var q: Vector2 = profile[k + 1]
+		var flat := Vector2(q.y - p.y, p.x - q.x).normalized()
+		var c: Color = (colors_by_part[mini(k, colors_by_part.size() - 1)] as Color).srgb_to_linear()
+		c.a = outline
+		var base := verts.size()
+		for i in seg + 1:
+			var a := TAU * i / seg
+			var dir := Vector3(sin(a), 0, cos(a))
+			for e in [p, q]:
+				verts.append(xf * (dir * e.x + Vector3.UP * e.y))
+				normals.append((xf.basis * (dir * flat.x + Vector3.UP * flat.y)).normalized())
+				colors.append(c)
+				bones.append_array([0, 0, 0, 0])
+				weights.append_array([1.0, 0.0, 0.0, 0.0])
+		for i in seg:
+			var b := base + i * 2
+			if p.x > 0.0:
+				indices.append_array([b, b + 1, b + 2])
+			if q.x > 0.0:
+				indices.append_array([b + 2, b + 1, b + 3])
+
+
 func triangles() -> int:
 	return indices.size() / 3
 
 
-func build(skinned := false) -> ArrayMesh:
+## crisp: khối có cạnh sắc (pháp tuyến tách ở mép). Ghi thêm pháp tuyến trung bình vào CUSTOM0 để viền không bị hở ở mép.
+## uv: hàm (vị trí, màu tuyến tính) -> Vector2; tam giác nằm vắt qua đường nối u = 0|1 được tách đỉnh.
+func build(skinned := false, crisp := false, uv := Callable()) -> ArrayMesh:
+	var uvs := PackedVector2Array()
+	if uv.is_valid():
+		for i in verts.size():
+			uvs.append(uv.call(verts[i], colors[i]))
+		for t in range(0, indices.size(), 3):
+			var hi := maxf(uvs[indices[t]].x, maxf(uvs[indices[t + 1]].x, uvs[indices[t + 2]].x))
+			for e in 3:
+				var i := indices[t + e]
+				if hi - uvs[i].x > 0.5:
+					indices[t + e] = verts.size()
+					verts.append(verts[i])
+					normals.append(normals[i])
+					colors.append(colors[i])
+					uvs.append(uvs[i] + Vector2(1, 0))
 	var a: Array = []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = verts
 	a[Mesh.ARRAY_NORMAL] = normals
 	a[Mesh.ARRAY_COLOR] = colors
 	a[Mesh.ARRAY_INDEX] = indices
+	if uv.is_valid():
+		a[Mesh.ARRAY_TEX_UV] = uvs
 	if skinned:
 		a[Mesh.ARRAY_BONES] = bones
 		a[Mesh.ARRAY_WEIGHTS] = weights
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var flags := 0
+	if crisp:
+		a[Mesh.ARRAY_CUSTOM0] = _smooth_normals()
+		flags = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
 	return m
+
+
+func _smooth_normals() -> PackedFloat32Array:
+	var sums := {}
+	for i in verts.size():
+		var key := Vector3i((verts[i] * 10000.0).round())
+		sums[key] = sums.get(key, Vector3.ZERO) + normals[i]
+	var out := PackedFloat32Array()
+	for v in verts:
+		var n: Vector3 = (sums[Vector3i((v * 10000.0).round())] as Vector3).normalized()
+		out.append_array([n.x, n.y, n.z])
+	return out
 
 
 # ---------- khối cơ bản, số mặt thấp ----------

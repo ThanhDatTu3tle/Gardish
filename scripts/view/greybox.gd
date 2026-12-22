@@ -17,7 +17,10 @@ const Weather := preload("res://scripts/sim/weather.gd")
 const Menu := preload("res://scripts/sim/menu.gd")
 const Bot := preload("res://scripts/sim/bot.gd")
 const Furniture := preload("res://scripts/view/furniture.gd")
+const Props := preload("res://scripts/view/props.gd")
+const Cart := preload("res://scripts/view/cart.gd")
 const Npc := preload("res://scripts/view/npc.gd")
+const People := preload("res://scripts/view/people.gd")
 const HAIR_COLORS := [Color(0.22, 0.16, 0.13), Color(0.35, 0.22, 0.12), Color(0.12, 0.1, 0.1), Color(0.55, 0.4, 0.2), Color(0.62, 0.62, 0.62)]
 
 const LINE := "vn_banhmi"
@@ -35,6 +38,8 @@ var camera: Camera3D
 var static_root: Node3D
 var table_sig := ""
 var party_nodes := {} ## id party -> Node3D
+var hero := "main_nu"   ## _build_ui gọi _toggle_hero() một lần nên mặc định thành main_nam
+var hero_btn: Button
 var worker_nodes := {} ## id worker -> Node3D
 var chef_nodes: Array[Node3D] = []
 var dish_nodes: Array[Node3D] = []
@@ -53,6 +58,8 @@ var day_panel: PanelContainer
 var day_text: Label
 var start_panel: PanelContainer
 var chair_batch: Node3D       ## mọi ghế vẽ gộp một lượt
+var table_batch: Node3D
+var tray_batch: Node3D
 
 
 func _ready() -> void:
@@ -66,8 +73,17 @@ func _ready() -> void:
 	if Furniture.available():
 		chair_batch = Furniture.chair_batch()
 		add_child(chair_batch)
+		table_batch = Furniture.table_batch()
+		add_child(table_batch)
+		tray_batch = Props.tray_batch()
+		add_child(tray_batch)
 	_build_hud()
 	_new_game()
+	if OS.get_cmdline_user_args().has("--gan"):   # chụp gần xe
+		cam_target = Vector3(1.6, 0.5, 0.4)
+		cam_dist = 6.5
+		cam_elev = 36.0
+		_update_camera()
 	if OS.get_cmdline_user_args().has("--auto"):
 		_start()
 		auto_serve = true
@@ -175,30 +191,34 @@ func _build_world() -> void:
 	_update_camera()
 
 	# Nền: vỉa hè, đường, bãi cỏ
-	_box(self, Vector3(18, 0.1, 9), Vector3(4, -0.05, 2.5), Color(0.82, 0.78, 0.7))  # sân bê tông
-	_box(self, Vector3(18, 0.1, 3), Vector3(4, -0.04, 8.5), Color(0.7, 0.7, 0.72))  # vỉa hè
-	_box(self, Vector3(18, 0.1, 5), Vector3(4, -0.06, 12.5), Color(0.35, 0.36, 0.4))  # đường
-	_box(self, Vector3(18, 2.5, 0.3), Vector3(4, 1.25, -2.4), Color(0.92, 0.85, 0.55))  # tường vôi vàng phía sau
+	_box(self, Vector3(20, 0.1, 9), Vector3(5, -0.05, 2.5), Color(0.82, 0.78, 0.7))  # sân bê tông
+	_box(self, Vector3(20, 0.1, 3), Vector3(5, -0.04, 8.5), Color(0.7, 0.7, 0.72))  # vỉa hè
+	_box(self, Vector3(20, 0.1, 5), Vector3(5, -0.06, 12.5), Color(0.35, 0.36, 0.4))  # đường
+	_box(self, Vector3(20, 2.5, 0.3), Vector3(5, 1.25, -2.4), Color(0.92, 0.85, 0.55))  # tường vôi vàng phía sau
 
 	# Xe bánh mì + quầy ra món
 	var pass_pos := Floor.vec(content.layout_for(LINE).pass)
 	var cart := Node3D.new()
 	cart.position = Vector3(pass_pos.x - 0.2, 0, pass_pos.y - 1.1)
 	add_child(cart)
-	_box(cart, Vector3(2.4, 1.0, 0.9), Vector3(0, 0.6, 0), Color(0.75, 0.25, 0.2))  # thân xe
-	_box(cart, Vector3(2.4, 0.6, 0.9), Vector3(0, 1.4, 0), Color(0.85, 0.9, 0.95))  # tủ kính
-	_box(cart, Vector3(2.8, 0.1, 1.4), Vector3(0, 2.5, 0), Color(0.95, 0.55, 0.2))  # mái bạt
-	for x in [-1.0, 1.0]:
-		var wheel := _box(cart, Vector3(0.15, 0.5, 0.5), Vector3(x, 0.25, 0.5), Color(0.2, 0.2, 0.2))
-		wheel.rotation_degrees.x = 45
-	var board := _label3d(cart, 3.0, 80)
-	board.text = "BÁNH MÌ"
+	if Cart.available():
+		cart.add_child(Cart.build())
+		var basket := Cart.basket()
+		basket.position = Cart.BASKET_POS
+		cart.add_child(basket)
+		var grill := Cart.grill()
+		grill.position = Vector3(-1.65, 0, 0.1)
+		cart.add_child(grill)
+	else:
+		_box(cart, Vector3(2.4, 1.0, 0.9), Vector3(0, 0.6, 0), Color(0.75, 0.25, 0.2))  # thân xe
+		_box(cart, Vector3(2.8, 0.1, 1.4), Vector3(0, 2.5, 0), Color(0.95, 0.55, 0.2))  # mái bạt
 	var pass_node := Node3D.new()
 	pass_node.position = Vector3(pass_pos.x, 0, pass_pos.y)
 	add_child(pass_node)
-	_box(pass_node, Vector3(1.6, 0.9, 0.5), Vector3(0, 0.45, 0), Color(0.6, 0.45, 0.3))
+	pass_node.add_child(Cart.pass_table())   # bàn gỗ thấp, để không che bảng hiệu trên xe
 	_pickable(pass_node, Vector3(1.8, 1.4, 0.9), {"type": "pass"}, Vector3(0, 0.7, 0))
-	var pl := _label3d(pass_node, 1.6, 48)
+	var pl := _label3d(pass_node, 0.28, 34)
+	pl.position.z = 0.35
 	pl.text = "Quầy ra món"
 	pl.modulate = Color(0.4, 0.3, 0.2)
 
@@ -223,7 +243,8 @@ func _sync_tables() -> void:
 		static_root.add_child(n)
 		var w := Floor.table_width(t.seats)
 		if Furniture.available():
-			n.add_child(Furniture.table(w))  # bàn nhựa xanh (model GLB)
+			n.add_child(Furniture.table_pegs(table_batch, t.seats))  # bàn nhựa xanh, bàn 4 = 2 bàn đôi ghép
+			n.add_child(Props.tray_peg(tray_batch, t.seats))  # khay đũa, muỗng, nước chấm
 			var chairs: Array = []
 			for i in t.seats:
 				var sp := Floor.seat_offset(i, t.seats)
@@ -235,12 +256,12 @@ func _sync_tables() -> void:
 				chairs.append({"node": chair, "sp": sp, "face": face, "shift": Furniture.CHAIR_TUCKED, "origin": n.position})
 			chair_nodes[t.id] = chairs
 		else:
-			_box(n, Vector3(w, 0.08, 0.8), Vector3(0, 0.75, 0), Color(0.3, 0.55, 0.75))  # mặt bàn nhựa xanh
+			_box(n, Vector3(w, 0.08, Floor.TABLE_DEPTH), Vector3(0, 0.75, 0), Color(0.3, 0.55, 0.75))  # mặt bàn nhựa xanh
 			_box(n, Vector3(0.1, 0.75, 0.1), Vector3(0, 0.37, 0), Color(0.3, 0.55, 0.75))
 			for i in t.seats:
 				var sp := Floor.seat_offset(i, t.seats)
 				_box(n, Vector3(0.4, 0.4, 0.4), Vector3(sp.x, 0, sp.y) + Vector3(0, 0.2, 0), Color(0.85, 0.3, 0.25))  # ghế nhựa đỏ
-		_pickable(n, Vector3(w + 0.8, 1.2, 1.8), {"type": "table", "id": t.id}, Vector3(0, 0.6, 0))
+		_pickable(n, Vector3(w + 0.8, 1.2, 2.0), {"type": "table", "id": t.id}, Vector3(0, 0.6, 0))
 		table_labels[t.id] = _label3d(n, 1.4, 44)
 	if int(game.state.get("bench", 0)) > 0:
 		var door := Floor.vec(content.layout_for(LINE).door)
@@ -297,9 +318,29 @@ func _build_hud() -> void:
 	root.add_child(toast)
 
 	start_panel = _center_panel(root, "Xe bánh mì của fen sắp mở hàng!\n\nKhách tới sẽ có bong bóng trên đầu cho biết đang cần gì.\nChạm vào khách (hoặc bàn) để bồi bàn đi làm việc đó.\nMón nấu xong nằm ở Quầy ra món: chạm khách đang chờ món là bồi bàn tự lấy rồi bưng.", "Mở hàng", _start)
+	hero_btn = _button(start_panel.get_child(0), "", _toggle_hero)
+	_toggle_hero()
+	if OS.get_cmdline_user_args().has("--nu"):
+		_toggle_hero()
 	_button(start_panel.get_child(0), "Thử tải (đo số hình/giây)", func(): get_tree().change_scene_to_file("res://scenes/stress_test.tscn"))
 	day_panel = _center_panel(root, "", "Sang ngày mới", _next_day)
 	day_text = day_panel.get_child(0).get_child(0)
+
+
+## Chọn chủ quán nam hay nữ trước khi mở hàng (tạm để ở bảng này tới khi có màn hình chọn nhân vật; chưa lưu vào ván).
+func _toggle_hero() -> void:
+	hero = _other_hero()
+	hero_btn.text = "Chủ quán: %s (chạm để đổi)" % ("Nam" if hero == "main_nam" else "Nữ")
+	for key in worker_nodes.keys():   # dựng lại người ở khung hình sau
+		worker_nodes[key].queue_free()
+	worker_nodes.clear()
+	for c in chef_nodes:
+		c.queue_free()
+	chef_nodes.clear()
+
+
+func _other_hero() -> String:
+	return "main_nu" if hero == "main_nam" else "main_nam"
 
 
 func _panel_style(color: Color) -> StyleBoxFlat:
@@ -604,7 +645,8 @@ func _make_party(p: Dictionary) -> Node3D:
 	for i in int(p.size):
 		var k := int(p.id) * 3 + i
 		var person = Npc.new()
-		person.setup(GUEST_COLORS[k % GUEST_COLORS.size()], HAIR_COLORS[(k * 7) % HAIR_COLORS.size()], k % 4)
+		if not person.setup_person(People.GUESTS[k % People.GUESTS.size()]):
+			person.setup(GUEST_COLORS[k % GUEST_COLORS.size()], HAIR_COLORS[(k * 7) % HAIR_COLORS.size()], k % 4)
 		person.position = Vector3(door.x + 5.0 + 0.5 * i, 0, door.y + 1.2)
 		node.add_child(person)
 		people.append(person)
@@ -662,8 +704,9 @@ func _sync_workers(delta: float) -> void:
 		var node: Node3D = worker_nodes.get(key)
 		if node == null:
 			node = Npc.new()
-			node.call("setup", Color(0.95, 0.95, 0.95) if key == "player" else Color(0.6, 0.8, 0.95), Color(0.2, 0.15, 0.12), 3 if key == "player" else 1)
-			var cap := _label3d(node, 1.45, 44)
+			if not node.call("setup_person", hero if key == "player" else _other_hero()):   # phục vụ tạm mượn model chủ quán giới còn lại
+				node.call("setup", Color(0.95, 0.95, 0.95) if key == "player" else Color(0.6, 0.8, 0.95), Color(0.2, 0.15, 0.12), 3 if key == "player" else 1)
+			var cap := _label3d(node, 1.6, 44)
 			cap.text = "Bạn" if key == "player" else "Phục vụ"
 			node.set_meta("cap", cap)
 			add_child(node)
@@ -694,10 +737,11 @@ func _sync_kitchen() -> void:
 	var chefs: Array = game.state.staff.filter(func(p): return p.role == "chef")
 	while chef_nodes.size() < chefs.size():
 		var c: Node3D = Npc.new()
-		c.call("setup", Color(1, 1, 1), Color(0.2, 0.15, 0.12), 3)
+		if not c.call("setup_person", _other_hero()):
+			c.call("setup", Color(1, 1, 1), Color(0.2, 0.15, 0.12), 3)
 		var pass_pos := Floor.vec(content.layout_for(LINE).pass)
 		c.position = Vector3(pass_pos.x - 1.4 + chef_nodes.size() * 1.6, 0, pass_pos.y - 1.9)
-		c.set_meta("cap", _label3d(c, 1.4, 36))
+		c.set_meta("cap", _label3d(c, 1.55, 36))
 		add_child(c)
 		chef_nodes.append(c)
 	for i in chef_nodes.size():
@@ -719,7 +763,7 @@ func _sync_kitchen() -> void:
 	var pass_pos := Floor.vec(content.layout_for(LINE).pass)
 	for i in dish_nodes.size():
 		dish_nodes[i].visible = i < ready.size()
-		dish_nodes[i].position = Vector3(pass_pos.x - 0.6 + (i % 4) * 0.4, 0.97 + (i / 4) * 0.15, pass_pos.y)
+		dish_nodes[i].position = Vector3(pass_pos.x - 0.6 + (i % 4) * 0.4, Cart.PASS_HEIGHT + 0.07 + (i / 4) * 0.15, pass_pos.y)
 
 
 # ---------- chạm ----------

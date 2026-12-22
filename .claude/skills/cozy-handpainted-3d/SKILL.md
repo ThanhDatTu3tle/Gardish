@@ -23,7 +23,7 @@ Quy trình: **ảnh concept (Gemini hoặc tab Image của Tripo) -> Tripo Image
 
 - **Phong cách:** stylized 3D cozy game-ready, tỉ lệ **gần thật**, gọn, hình bóng rõ, cạnh **vát gọn, hơi góc cạnh** (bo góc nhỏ), tô cọ vẽ tay, tối ở khe (ambient occlusion mềm).
 - **Bề mặt:** bán mờ (đất sét / gỗ / nhựa mờ). Không bóng loá, không chrome, không neon.
-- **Khung hình:** góc nhìn 3/4 như studio, vật đặt trên **một đế đá hoặc gỗ nhỏ**, nền **xám than đặc** `#2B2E33` để dễ tách hình.
+- **Khung hình:** góc nhìn 3/4 như studio, vật đặt trên **một đế đá hoặc gỗ nhỏ**, nền **xám than đặc** `#2B2E33` để dễ tách hình. **Riêng nhân vật: không đế, nền xám nhạt trơn, nhìn thẳng từ trước** (đế dính vào chân là không gắn xương được).
 - **Một chi tiết "kể chuyện"** mỗi vật (vết sứt, nắp lệch, đôi đũa xoè) - chi tiết to, đọc được từ xa.
 
 ### Màu (mặc định, ghế nhựa đỏ)
@@ -55,10 +55,10 @@ Màu chính thay theo món / quán: Việt = vàng vôi, xanh cửa chớp, đ�
 
 - **Đồ vật (bàn, ghế, xe, bếp, tô):** tỉ lệ gần đời thật, chỉ dày hơn một chút (~1,1-1,2 lần) để đọc được từ camera trên cao; cạnh vát rõ. Chi tiết nhỏ hơn ~3 cm thì bỏ; thay nhiều nan mảnh bằng ít lỗ khoét to.
 - **Món ăn / nguyên liệu:** thêm `small food prop, appetizing, readable at a glance`; hình dáng và thành phần bám món thật, không phồng tròn; không hơi nước, không nước sốt chảy lan, không chữ trên bao bì.
-- **Nhân vật (khách, bồi bàn, đầu bếp):** thêm `chibi character, very oversized round head, tiny short body, stubby short legs, simple stylized clothes, A-pose, arms slightly away from the body, full body visible, one quirky signature accessory`. Mỗi nhân vật có **một phụ kiện độc lạ** (nón lá, khăn rằn, búi tóc, kính...) dựng thành mảng to, không sợi mảnh.
-  - **Tỉ lệ đã chốt khi dựng thử (`scripts/view/npc.gd`):** cao ~1,0 m; đầu tròn đường kính ~0,46 (gần nửa chiều cao); thân ~0,34 rộng; chân ngắn (cao hông 0,28). Khi ngồi: mặt ghế 0,36, mặt bàn 0,6, nên đầu vượt hẳn lưng ghế 0,8.
+- **Nhân vật (khách, bồi bàn, đầu bếp):** KHÔNG dùng hai mẫu ở trên; dùng khung prompt riêng và dàn nhân vật trong `docs/04-NHAN-VAT.md`. Mỗi nhân vật có **một phụ kiện độc lạ** (nón lá, khăn rằn, búi tóc, kính...) dựng thành mảng to, không sợi mảnh.
+  - **Tỉ lệ đã chốt (`scripts/view/npc.gd`, rồi phóng cả người 1,15 lần bằng `SIZE`):** cao ~1,0 m; đầu tròn đường kính ~0,46 (gần nửa chiều cao); thân ~0,34 rộng; chân ngắn (cao hông 0,28). Khi ngồi: mặt ghế 0,36, mặt bàn 0,6, nên đầu vượt hẳn lưng ghế 0,8.
   - **Dáng mẫu:** A-pose hoặc T-pose, hai chân chụm hơi mở, mặt nhìn +z. Cần ngồi, đi, ăn nên **phải có khung xương người** (Tripo: dùng tính năng Rig cho nhân vật hai chân, xuất GLB kèm xương). Báo tên xương để mình ánh xạ vào hàm pose() của `npc.gd`.
-  - Ngân sách: 3.000-6.000 tam giác, texture 1024 (nhân vật nhiều màu bắt buộc chạy bước Texture của Tripo; màu trơn tô trong Godot chỉ hợp vật một màu).
+  - Ngân sách: ~2.000 tam giác, texture 1024 (nhân vật nhiều màu bắt buộc chạy bước Texture của Tripo; màu trơn tô trong Godot chỉ hợp vật một màu).
 - **Quán khác Việt Nam:** giữ phong cách, chỉ đổi màu và đặc trưng văn hoá (ghi rõ trong ITEM, vd. "Korean pojangmacha plastic stool").
 
 ## Không làm
@@ -72,14 +72,14 @@ Màu chính thay theo món / quán: Việt = vàng vôi, xanh cửa chớp, đ�
 
 ## Cài đặt Tripo (đã thử với ghế nhựa)
 
-- **Smart Mesh**, Topology = **Triangle**, Polycount khoảng **2000** cho ghế, 1000-1500 cho đồ nhỏ hơn - tăng theo món: bàn ~2000, xe / nhân vật 3000-6000. Number of Generation = 1. Privacy: Public (gói miễn phí) / tuỳ gói.
+- **Smart Mesh**, Topology = **Triangle**, Polycount khoảng **2000** cho ghế, 1000-1500 cho đồ nhỏ hơn - tăng theo món: bàn ~2000, nhân vật ~2000, xe 4000-6000. Number of Generation = 1. Privacy: Public (gói miễn phí) / tuỳ gói.
 - Ảnh đầu vào phải ưng rồi mới bấm Generate; mỗi lần dựng tốn credit.
 - Tải **GLB**. Nếu model chỉ có màu xám thì tô màu trong Godot theo bảng màu trên.
 
 ## Sau khi có GLB
 
 1. Chép vào `assets/models/` (tên không dấu: `ghe-nhua.glb`, `ban-nhua.glb`...). Mỗi món một file.
-2. Đo số tam giác + cỡ texture theo ngân sách mobile (xem `docs/` và bộ nhớ "Model 3D Gardish dùng Tripo"): ghế, bàn tối đa ~2.000, xe 3-6k, nhân vật 3-8k, món ăn 200-600; texture 512 (nhỏ) / 1024 (lớn), không 4K.
+2. Đo số tam giác + cỡ texture theo ngân sách mobile (xem `docs/` và bộ nhớ "Model 3D Gardish dùng Tripo"): ghế, bàn tối đa ~2.000, xe 4-6k, nhân vật ~2k, món ăn 200-600; texture 512 (nhỏ) / 1024 (lớn), không 4K.
 3. Gắn vào `scripts/view/greybox.gd` thay khối hộp; **giữ nguyên vùng chạm và vật cản** theo kích thước lõi sim (`scripts/sim/floor.gd`). Chụp ảnh kiểm tra bằng `--write-movie`.
 4. Vượt ngân sách: giảm mặt (Decimate trong Blender hoặc dựng lại với Polycount thấp hơn).
 5. Hơi mập hoặc quá mềm: chỉnh `slim` (ghế, đang 0,012), `table_slim` (bàn, đang 0) và `facet` (đang 1,0) ở đầu `scripts/view/furniture.gd` trước, khỏi dựng lại GLB. Xem thử: `model_view.tscn -- --view=close --slim=... --facet=...`. Muốn góc vuông thật thì phải dựng lại GLB. Model mỏng sẵn thì để độ ốm 0: ép quá bề dày thật là mặt lộn trong ra ngoài. Thay GLB mới thì đo lại `CHAIR_SRC` / `TABLE_SRC`.

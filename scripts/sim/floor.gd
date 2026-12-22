@@ -70,25 +70,34 @@ static func accepting(g, m: float) -> bool:
 
 const CELL := 0.25
 const BODY := 0.28 ## bán kính người: vật cản được nới thêm chừng này
-const AREA := Rect2(-4.0, -1.8, 17.0, 12.0) ## vùng đi lại (x, y, rộng, sâu) theo mét
+const AREA := Rect2(-4.0, -1.8, 19.0, 13.0) ## vùng đi lại (x, y, rộng, sâu) theo mét
 
 static var _grid_key := ""
 static var _grid: AStarGrid2D = null
 
 
+const SEAT_GAP := 0.84     ## bề ngang một bàn đôi = khoảng cách hai ghế cạnh nhau (đầu nhân vật rộng ~0,56-0,65 m)
+const TABLE_DEPTH := 0.9   ## mặt bàn sâu (từ người này tới người đối diện)
+const SEAT_Z := 0.72       ## tâm ghế cách tâm bàn
+
+
 ## Chỗ ngồi thứ i quanh bàn (lệch so với tâm bàn): ghế xếp hai bên mặt bàn, bàn đơn ghế phía trước.
 static func seat_offset(i: int, seats: int) -> Vector2:
 	if seats <= 1:
-		return Vector2(0, 0.6)
+		return Vector2(0, SEAT_Z)
 	var side := -1.0 if i % 2 == 0 else 1.0
 	var cols := int(ceil(seats / 2.0))
-	var x := (i / 2 - (cols - 1) / 2.0) * 0.6
-	return Vector2(x, side * 0.65)
+	var x := (i / 2 - (cols - 1) / 2.0) * SEAT_GAP
+	return Vector2(x, side * SEAT_Z)
 
 
-## Bề rộng mặt bàn theo số ghế. Đủ rộng để ghế đẩy lọt vào giữa hai chân bàn (ghế rộng ~0,57 m, khoảng hở = bề rộng - 0,23).
+## Số bàn đôi kê sát nhau: bàn 4 = 2 cái, bàn 6 = 3 cái (như quán vỉa hè).
+static func table_modules(seats: int) -> int:
+	return maxi(1, int(ceil(seats / 2.0)))
+
+
 static func table_width(seats: int) -> float:
-	return 0.9 if seats <= 2 else (1.6 if seats == 4 else 2.2)
+	return table_modules(seats) * SEAT_GAP
 
 
 ## Chỗ người phục vụ đứng khi làm việc ở một bàn: đầu bàn bên phải (không đứng chồng lên khách ngồi hai bên).
@@ -118,11 +127,14 @@ static func pass_spot(g) -> Vector2:
 static func obstacles(g) -> Array:
 	var out: Array = []
 	for t in tables(g):
-		var half := Vector2(table_half_x(t.seats), 0.85) + Vector2(BODY, BODY)
+		var half := Vector2(table_half_x(t.seats), SEAT_Z + 0.2) + Vector2(BODY, BODY)
 		out.append(Rect2(t.pos - half, half * 2.0))
 	var p := pass_pos(g)
 	var cart_half := Vector2(1.2, 0.45) + Vector2(BODY, BODY)
 	out.append(Rect2(p + Vector2(-0.2, -1.1) - cart_half, cart_half * 2.0))
+	for side in [Vector2(1.37, -0.98), Vector2(-1.85, -1.0)]:   # rổ bánh mì bên phải xe, bếp nướng bên trái
+		var prop_half := Vector2(0.5, 0.45) + Vector2(BODY, BODY)
+		out.append(Rect2(p + side - prop_half, prop_half * 2.0))
 	var pass_half := Vector2(0.8, 0.25) + Vector2(BODY, BODY)
 	out.append(Rect2(p - pass_half, pass_half * 2.0))
 	return out

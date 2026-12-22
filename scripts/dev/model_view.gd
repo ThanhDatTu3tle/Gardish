@@ -1,12 +1,15 @@
 extends Node3D
 ## Công cụ dev: dựng bàn + ghế + NPC từ model để chụp kiểm tra tỉ lệ.
-## godot --path . res://scenes/model_view.tscn --resolution 1200x700 --write-movie out.png --fixed-fps 10 --quit-after 12 -- --view=top|side|front|three|close --seats=4 --sit=0,1 --eat
+## godot --path . res://scenes/model_view.tscn --resolution 1200x700 --write-movie out.png --fixed-fps 10 --quit-after 12 -- --view=top|side|front|three|close|tray --seats=4 --sit=0,1 --eat
 ## --slim=0.012 --facet=1.0 --outline=0.01 : thử độ ốm của ghế, độ góc cạnh và độ dày viền của bàn ghế
 ## --sit=i,j : ghế có khách ngồi (ghế còn lại đẩy vào gầm bàn); --eat: khách ăn; --stand: thêm một NPC đứng; --walk: một NPC đi bộ
 
 const Furniture = preload("res://scripts/view/furniture.gd")
+const Props = preload("res://scripts/view/props.gd")
+const Cart = preload("res://scripts/view/cart.gd")
 const Floor = preload("res://scripts/sim/floor.gd")
 const Npc = preload("res://scripts/view/npc.gd")
+const People = preload("res://scripts/view/people.gd")
 
 var npcs: Array = []
 
@@ -59,12 +62,23 @@ func _ready() -> void:
 	gm.albedo_color = Color(0.75, 0.7, 0.6)
 	ground.material_override = gm
 	add_child(ground)
+	if view.begins_with("cart"):
+		_cart_view(view)
+		return
 
 	var w := Floor.table_width(seats)
-	add_child(Furniture.table(w))
+	var tables := Furniture.table_batch()
+	add_child(tables)
+	add_child(Furniture.table_pegs(tables, seats))
+	var trays := Props.tray_batch()
+	add_child(trays)
+	add_child(Props.tray_peg(trays, seats))
+	print("Khay gia vị: %d tam giác" % (Props.tray_mesh().get_faces().size() / 3))
+	var chairs := Furniture.chair_batch()
+	add_child(chairs)
 	for i in seats:
 		var sp := Floor.seat_offset(i, seats)
-		var c := Furniture.chair()
+		var c := Furniture.chair_peg(chairs)
 		var face := 0.0 if sp.y < 0.0 else PI
 		var shift := Furniture.CHAIR_SEATED if sit.has(i) else Furniture.CHAIR_TUCKED
 		c.position = Furniture.chair_pos(sp, shift)
@@ -72,7 +86,8 @@ func _ready() -> void:
 		add_child(c)
 		if sit.has(i):
 			var n = Npc.new()
-			n.setup(Color(0.9, 0.5, 0.3) if i % 2 == 0 else Color(0.5, 0.75, 0.55), Color(0.25, 0.18, 0.15), i % 4)
+			if not n.setup_person(People.GUESTS[i % People.GUESTS.size()]):
+				n.setup(Color(0.9, 0.5, 0.3) if i % 2 == 0 else Color(0.5, 0.75, 0.55), Color(0.25, 0.18, 0.15), i % 4)
 			n.position = c.position
 			n.rotation.y = face
 			add_child(n)
@@ -104,6 +119,7 @@ func _ready() -> void:
 	match view:
 		"top":
 			cam.position = Vector3(0, 4, 0.01)
+			cam.fov = 40
 			cam.rotation_degrees = Vector3(-90, 0, 0)
 		"side":
 			cam.position = Vector3(5, 0.5, 0)
@@ -112,6 +128,10 @@ func _ready() -> void:
 		"front":
 			cam.position = Vector3(0, 0.5, 5)
 			cam.fov = 25
+		"tray":
+			cam.position = Vector3(Props.tray_x(seats) + 0.45, 1.25, 1.1)
+			cam.look_at(Vector3(Props.tray_x(seats), 0.68, 0))
+			cam.fov = 20
 		"close":
 			cam.position = Vector3(2.4, 1.7, 2.8)
 			cam.look_at(Vector3(0, 0.42, 0.05))
@@ -125,3 +145,29 @@ func _process(delta: float) -> void:
 	for n in npcs:
 		var walking: bool = n.get_meta("walk", false)
 		n.step(delta, walking, n.sit_blend > 0.5, n.get_meta("eat", false))
+
+
+## Soi xe bánh mì: --view=cart (cả cụm) | cart_case (tủ kính) | cart_top (bàn, nồi hấp) | cart_back | cart_basket | cart_grill
+func _cart_view(what: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	var parts := [Cart.build(), Cart.basket(), Cart.grill()]
+	parts[1].position = Cart.BASKET_POS
+	parts[2].position = Vector3(-1.65, 0, 0.1)
+	for p in parts:
+		add_child(p)
+	print("Xe / giỏ / bếp: %d / %d / %d tam giác, dựng %d ms" % [Cart.triangles(parts[0]), Cart.triangles(parts[1]), Cart.triangles(parts[2]), Time.get_ticks_msec() - t0])
+	var cams := {
+		"cart": [Vector3(1.6, 2.6, 5.6), Vector3(0, 1.05, 0), 38.0],
+		"cart_case": [Vector3(-0.2, 1.75, 2.6), Vector3(-0.42, 1.2, 0.2), 26.0],
+		"cart_top": [Vector3(1.1, 1.9, 2.4), Vector3(0.45, 1.0, 0), 30.0],
+		"cart_back": [Vector3(-2.4, 2.6, -4.6), Vector3(0, 1.0, 0), 38.0],
+		"cart_basket": [Vector3(2.9, 1.7, 3.0), Vector3(1.55, 0.5, 0.1), 30.0],
+		"cart_grill": [Vector3(-1.2, 1.4, 1.9), Vector3(-1.65, 0.3, 0.1), 32.0],
+	}
+	var c: Array = cams.get(what, cams["cart"])
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.position = c[0]
+	cam.look_at(c[1])
+	cam.fov = c[2]
+	cam.current = true
