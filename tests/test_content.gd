@@ -55,7 +55,7 @@ func test_detects_bad_data() -> void:
 		if f.ends_with(".json"):
 			var text := FileAccess.get_file_as_string("res://data/" + f)
 			if f == "festivals.json":
-				text = text.replace("\"season\": 0, \"day\": 1, \"name\": \"fest.vn_tet\"", "\"season\": 0, \"day\": 30, \"name\": \"fest.vn_tet\"")
+				text = text.replace("\"season\": 2, \"day\": 10, \"name\": \"fest.vn_trung_thu\"", "\"season\": 2, \"day\": 30, \"name\": \"fest.vn_trung_thu\"")
 			if f == "business_lines.json":
 				text = text.replace("\"id\": \"vn_cafe\", \"country\": \"vn\"", "\"id\": \"vn_cafe\", \"country\": \"xx\"")
 			var out := FileAccess.open(dir.path_join(f), FileAccess.WRITE)
@@ -64,5 +64,5 @@ func test_detects_bad_data() -> void:
 	var errors := Content.new().load_from(dir)
 	check(errors.size() >= 2, "phải báo ≥ 2 lỗi, được %s" % [errors])
 	var joined := "\n".join(errors)
-	check(joined.contains("vn_tet"), "báo lỗi ngày Tết")
+	check(joined.contains("vn_trung_thu"), "báo lỗi ngày Trung thu")
 	check(joined.contains("vn_cafe"), "báo lỗi quốc gia lạ")

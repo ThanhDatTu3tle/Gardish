@@ -61,8 +61,6 @@ weekday.sat,Thứ Bảy,Saturday
 weekday.sun,Chủ nhật,Sunday
 fest.xmas,Giáng sinh,Christmas
 fest.vn_tet,Tết Nguyên Đán,Lunar New Year (Tết)
-fest.vn_ram_gieng,Rằm tháng Giêng,First Full Moon
-fest.vn_gio_to,Giỗ Tổ Hùng Vương,Hùng Kings' Festival
 fest.vn_30_4,Lễ 30/4 - 1/5,Reunification & Labour Day
 fest.vn_doan_ngo,Tết Đoan Ngọ,Double Fifth Festival
 fest.vn_phao_hoa,Lễ hội pháo hoa,Fireworks Festival
@@ -93,3 +91,209 @@ fest.kr_chuseok,Chuseok,Chuseok
 fest.kr_hangul,Ngày chữ Hangul,Hangul Day
 fest.kr_kimjang,Kimjang (muối kim chi),Kimjang (Kimchi Making)
 fest.kr_dongji,Dongji (đông chí),Dongji (Winter Solstice)
+staff.farmer,Bác nông dân,Old farmer
+event.gangster,Giang hồ kiếm chuyện,Thugs causing trouble
+event.beggar,Ăn xin / bán vé số,Beggar / lottery seller
+event.outage,Cúp điện,Power outage
+event.staff_off,Nhân viên xin nghỉ,Staff day off
+event.big_tippers,Khách sộp,Big tippers
+event.tour_bus,Đoàn khách du lịch,Tour bus
+event.critic,Nhà phê bình ẩm thực,Food critic
+event.inspector,Thanh tra vệ sinh,Health inspector
+fdish.banh_chung,Bánh chưng,Bánh chưng (square rice cake)
+fdish.com_ruou,Cơm rượu nếp,Fermented sticky rice
+fdish.dau_hu_kho_nam,Đậu hũ kho nấm,Braised tofu with mushrooms
+fdish.banh_trung_thu,Bánh trung thu,Mooncake
+fdish.banh_kem_noel,Bánh kem Giáng sinh,Christmas cake
+fdish.thit_kho_trung,Thịt kho trứng,Braised pork with eggs
+fdish.ehomaki,Ehōmaki,Ehōmaki (lucky sushi roll)
+fdish.chirashi,Chirashi-zushi,Chirashi-zushi
+fdish.hanami_dango,Hanami dango,Hanami dango
+fdish.kashiwa_mochi,Kashiwa mochi,Kashiwa mochi
+fdish.somen,Sōmen lạnh,Chilled sōmen
+fdish.tsukimi_dango,Tsukimi dango,Tsukimi dango
+fdish.toshikoshi_soba,Toshikoshi soba,Toshikoshi soba
+fdish.ozoni,Ozōni,Ozōni (New Year mochi soup)
+fdish.tteokguk,Tteokguk,Tteokguk (rice cake soup)
+fdish.surichwi_tteok,Surichwi-tteok,Surichwi-tteok
+fdish.samgyetang,Samgyetang,Samgyetang (ginseng chicken soup)
+fdish.songpyeon,Songpyeon,Songpyeon
+fdish.bossam,Bossam,Bossam
+fdish.patjuk,Patjuk (cháo đậu đỏ),Patjuk (red bean porridge)
+item.bread,Bánh mì (ổ),Baguette
+item.pork,Thịt heo,Pork
+item.cha_lua,Chả lụa,Pork roll (chả lụa)
+item.lap_xuong,Lạp xưởng,Chinese sausage
+item.pate,Pate,Pâté
+item.quail_egg,Trứng cút,Quail eggs
+item.flour,Bột mì,Flour
+item.cucumber,Dưa leo,Cucumber
+item.carrot,Cà rốt,Carrot
+item.herbs,Rau thơm,Herbs
+item.wood_ear,Nấm mèo,Wood ear mushroom
+item.glutinous_rice,Gạo nếp,Sticky rice
+dish.banh_mi,Bánh mì thịt,Bánh mì with pork
+dish.banh_bao,Bánh bao thịt,Pork bun
+dish.xoi_man,Xôi mặn,Savory sticky rice
+dish.ha_cao,Há cảo,Har gow dumplings
+dish.banh_mi_nuong,Bánh mì nướng đường phố,Street grilled bánh mì
+dish.banh_mi_thit_nuong,Bánh mì thịt nướng,Grilled pork bánh mì
+dish.banh_day_kep_cha,Bánh dày kẹp chả,Rice cake with pork roll
+item.rice,Gạo,Rice
+item.water,Nước,Water
+item.oil,Dầu ăn,Cooking oil
+item.salt,Muối,Salt
+item.fish_sauce,Nước mắm,Fish sauce
+item.lettuce,Xà lách,Lettuce
+item.cabbage,Rau cải,Bok choy
+item.tomato,Cà chua,Tomato
+item.onion,Hành tây,Onion
+item.potato,Khoai tây,Potato
+item.chili,Ớt,Chili
+item.mushroom,Nấm,Mushroom
+item.chicken,Thịt gà,Chicken
+item.meatball,Bò viên,Beef balls
+item.beef,Thịt bò,Beef
+item.sausage,Xúc xích,Sausage
+item.drumstick,Đùi gà,Chicken drumstick
+item.pork_belly,Ba chỉ heo,Pork belly
+item.pork_chop,Sườn cốt lết,Pork chop
+item.ham,Thịt nguội,Ham
+item.beef_shank,Thịt bắp bò,Beef shank
+item.beef_belly,Ba chỉ bò,Beef belly
+item.whole_chicken,Gà nguyên con,Whole chicken
+item.pork_bone,Xương ống,Pork bones
+item.pork_knuckle,Giò heo,Pork knuckle
+item.beef_ribs,Sườn bò,Beef ribs
+item.steak,Thịt bít tết,Steak
+item.tenderloin,Thăn nội bò,Beef tenderloin
+item.tbone,Thăn bò chữ T,T-bone steak
+item.beef_brisket,Nạm bò,Beef brisket
+item.beef_striploin,Thăn ngoại bò,Beef striploin
+item.beef_oxtail,Đuôi bò,Oxtail
+item.pork_leg,Đùi heo,Pork leg
+item.pork_loin,Thăn lớn heo,Pork loin
+item.pork_loin_small,Thăn nhỏ heo,Pork tenderloin
+item.pork_belly_low,Ba chỉ dưới,Lower pork belly
+item.pork_collar,Thịt hoa mai,Pork collar
+item.pork_shank,Thịt bắp heo,Pork shank
+item.pork_rump,Thịt mông sau,Pork rump
+item.pork_ribs,Sườn heo,Pork ribs
+item.pork_trotter,Chân giò,Pork trotter
+item.fish,Cá,Fish
+item.shrimp,Tôm,Shrimp
+item.squid,Mực,Squid
+item.ca_loc,Cá lóc,Snakehead fish
+item.bean_sprout,Giá đỗ,Bean sprouts
+item.scallion,Hành lá,Scallion
+item.corn,Bắp ngô,Corn
+item.lime,Chanh,Lime
+item.lemongrass,Sả,Lemongrass
+item.bell_pepper,Ớt chuông,Bell pepper
+item.eggplant,Cà tím,Eggplant
+item.pumpkin,Bí đỏ,Pumpkin
+item.pineapple,Thơm,Pineapple
+item.watermelon,Dưa hấu,Watermelon
+item.avocado,Bơ,Avocado
+item.strawberry,Dâu tây,Strawberry
+item.dragon_fruit,Thanh long,Dragon fruit
+item.grape,Nho,Grapes
+item.bamboo_shoot,Măng khô,Dried bamboo shoots
+item.shrimp_paste,Mắm tôm,Shrimp paste
+item.egg,Trứng,Egg
+item.milk,Sữa,Milk
+item.noodle,Bánh phở,Phở noodles
+item.hu_tieu_noodle,Sợi hủ tiếu,Hủ tiếu noodles
+item.fried_shallot,Hành phi,Fried shallots
+item.coconut_milk,Nước cốt dừa,Coconut milk
+item.rice_noodle,Bún,Rice vermicelli (bún)
+item.tofu,Đậu phụ,Tofu
+item.mung_bean,Đậu xanh,Mung beans
+item.rice_flour,Bột gạo,Rice flour
+item.tapioca_starch,Bột năng,Tapioca starch
+item.red_wine,Rượu vang đỏ,Red wine
+item.rice_paper,Bánh tráng,Rice paper
+item.vermicelli,Miến dong,Glass noodles
+item.shiitake,Nấm hương khô,Dried shiitake
+item.lotus_seed,Hạt sen,Lotus seeds
+item.coffee,Cà phê,Coffee
+item.condensed_milk,Sữa đặc,Condensed milk
+item.orange,Cam,Orange
+item.apple,Táo,Apple
+item.mango,Xoài,Mango
+item.banana,Chuối,Banana
+item.la_dong,Lá dong,Dong leaves
+item.men_ruou,Men rượu,Rice wine yeast
+dish.egg_rice,Cơm trứng chiên,Egg fried rice
+dish.stir_cabbage,Rau cải xào,Stir-fried greens
+dish.tomato_soup,Canh cà chua trứng,Tomato egg soup
+dish.chicken_rice,Cơm gà,Chicken rice
+dish.com_tam,Cơm tấm sườn,Broken rice with pork chop
+dish.braised_pork,Thịt kho trứng,Braised pork with eggs
+dish.hu_tieu,Hủ tiếu Nam Vang,Hủ tiếu Nam Vang
+dish.flan,Bánh flan,Caramel flan
+dish.fruit_plate,Đĩa trái cây,Fruit plate
+dish.che_chuoi,Chè chuối,Banana coconut pudding
+dish.fried_fish,Cá chiên sốt cà,Fried fish in tomato sauce
+dish.pho,Phở bò,Beef phở
+dish.bun_bo,Bún bò Huế,Bún bò Huế
+dish.com_gia_dinh,Cơm gia đình,Home-style rice set
+dish.chili_shrimp,Tôm rang ớt,Chili roasted shrimp
+dish.stir_squid,Mực xào sa tế,Satay stir-fried squid
+dish.chicken_curry,Cà ri gà,Chicken curry
+dish.shaking_beef,Bò lúc lắc,Shaking beef
+dish.gio_ham_mang,Giò heo hầm măng,Pork trotter with bamboo shoots
+dish.thit_luoc,Thịt luộc chấm mắm tôm,Boiled pork with shrimp paste
+dish.suon_xao_chua_ngot,Sườn xào chua ngọt,Sweet and sour ribs
+dish.canh_suon_khoai,Canh sườn nấu khoai,Pork rib and potato soup
+dish.pho_nam_gau,Phở bò nạm gầu,Brisket phở
+dish.bun_bo_gio_heo,Bún bò giò heo,Bún bò with pork trotter
+dish.thit_heo_quay,Thịt heo quay giòn bì,Crispy roast pork
+dish.banh_mi_op_la,Bánh mì ốp la,Bánh mì with fried eggs
+dish.banh_mi_xiu_mai,Bánh mì xíu mại,Bánh mì with meatballs
+dish.xoi_thap_cam,Xôi mặn thập cẩm,Mixed savory sticky rice
+dish.xoi_xeo,Xôi xéo,Mung bean sticky rice (xôi xéo)
+dish.banh_cuon_nong,Bánh cuốn nóng,Steamed rice rolls
+dish.ca_phe_sua_da,Cà phê sữa đá,Iced milk coffee
+dish.thit_nuong_sa,Cơm thịt nướng sả,Lemongrass grilled pork rice
+dish.bo_xao_sa_ot,Bò xào sả ớt,Lemongrass chili beef
+dish.bo_xao_ot_chuong,Bò xào ớt chuông,Beef with bell peppers
+dish.ca_tim_nuong,Cà tím nướng mỡ hành,Grilled eggplant with scallion oil
+dish.canh_bi_do_tom,Canh bí đỏ tôm,Pumpkin shrimp soup
+dish.canh_chua_ca_loc,Canh chua cá lóc,Sour snakehead fish soup
+dish.sinh_to_bo,Sinh tố bơ,Avocado smoothie
+dish.sinh_to_dau,Sinh tố dâu,Strawberry smoothie
+dish.sinh_to_thanh_long,Sinh tố thanh long,Dragon fruit smoothie
+dish.nuoc_ep_dua_hau,Nước ép dưa hấu,Watermelon juice
+dish.nuoc_ep_nho,Nước ép nho,Grape juice
+dish.trai_cay_thap_cam,Đĩa trái cây thập cẩm,Mixed fruit platter
+dish.bo_sot_vang,Bò sốt vang,Beef in red wine
+dish.goi_cuon_tom_thit,Gỏi cuốn tôm thịt,Fresh spring rolls
+dish.cha_gio,Chả giò,Fried spring rolls
+dish.mien_ga,Miến gà,Chicken glass noodle soup
+dish.ga_ham_nam_huong,Gà hầm nấm hương,Chicken stewed with shiitake
+dish.canh_nam_thap_cam,Canh nấm thập cẩm,Mixed mushroom soup
+dish.che_hat_sen,Chè hạt sen,Lotus seed sweet soup
+dish.ga_ham_hat_sen,Gà hầm hạt sen,Chicken stewed with lotus seeds
+dish.bo_kho_banh_mi,Bò kho bánh mì,Beef stew with bánh mì
+dish.duoi_bo_ham_vang,Đuôi bò hầm vang,Oxtail in red wine
+meal.ca_phe_sua_da,Cà phê sữa đá,Iced milk coffee
+meal.bac_xiu,Bạc xỉu,Bạc xỉu (milky coffee)
+meal.banh_mi_que,Bánh mì que,Stick bánh mì
+meal.banh_trang_tron,Bánh tráng trộn,Rice paper salad
+meal.banh_trang_nuong,Bánh tráng nướng,Grilled rice paper
+meal.hu_tieu_go,Hủ tiếu gõ,Hủ tiếu noodle soup
+meal.hu_tieu_kho,Hủ tiếu khô,Dry hủ tiếu
+meal.mi_xao_gion,Mì xào giòn,Crispy fried noodles
+meal.matcha,Matcha đá xay,Matcha frappé
+meal.xien_que,Xiên que chiên,Fried skewers
+meal.mi_y,Mì Ý sốt bò bằm,Spaghetti bolognese
+meal.ga_ran,Combo gà rán khoai,Fried chicken combo
+weather.sunny,Nắng đẹp,Sunny
+weather.cloudy,Nhiều mây,Cloudy
+weather.windy,Gió lớn,Windy
+weather.rain,Mưa,Rain
+weather.drizzle,Mưa phùn,Drizzle
+weather.snow,Tuyết rơi,Snow
+weather.storm,Bão,Storm
+weather.heat,Nắng nóng,Heatwave

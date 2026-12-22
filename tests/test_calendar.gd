@@ -23,13 +23,36 @@ func test_dates() -> void:
 
 func test_festivals_by_country() -> void:
 	var c = content()
-	eq(Calendar.festival_of(c, "vn", 1).get("id"), "vn_tet")
-	eq(Calendar.festival_of(c, "jp", 1).get("id"), "jp_setsubun")
-	eq(Calendar.festival_of(c, "kr", 1).get("id"), "kr_seollal")
-	eq(Calendar.festival_of(c, "vn", 2), {}, "ngày 2 không có lễ")
-	eq(Calendar.festival_of(c, "vn", 85).get("id"), "vn_tet", "năm sau vẫn có Tết")
+	for country in ["vn", "jp", "kr"]:
+		eq(Calendar.festival_of(c, country, 1), {}, "năm mới không còn rơi vào ngày hướng dẫn (%s)" % country)
 	# Trung thu: Thu ngày 10 = ngày 42 + 10
 	eq(Calendar.festival_of(c, "vn", 52).get("id"), "vn_trung_thu")
+	eq(Calendar.festival_of(c, "vn", 52 + 84).get("id"), "vn_trung_thu", "năm sau lặp lại")
+
+
+## Năm mới trôi trong tuần 2 mùa Xuân (ngày 8–14), tung lại mỗi năm: Tết, Seollal 3 ngày; Setsubun 1 ngày.
+func test_new_year_floats_in_week_two() -> void:
+	var c = content()
+	for spec in [["vn", "vn_tet", 3], ["kr", "kr_seollal", 3], ["jp", "jp_setsubun", 1]]:
+		var starts_seen := {}
+		for s in 20:
+			var rng = preload("res://scripts/core/rng.gd").new(s + 1)
+			var starts := {"1": Calendar.roll_floating(c, spec[0], rng)}
+			var start: int = starts["1"][spec[1]]
+			check(start >= 8 and start + spec[2] - 1 <= 14, "%s bắt đầu ngày %d phải nằm gọn trong tuần 2" % [spec[1], start])
+			starts_seen[start] = true
+			var days: Array = []
+			for d in range(1, 22):
+				if Calendar.festival_of(c, spec[0], d, starts).get("id", "") == spec[1]:
+					days.append(d)
+			eq(days, range(start, start + spec[2]), "%s đúng %d ngày liền" % [spec[1], spec[2]])
+		check(starts_seen.size() > 1, "%s phải đổi ngày theo seed" % spec[1])
+
+
+func test_removed_festivals() -> void:
+	check(content().festival_by_id.has("kr_daeboreum"), "giữ Daeboreum của Hàn")
+	for id in ["vn_ram_gieng", "vn_gio_to"]:
+		check(not content().festival_by_id.has(id), "đã bỏ %s" % id)
 
 
 func test_payday_is_sunday() -> void:

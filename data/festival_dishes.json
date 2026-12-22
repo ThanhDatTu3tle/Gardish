@@ -1,0 +1,33 @@
+{
+  "_doc": "Món đặc biệt ngày lễ (luật 2.3, đề xuất theo câu 3 đợt 4). Bán trong 'mùa lễ' = 2 ngày trước lễ + các ngày lễ. Giá cao hơn món thường (price_mul so với món đắt nhất đang bán ở hạng hiện tại). Nguyên liệu dùng id của bản cũ (items.ts); seasonal = nguyên liệu chỉ bày ở sạp đồ khô trong mùa lễ. Kiểm tham chiếu nguyên liệu khi port items (bước 2).",
+  "window_before": 2,
+  "price_mul": 1.5,
+  "_learn": "Phải học mới bán được (câu 2 đợt 5); học một lần dùng mãi các năm sau. Giá học 🟡. Mọi hạng đều bán (xe bánh mì cũng bán bánh chưng), chỉ trong mùa lễ. Nguyên liệu mùa lễ mua dư thì hết lễ tự mất.",
+  "learn_cost": 200,
+  "dishes": [
+    { "id": "banh_chung", "festival": "vn_tet", "name": "fdish.banh_chung", "icon": "🟩", "ingredients": ["glutinous_rice:2", "mung_bean", "pork", "la_dong"], "seasonal": ["la_dong"] },
+    { "id": "com_ruou", "festival": "vn_doan_ngo", "name": "fdish.com_ruou", "icon": "🍶", "ingredients": ["glutinous_rice:2", "men_ruou"], "seasonal": ["men_ruou"] },
+    { "id": "dau_hu_kho_nam", "festival": "vn_vu_lan", "name": "fdish.dau_hu_kho_nam", "icon": "🍲", "ingredients": ["tofu:2", "mushroom", "scallion"], "seasonal": [] },
+    { "id": "banh_trung_thu", "festival": "vn_trung_thu", "name": "fdish.banh_trung_thu", "icon": "🥮", "ingredients": ["flour", "mung_bean", "egg", "lap_xuong"], "seasonal": [] },
+    { "id": "banh_kem_noel_vn", "festival": "vn_giang_sinh", "name": "fdish.banh_kem_noel", "icon": "🎂", "ingredients": ["flour", "egg:2", "milk"], "seasonal": [] },
+    { "id": "thit_kho_trung", "festival": "vn_tat_nien", "name": "fdish.thit_kho_trung", "icon": "🥘", "ingredients": ["pork:2", "egg:2", "coconut_milk"], "seasonal": [] },
+
+    { "id": "ehomaki", "festival": "jp_setsubun", "name": "fdish.ehomaki", "icon": "🍣", "ingredients": ["rice", "seaweed", "egg", "cucumber"], "seasonal": [] },
+    { "id": "chirashi", "festival": "jp_hinamatsuri", "name": "fdish.chirashi", "icon": "🍱", "ingredients": ["rice", "salmon", "egg", "cucumber"], "seasonal": [] },
+    { "id": "hanami_dango", "festival": "jp_hanami", "name": "fdish.hanami_dango", "icon": "🍡", "ingredients": ["rice_flour:2"], "seasonal": [] },
+    { "id": "kashiwa_mochi", "festival": "jp_golden_week", "name": "fdish.kashiwa_mochi", "icon": "🌿", "ingredients": ["rice_flour", "red_bean", "la_soi"], "seasonal": ["red_bean", "la_soi"] },
+    { "id": "somen", "festival": "jp_tanabata", "name": "fdish.somen", "icon": "🍜", "ingredients": ["wheat_noodle", "scallion", "egg"], "seasonal": [] },
+    { "id": "tsukimi_dango", "festival": "jp_tsukimi", "name": "fdish.tsukimi_dango", "icon": "🎑", "ingredients": ["rice_flour:2"], "seasonal": [] },
+    { "id": "christmas_cake", "festival": "jp_xmas", "name": "fdish.banh_kem_noel", "icon": "🍰", "ingredients": ["flour", "egg:2", "milk", "strawberry"], "seasonal": [] },
+    { "id": "toshikoshi_soba", "festival": "jp_omisoka", "name": "fdish.toshikoshi_soba", "icon": "🍜", "ingredients": ["wheat_noodle", "scallion", "katsuobushi"], "seasonal": [] },
+    { "id": "ozoni", "festival": "jp_shogatsu", "name": "fdish.ozoni", "icon": "🥣", "ingredients": ["rice_cake:2", "chicken", "daikon"], "seasonal": [] },
+
+    { "id": "tteokguk", "festival": "kr_seollal", "name": "fdish.tteokguk", "icon": "🥣", "ingredients": ["rice_cake:2", "beef", "egg", "scallion"], "seasonal": [] },
+    { "id": "surichwi_tteok", "festival": "kr_dano", "name": "fdish.surichwi_tteok", "icon": "🟢", "ingredients": ["rice_flour:2", "surichwi"], "seasonal": ["surichwi"] },
+    { "id": "samgyetang", "festival": "kr_boknal", "name": "fdish.samgyetang", "icon": "🍲", "ingredients": ["chicken:2", "glutinous_rice", "ginseng"], "seasonal": ["ginseng"] },
+    { "id": "songpyeon", "festival": "kr_chuseok", "name": "fdish.songpyeon", "icon": "🌗", "ingredients": ["rice_flour:2", "mung_bean"], "seasonal": [] },
+    { "id": "bossam", "festival": "kr_kimjang", "name": "fdish.bossam", "icon": "🥬", "ingredients": ["pork:2", "cabbage", "chili"], "seasonal": [] },
+    { "id": "patjuk", "festival": "kr_dongji", "name": "fdish.patjuk", "icon": "🫘", "ingredients": ["red_bean:2", "rice_flour"], "seasonal": ["red_bean"] },
+    { "id": "christmas_cake_kr", "festival": "kr_xmas", "name": "fdish.banh_kem_noel", "icon": "🍰", "ingredients": ["flour", "egg:2", "milk"], "seasonal": [] }
+  ]
+}

@@ -89,6 +89,7 @@ static func add_star_points(g, delta: int) -> void:
 	var before: int = g.state.star
 	g.state.star_points = maxi(0, g.state.star_points + delta)
 	g.state.star = star_of(g.content, g.state.star_points)
+	g.state.star_peak = maxi(int(g.state.get("star_peak", 0)), g.state.star)
 	if g.state.star > before:
 		g.emit_event("star/up", {"star": g.state.star})
 	elif g.state.star < before:

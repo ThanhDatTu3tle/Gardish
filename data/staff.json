@@ -1,16 +1,22 @@
 {
-  "_doc": "Vị trí nhân sự. Lương theo tuần 🟡 (câu 13–14 đợt 3). hire_cost = tiền thuê một lần.",
+  "_doc": "Vị trí nhân sự. Lương theo tuần (chốt câu 13–15 đợt 3), trả cả đội một lần vào tối Chủ nhật. hire_cost = tiền thuê một lần.",
   "roles": [
     { "id": "helper", "name": "staff.helper", "hire_cost": 300, "wage": 300 },
     { "id": "chef", "name": "staff.chef", "hire_cost": 400, "wage": 400 },
     { "id": "shipper", "name": "staff.shipper", "hire_cost": 600, "wage": 350 },
     { "id": "cashier", "name": "staff.cashier", "hire_cost": 0, "wage": 300, "hireable": false },
+    { "id": "farmer", "name": "staff.farmer", "hire_cost": 0, "wage": 300, "hireable": false },
     { "id": "gardener", "name": "staff.gardener", "hire_cost": 350, "wage": 300 },
-    { "id": "guard", "name": "staff.guard", "hire_cost": 500, "wage": 250, "max": 1 }
+    { "id": "guard", "name": "staff.guard", "hire_cost": 500, "wage": 250, "max": 1, "min_rank": 2 }
   ],
   "default_chefs": 2,
-  "gifts_paid": false,
+  "gifts_paid": true,
+  "_gift_quit": "🟡 Người có sẵn / được tặng không bỏ việc khi thiếu lương, chỉ làm chậm (câu hỏi đợt 4).",
+  "gifts_can_quit": false,
   "gardener_levels": [24, 30, 36],
   "quit_after_unpaid": 2,
-  "payday_weekday": 6
+  "unpaid_work_factor": 0.7,
+  "payday_weekday": 6,
+  "_guard": "Bảo vệ bị giang hồ đánh nghỉ việc: chờ guard_rehire_days ngày mới thuê lại được (câu 9 đợt 5, số ngày 🟡).",
+  "guard_rehire_days": 3
 }

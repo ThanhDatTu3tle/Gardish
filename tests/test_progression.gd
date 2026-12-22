@@ -168,7 +168,7 @@ func test_stat_upgrade_limited_by_stars() -> void:
 	g.state.money = 99999
 	var r: Dictionary = g.dispatch({"type": "stat/upgrade", "stat": "waiter_speed"})
 	fails(r, "stat.need_star", "0 sao chưa nâng được")
-	Economy.add_star_points(g, 50)
+	Economy.add_star_points(g, 250)
 	ok(g.dispatch({"type": "stat/upgrade", "stat": "waiter_speed"}), "1 sao: bậc 1")
 	eq(g.state.money, 99999 - 500, "bậc 1 giá 500")
 	fails(g.dispatch({"type": "stat/upgrade", "stat": "waiter_speed"}), "stat.need_star")
@@ -182,7 +182,7 @@ func test_stat_upgrade_limited_by_stars() -> void:
 func test_traffic_modifier() -> void:
 	var g = new_game()
 	check(is_equal_approx(Modifiers.factor(g, "traffic"), 1.0), "xe, 0 sao: hệ số 1")
-	Economy.add_star_points(g, 150)
+	Economy.add_star_points(g, 750)
 	g.state.tier = 2
 	check(is_equal_approx(Modifiers.factor(g, "traffic"), 1.1 * 1.3 * 1.3), "T2 × 2 sao")
 	g.state.site = "vn_corner"

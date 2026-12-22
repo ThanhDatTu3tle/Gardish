@@ -173,10 +173,13 @@ UI **không đổi theo quán** (UI là cuốn sổ của chủ quán, dùng chu
 Mẫu đầu tiên: bàn + ghế nhựa quán lề đường (`buildPlasticTable`, `buildPlasticChair` trong `furniture.ts`, công cụ ở
 `softshape.ts`). Ảnh so: `notes/art-trial/ban-nhua-gan-truoc.jpg` / `ban-nhua-gan-sau.jpg`. Sáu nguyên tắc rút ra:
 
-1. **Dày hơn đời thật ~1.5 lần.** Chân, mặt, diềm dày lên để đọc được từ camera trên cao; vật mỏng đúng tỉ lệ
+> **Chỉnh 22/12/2026:** đồ vật và món ăn chuyển sang **gần thật, gọn, hơi góc cạnh** (đã chốt trên bàn ghế nhựa GLB).
+> Điều 1 và 2 dưới đây đã sửa theo hướng này; các điều còn lại giữ nguyên. Chibi vẫn chỉ cho nhân vật.
+
+1. **Tỉ lệ gần thật, chỉ dày hơn ~1.1–1.2 lần** (trước là 1.5). Chân, mặt, diềm dày lên vừa đủ để đọc được từ camera trên cao; vật mỏng đúng tỉ lệ
    thật nhìn trong game thành nét chỉ.
-2. **Mọi cạnh vát bo** (`slab`, `plate` có `b`). Mép vát bắt sáng thành viền sáng tự nhiên, thay cho nét viền vẽ
-   thêm. Góc nhìn từ trên xuống bo to (bán kính 0.07–0.11 m).
+2. **Mọi cạnh vát gọn, rõ cạnh** (`slab`, `plate` có `b`). Mép vát bắt sáng thành viền sáng tự nhiên, thay cho nét viền vẽ
+   thêm. Góc nhìn từ trên xuống bo nhỏ, không phồng tròn.
 3. **Ít mảnh, mảnh to.** Một chi tiết to thay cho nhiều chi tiết mảnh: lưng ghế 3 lỗ khoét thay 4 nan; mặt bàn
    nổi một bậc thay gân 4 mm và logo. Chi tiết nhỏ hơn ~3 cm thì bỏ.
 4. **Sáng tối vẽ sẵn vào model** (`Parts.build({ top })` + `shadedMesh`): tối dần về chân (72%), mặt úp xuống

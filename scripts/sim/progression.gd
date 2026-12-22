@@ -7,6 +7,7 @@ const Economy := preload("res://scripts/sim/economy.gd")
 const Req := preload("res://scripts/sim/requirements.gd")
 const Staff := preload("res://scripts/sim/staff.gd")
 const Sites := preload("res://scripts/sim/sites.gd")
+const Menu := preload("res://scripts/sim/menu.gd")
 
 
 ## Kiểm tra điều kiện rồi trả tiền. Trả về {} nếu xong, ngược lại là kết quả thất bại.
@@ -30,6 +31,7 @@ static func rank_up(g) -> Dictionary:
 		return err
 	g.state.rank = next.id
 	_set_tier(g, int(next.first_tier))
+	Menu.auto_unlock(g)
 	g.emit_event("rank/up", {"rank": next.id})
 	if next.get("site_choice", false):
 		Sites.offer(g, next.id)

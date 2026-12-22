@@ -1,0 +1,10 @@
+{
+  "_doc": "Bố cục tạm cho lõi mô phỏng (mét). Chỉ dùng để tính quãng đường đi (đường thẳng, chưa né vật cản); bố cục thật làm cùng cảnh 3D. Bàn xếp lần lượt vào lưới theo thứ tự bàn 6, 4, đôi, đơn.",
+  "default": {
+    "door": [0.0, 7.0],
+    "pass": [1.0, 0.5],
+    "waiter_home": [1.0, 1.5],
+    "takeaway": [-1.5, 1.0],
+    "grid": { "origin": [3.0, 2.0], "cols": 4, "dx": 2.8, "dy": 2.4 }
+  }
+}

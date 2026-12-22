@@ -7,6 +7,7 @@ Game quản lý nhà hàng + nông trại, 3D tông gouache, mobile-first (iOS +
 - Repo riêng tư. Ghi chú cá nhân để ở `notes/` (đã gitignore). Không commit khoá, `.env`, chứng chỉ iOS / Android.
 - Kiến trúc: lõi mô phỏng (luật chơi) tách khỏi đồ họa; dữ liệu nội dung ở file dữ liệu, không nhúng trong cảnh. Chi tiết chốt ở giai đoạn 0-2 của kế hoạch.
 - Thiết bị thử chính: iPhone (xuất bản qua MacBook M1 + Xcode) và Android.
+- Model 3D: dựng bằng Tripo (Image-to-3D, Smart Mesh) từ ảnh concept theo skill `.claude/skills/cozy-handpainted-3d` (phong cách chung, mẫu prompt, cài đặt Tripo, ngân sách tam giác mobile). File GLB để ở `assets/models/`.
 
 ## Cấu trúc (nền móng, 19/12/2026)
 
@@ -20,7 +21,22 @@ scripts/sim/     lõi mô phỏng GDScript thuần, KHÔNG dùng Node / cảnh /
   requirements.gd  bộ kiểm tra điều kiện dùng chung { level, pay, lots, helpers, tables_full, tier, stars, rank }
   progression.gd   lên hạng, tier, bếp, mua bàn, đất hoang, nâng chỉ số;  sites.gd chọn mặt bằng 1 trong 3
   economy.gd       tiền (pay không nợ / charge được nợ, phá sản), XP 50·n^1,5, điểm sao (thanh riêng, tụt được)
-  staff.gd         thuê / nghỉ / người được tặng / lương tuần;  calendar.gd lịch 84 ngày + lễ;  modifiers.gd gộp hệ số
+  staff.gd         thuê / nghỉ / người được tặng / lương tuần cả đội, nợ lương, trả bù
+  events.gd        sự kiện ngẫu nhiên (giang hồ cốt truyện tuần 2, ăn xin, cúp điện, nhân viên nghỉ...)
+  calendar.gd      lịch 84 ngày + lễ (cố định / trôi như Tết);  modifiers.gd gộp hệ số (tier, mặt bằng, sao, lễ, sự kiện, giờ đông khách)
+  customers.gd     khách: tới, xếp hàng, ngồi, kiên nhẫn, ghi món, ăn, trả tiền, bỏ về;  kitchen.gd bếp + quầy line
+  service.gd       người phục vụ: người chơi (lệnh service/*) + nhân viên tự nhận việc;  floor.gd bàn, vị trí, ca làm
+  inventory.gd     kho có hạn dùng (FIFO) + chợ theo hạng, giá theo mùa;  menu.gd học / bật món, món ngày lễ
+  crew.gd          năng lượng đội, xỉu / bồi dưỡng, bữa trưa / tối;  weather.gd thời tiết + dù che mưa
+  bot.gd           bot chơi thử (chỉ dùng lệnh) - scripts/dev/sim_year.gd cho bot chơi cả năm, in nhịp tiến trình
+scripts/view/     greybox.gd: lát cắt greybox xe bánh mì 3D (scenes/greybox.tscn, CẢNH CHÍNH) - chạm khách / bàn / quầy để phục vụ; `-- --auto` = tự chạy x3 + bot phục vụ (để chụp ảnh kiểm tra)
+                  npc.gd: NPC chibi có Skeleton3D + một lưới bám xương (Pelvis, Hip, Knee, Shoulder, Elbow, Head...) - dáng đứng / đi / ngồi / ăn, hàm step() + pose(); sẽ thay bằng model GLB có xương
+                  ghế đẩy sát gầm bàn khi trống, khách tới thì kéo ra rồi xích vào (greybox.gd `_sync_chairs`; hằng số ở furniture.gd); bàn kéo giãn bằng shader (stretch_x) để ghế lọt giữa hai chân
+                  furniture.gd: dựng bàn / ghế từ model GLB (assets/models/), co giãn về mét thật; độ ốm `slim` (ghế) / `table_slim` (bàn) và góc cạnh `facet` chỉnh ở đầu file (shader, không cần GLB mới); thiếu file thì greybox quay về khối hộp. Xem tỉ lệ: `godot --path . res://scenes/model_view.tscn ... -- --view=top|side|front|three`
+                  batch.gd: vẽ gộp vật giống nhau bằng MultiMesh (renderer Mobile KHÔNG tự gộp) - vật lặp nhiều (ghế, món, cây) phải đi qua đây; mesh_kit.gd: gộp khối cơ bản thành một lưới màu đỉnh
+                  Viền là lưới riêng không đổ bóng (Furniture.dress); đèn dùng Furniture.mobile_shadow (1 lớp bóng). Mục tiêu mỗi khung hình: ~200.000 tam giác kể cả viền, dưới 150-200 lần vẽ
+                  Thử tải: scenes/stress_test.tscn (nút "Thử tải" ở bảng mở hàng); đo tự động: `godot --path . res://scenes/stress_test.tscn --disable-vsync -- --report [--near] [--no-outline] [--npc=24]`
+scripts/ui/       debug_screen.gd: màn hình thử chữ + nút (scenes/debug.tscn) - công cụ kiểm tra luật cho dev, không dùng để chơi
 tests/           test_*.gd (mỗi hàm test_ là một test), run_tests.gd chạy hết
 tools/so-do/     web xem sơ đồ cấp quán (Vite + TS), có .gdignore để Godot bỏ qua
 ```
@@ -30,6 +46,7 @@ Lệnh (Godot cài bằng winget; trên Mac thay bằng đường dẫn Godot.ap
 ```
 godot --headless --path . --import --quit                    # import lần đầu / sau khi thêm file
 godot --headless --path . --script res://tests/run_tests.gd  # chạy toàn bộ test, mã thoát 0 = qua
+godot --headless --path . --script res://scripts/dev/sim_year.gd -- --seed=7  # bot chơi 1 năm, in nhịp
 ```
 
 Quy ước: lệnh trả `{ ok, reason, missing }` (result.gd), `reason` là khoá chữ để dịch. Thêm luật mới: sửa data/*.json trước, code đọc dữ liệu; thêm test. Sau mỗi thay đổi chạy test.

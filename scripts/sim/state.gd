@@ -2,6 +2,8 @@
 ## Thêm trường mới: thêm ở create(), tăng balance.save_version và viết bước chuyển đổi trong save.gd.
 extends RefCounted
 
+const Menu := preload("res://scripts/sim/menu.gd")
+
 
 static func create(content, line_id: String, seed_value: int) -> Dictionary:
 	assert(content.lines.has(line_id), "dòng quán lạ: %s" % line_id)
@@ -17,12 +19,19 @@ static func create(content, line_id: String, seed_value: int) -> Dictionary:
 		"day": 1,
 		"minute": int(b.time.open_minute),
 		"phase": "open",
+		"day_started": false,
+		"festival_starts": {},
+		"today_festival": "",
+		"event": {},
+		"story": {},
+		"week_snapshot": {},
 		# tiền, cấp, sao
 		"money": int(b.money.start),
 		"xp": 0,
 		"level": 1,
 		"star": 0,
 		"star_points": 0,
+		"star_peak": 0,
 		"game_over": false,
 		"rescues_used": 0,
 		# tiến trình
@@ -38,9 +47,26 @@ static func create(content, line_id: String, seed_value: int) -> Dictionary:
 		# nhân sự
 		"staff": [],
 		"next_staff_id": 1,
+		# đội, thời tiết
+		"crew": {"player": float(content.crew.max_energy), "revives": 0, "dinner_ate": [], "first_day": true, "meal": {}},
+		"weather": {"id": "sunny", "left": 0.0},
+		"umbrellas": {"owned": 0, "open": []},
+		"bench": 0,
+		# kho, chợ, thực đơn
+		"inventory": {},
+		"prices": {},
+		"menu": {"unlocked": Menu.starting(content, line_id), "active": Menu.starting(content, line_id), "festival": []},
+		# quán đang chạy (khách, món, người phục vụ)
+		"restaurant": {"parties": [], "next_party": 1, "orders": [], "next_order": 1, "dirty": [], "workers": [],
+			"traffic": 1.0, "spawn_in": -1.0, "since_spawn": 0.0, "stats": {}},
 	}
+	var start: Dictionary = content.start_inventory.get(line_id, {})
+	for item in start:
+		var def: Dictionary = content.items[item]
+		var shelf := int(content.shelf_days.get(def.category, 0))
+		state.inventory[item] = [{"qty": int(start[item]), "exp": 0 if shelf <= 0 else shelf}]
 	# Bếp mặc định: 1 bếp trưởng + 1 đầu bếp, có sẵn (không tính tiền thuê).
 	for i in int(content.staff.default_chefs):
-		state.staff.append({"id": state.next_staff_id, "role": "chef", "gift": true, "unpaid": 0, "head": i == 0})
+		state.staff.append({"id": state.next_staff_id, "role": "chef", "gift": true, "unpaid": 0, "owed": 0, "head": i == 0, "energy": float(content.crew.max_energy_by_role.get("chef", content.crew.max_energy))})
 		state.next_staff_id += 1
 	return state

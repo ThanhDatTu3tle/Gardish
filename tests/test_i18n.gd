@@ -16,7 +16,7 @@ func test_every_name_key_translated() -> void:
 		keys[row[0]] = true
 	var c = content()
 	var names: Array = []
-	for dict in [c.countries, c.lines, c.ranks, c.tiers, c.kitchens, c.stat_defs, c.roles, c.sites]:
+	for dict in [c.countries, c.lines, c.ranks, c.tiers, c.kitchens, c.stat_defs, c.roles, c.sites, c.events, c.items, c.recipes]:
 		for id in dict:
 			names.append(dict[id].name)
 	for id in c.ranks:
@@ -26,5 +26,7 @@ func test_every_name_key_translated() -> void:
 	names.append_array(c.calendar.weekdays)
 	for fest in c.festivals:
 		names.append(fest.name)
+	for d in c.festival_dishes.dishes:
+		names.append(d.name)
 	for key in names:
 		check(keys.has(key), "chưa dịch khoá %s" % key)

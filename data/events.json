@@ -1,0 +1,16 @@
+{
+  "_doc": "Sự kiện ngẫu nhiên (luật 12). Mỗi ngày tối đa 1, từ tuần 2. ready=false: chờ hệ thống khách để xử lý, chưa tung. Giang hồ: tiền bảo kê tăng pay_step mỗi lần tới; có bảo vệ thì tới ít hơn (guard_weight) và có thêm lựa chọn để bảo vệ ra mặt (bị đánh, nghỉ việc).",
+  "events": [
+    { "id": "gangster", "name": "event.gangster", "weight": 3, "min_rank": 1, "story_days": [8, 14],
+      "guard_role": "guard", "guard_weight": 0.3, "pay": 300, "pay_step": 100, "refuse": "confiscate_table", "effects": { "traffic": 0.85, "patience": 0.9 }, "ready": true },
+    { "id": "beggar", "name": "event.beggar", "weight": 3, "min_rank": 1, "rank_weight": { "1": 2.0 },
+      "pay_min": 50, "refuse": "stay", "effects": { "patience": 0.9 }, "refused_effects": { "patience": 0.75 }, "ready": true },
+    { "id": "outage", "name": "event.outage", "weight": 2, "min_rank": 2,
+      "pay": 100, "refuse": "wait", "effects": { "cook_speed": 0.5, "patience": 0.85 }, "refused_effects": { "cook_speed": 0.5, "patience": 0.85 }, "ready": true },
+    { "id": "staff_off", "name": "event.staff_off", "weight": 2, "min_rank": 1, "needs_staff": true, "effects": {}, "ready": true },
+    { "id": "big_tippers", "name": "event.big_tippers", "weight": 2, "min_rank": 1, "effects": { "tip": 2.0 }, "ready": true },
+    { "id": "tour_bus", "name": "event.tour_bus", "weight": 3, "min_rank": 1, "effects": {}, "ready": false },
+    { "id": "critic", "name": "event.critic", "weight": 3, "min_rank": 1, "effects": {}, "ready": false },
+    { "id": "inspector", "name": "event.inspector", "weight": 3, "min_rank": 1, "effects": {}, "ready": false }
+  ]
+}

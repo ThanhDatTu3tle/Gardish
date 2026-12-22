@@ -1,0 +1,24 @@
+{
+  "_doc": "Năng lượng của đội (luật 14b, giữ như bản cũ). Đầu bếp 30, còn lại (cả người chơi) 50. Hết sức là xỉu: bồi dưỡng 50 xu lần đầu trong ngày, mỗi lần sau +25, hồi nửa sức. Nghỉ trưa (sau ca 1) và tối (sau ca 3) cả đội ra chợ ăn; trưa ai còn trên 80% sức thì không ăn. Tối không có ăn (hết tiền) thì sáng dậy còn 60% sức. Mở bảng gọi món order_window phút (như bản cũ): người chơi gọi cho từng người, quá giờ game tự chọn món rẻ mà no.",
+  "max_energy": 50,
+  "max_energy_by_role": { "chef": 30, "shipper": 40 },
+  "cost": { "cook_dish": 2, "take_order": 1, "serve": 1 },
+  "revive": { "cost": 50, "step": 25, "ratio": 0.5 },
+  "skip_lunch_above": 0.8,
+  "order_window": 30,
+  "hungry_wake_ratio": 0.6,
+  "meals": [
+    { "id": "ca_phe_sua_da", "name": "meal.ca_phe_sua_da", "price": 8, "energy": 5 },
+    { "id": "bac_xiu", "name": "meal.bac_xiu", "price": 9, "energy": 6 },
+    { "id": "banh_mi_que", "name": "meal.banh_mi_que", "price": 10, "energy": 7 },
+    { "id": "banh_trang_tron", "name": "meal.banh_trang_tron", "price": 14, "energy": 9 },
+    { "id": "banh_trang_nuong", "name": "meal.banh_trang_nuong", "price": 16, "energy": 10 },
+    { "id": "hu_tieu_go", "name": "meal.hu_tieu_go", "price": 22, "energy": 13 },
+    { "id": "hu_tieu_kho", "name": "meal.hu_tieu_kho", "price": 24, "energy": 14 },
+    { "id": "mi_xao_gion", "name": "meal.mi_xao_gion", "price": 27, "energy": 15 },
+    { "id": "matcha", "name": "meal.matcha", "price": 30, "energy": 16 },
+    { "id": "xien_que", "name": "meal.xien_que", "price": 34, "energy": 18 },
+    { "id": "mi_y", "name": "meal.mi_y", "price": 38, "energy": 20 },
+    { "id": "ga_ran", "name": "meal.ga_ran", "price": 42, "energy": 22 }
+  ]
+}

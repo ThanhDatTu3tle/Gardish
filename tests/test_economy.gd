@@ -21,7 +21,8 @@ func test_add_xp_levels_up() -> void:
 
 func test_star_thresholds() -> void:
 	var c = content()
-	var cases := {0: 0, 49: 0, 50: 1, 149: 1, 150: 2, 349: 2, 350: 3, 750: 4, 1550: 5, 99999: 5}
+	# Ngưỡng 250, 500, 1.000, 2.000, 4.000 (cộng dồn 250, 750, 1.750, 3.750, 7.750)
+	var cases := {0: 0, 249: 0, 250: 1, 749: 1, 750: 2, 1749: 2, 1750: 3, 3750: 4, 7749: 4, 7750: 5, 99999: 5}
 	for pts in cases:
 		eq(Economy.star_of(c, pts), cases[pts], "%d điểm" % pts)
 
@@ -41,14 +42,14 @@ func test_walkout_drops_star_not_level() -> void:
 	var g = new_game()
 	Economy.add_xp(g, 1000)
 	var level: int = g.state.level
-	Economy.add_star_points(g, 150)
+	Economy.add_star_points(g, 750)
 	eq(g.state.star, 2)
 	g.clear_log()
 	Economy.on_walkout(g)
 	eq(g.state.star, 1, "bỏ về: tụt sao")
 	check(g.has_event("star/down"))
 	eq(g.state.level, level, "cấp không bao giờ tụt")
-	for i in 100:
+	for i in 200:
 		Economy.on_walkout(g)
 	eq(g.state.star_points, 0, "điểm sao không âm")
 
@@ -58,13 +59,17 @@ func test_bankrupt_and_rescue() -> void:
 	Economy.charge(g, 1200)
 	eq(g.state.money, -1000)
 	check(not g.state.game_over, "nợ đúng 1.000 chưa phá sản")
-	Economy.charge(g, 1)
+	Economy.charge(g, 250)
 	check(g.state.game_over, "nợ quá 1.000 là phá sản")
 	fails(g.dispatch({"type": "tier/up"}), "game.over")
-	ok(g.dispatch({"type": "reward/grant", "kind": "rescue"}), "cứu bằng quảng cáo")
-	check(not g.state.game_over)
-	Economy.charge(g, 5000)
-	fails(g.dispatch({"type": "reward/grant", "kind": "rescue"}), "reward.used_up", "chỉ cứu 1 lần")
+	ok(g.dispatch({"type": "reward/grant", "kind": "rescue"}), "1 quảng cáo = 100 xu")
+	eq(g.state.money, -1150)
+	check(g.state.game_over, "vẫn còn nợ quá mức")
+	ok(g.dispatch({"type": "reward/grant", "kind": "rescue"}))
+	ok(g.dispatch({"type": "reward/grant", "kind": "rescue"}))
+	eq(g.state.money, -950)
+	check(not g.state.game_over, "xem đủ quảng cáo thì chơi tiếp")
+	fails(g.dispatch({"type": "reward/grant", "kind": "rescue"}), "reward.not_needed")
 
 
 func test_pay_never_goes_into_debt() -> void:

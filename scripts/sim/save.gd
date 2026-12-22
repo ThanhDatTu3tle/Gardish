@@ -14,7 +14,8 @@ static func slot_path(slot: int) -> String:
 
 static func to_text(game) -> String:
 	game.sync_rng()
-	return JSON.stringify(game.state, "\t")
+	# Chuẩn hoá (số thực tròn → số nguyên) để lưu ra rồi tải lại vẫn ra đúng chuỗi y hệt.
+	return JSON.stringify(Content._normalize(game.state), "\t")
 
 
 ## Trả { ok: true, game } hoặc { ok: false, reason }.

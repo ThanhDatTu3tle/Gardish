@@ -21,8 +21,11 @@ static func content():
 	return _content
 
 
+## Ván mới cho test. Thời tiết đặt "nhiều mây" (không có hiệu ứng) và không đổi, để hệ số khách / kiên nhẫn dễ đoán; test thời tiết tự đặt lại.
 func new_game(line: String = "vn_banhmi", seed_value: int = 7):
-	return Game.new(content(), State.create(content(), line, seed_value))
+	var g = Game.new(content(), State.create(content(), line, seed_value))
+	g.state.weather = {"id": "cloudy", "left": 1.0e9}
+	return g
 
 
 func check(cond: bool, msg: String = "") -> void:

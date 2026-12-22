@@ -28,6 +28,11 @@ func _initialize() -> void:
 	var messages: Array[String] = []
 	for f in files:
 		var script: GDScript = load("res://tests/" + f)
+		if script == null or not script.can_instantiate():
+			total += 1
+			broken += 1
+			messages.append("%s: không nạp được file test (lỗi cú pháp ở file này hoặc file nó dùng)" % f)
+			continue
 		var suite = script.new()
 		for m in script.get_script_method_list():
 			var name: String = m.name

@@ -1,11 +1,12 @@
-# 03 · Luật chơi Gardish (bản 3 · 19/12/2026)
+# 03 · Luật chơi Gardish (bản 8 · 19/12/2026)
 
 Tài liệu gốc về luật chơi cho bản Godot. Mọi con số ở đây sau này chuyển thành file dữ liệu, không viết cứng trong cảnh.
 
 Ký hiệu:
 - ✅ **Chốt**: chủ dự án đã quyết.
 - 🟡 **Đề xuất**: chờ duyệt.
-- ❓ **Cần hỏi**: số câu hỏi trỏ tới mục 19.
+- ❓ **Cần hỏi**: không còn câu hỏi mở (đợt 7 đã trả lời hết).
+- 🧱 **Đã có trong code**: luật đã được dựng trong lõi mô phỏng Godot (`data/*.json` + `scripts/sim`), có test.
 
 Nguồn đối chiếu: code bản Three.js `../quan-nha-vuon` (nhánh `giai-doan-22`) và sơ đồ nguyên liệu trên claude.ai.
 
@@ -13,6 +14,11 @@ Lịch sử:
 - **Bản 1 (18/12):** luật gốc fen chốt.
 - **Bản 2 (19/12):** 22 câu trả lời đợt 1.
 - **Bản 3 (19/12):** 37 câu trả lời đợt 2. Thêm lương theo tuần, bảo vệ, phá sản, lịch lễ 3 nước, chỉ số mặt bằng. Chốt GDScript.
+- **Bản 4 (19/12):** 30 câu trả lời đợt 3. Tết trôi trong tuần 2, hiệu ứng ngày lễ, đổi mặt bằng 2.000 xu, quầy ghế đơn từ 2 ghế, lương cả đội tối Chủ nhật, sự kiện từ tuần 2, phá sản chơi lại từ đầu tuần. Thêm 22 câu hỏi đợt 4 về vòng chơi chính.
+- **Bản 5 (19/12):** 22 câu trả lời đợt 4. Năm mới của 3 nước cùng trôi trong tuần 2; bỏ Rằm tháng Giêng, Giỗ Tổ; món đặc biệt ngày lễ; một ngày 18 phút thực; giờ đông khách riêng từng mô hình; lương: phục vụ trả lần lượt, đội chính trả một lần; giang hồ tăng giá, đánh bảo vệ; nguyên liệu tươi hư theo ngày; nông trại mở dần theo tier; vòng chơi chính giữ như code cũ.
+- **Bản 6 (19/12):** 15 câu trả lời đợt 5 (món ngày lễ phải học, xe cũng bán; nguyên liệu mùa lễ hết lễ tự mất; giữ Daeboreum; bảo vệ bị đánh chờ 3 ngày mới thuê lại; hàng hư thì bỏ, mua về luôn tươi, nông sản cũng hư). Dựng xong bước 1: khách, bếp, phục vụ, kho, chợ tối giản, thực đơn xe bánh mì, bot chơi thử cả năm.
+- **Bản 7 (19/12):** 6 câu trả lời đợt 6 (ngưỡng sao ×5; điện nước hằng tuần từ Quán ăn; thiếu nguyên liệu thì cả bàn về; khách chỉ biết hết món khi ghi món; cầm 2 món của 2 bàn được). Dựng xong bước 2: chợ theo hạng + giá theo mùa, thực đơn hạng 2–3, món ngày lễ, năng lượng đội + bữa ăn, thời tiết + dù.
+- **Bản 8 (19/12):** 6 câu trả lời đợt 7 (điện nước 300 / 600 xu; học món lễ 200 xu; bữa ăn của đội giữ cách bản cũ: người chơi gọi món, quá giờ game tự chọn; dịch hết tiếng Anh; bỏ món xe hủ tiếu ở thực đơn tiệm bánh mì). Dựng xong bước 3: màn hình thử chữ + nút.
 
 Còn để ngỏ từ đợt 1: **Nhà hàng của từng mô hình và thực đơn mở rộng** (nhất là xe cà phê). Fen sẽ trả lời riêng.
 
@@ -39,7 +45,8 @@ Còn để ngỏ từ đợt 1: **Nhà hàng của từng mô hình và thực �
 
 ## 2. Thời gian và lịch lễ
 
-- ✅ 1 năm = 4 mùa. 1 mùa = 3 tuần. 1 tuần = 7 ngày. **1 năm = 84 ngày ≈ 42 giờ chơi.** Code cũ để mùa dài 14 ngày, cần đổi thành 21.
+- ✅ 1 năm = 4 mùa. 1 mùa = 3 tuần. 1 tuần = 7 ngày. **1 năm = 84 ngày.**
+- ✅ 🧱 **Một ngày = 18 phút thực** ở tốc độ x1 (1 phút game = 1 giây thực, ngày chạy 05:00–23:00). Code cũ 30 phút là dài với điện thoại. Có tua nhanh x2, x3. Một năm ≈ 25 giờ chơi.
 - ✅ Mục tiêu nhịp: **tới Tier 5 trong khoảng 1 năm.** Sau đó người chơi tiếp tục với thành tựu; mục tiêu dài hơn tính sau.
 
 ### 2.1 Cách xếp lễ vào lịch game 🟡
@@ -51,11 +58,10 @@ Còn để ngỏ từ đợt 1: **Nhà hàng của từng mô hình và thực �
 
 | Ngày game | Việt Nam | Nhật Bản | Hàn Quốc |
 |---|---|---|---|
-| Xuân 1 | Tết Nguyên Đán | Setsubun (ném đậu) | Seollal (Tết, canh bánh gạo tteokguk) |
-| Xuân 4 | Rằm tháng Giêng | | Daeboreum (rằm tháng Giêng) |
-| Xuân 7 | | Hinamatsuri (lễ bé gái, 3/3) | |
-| Xuân 13–14 | | Hanami (ngắm hoa anh đào) | Ngắm hoa anh đào |
-| Xuân 17 | Giỗ Tổ Hùng Vương | | |
+| Xuân 8–14 (trôi) | ✅ **Tết Nguyên Đán**: 3 ngày liền | ✅ **Setsubun**: 1 ngày | ✅ **Seollal**: 3 ngày liền |
+| Xuân 16 | | Hinamatsuri (lễ bé gái) | |
+| Xuân 16 | | | Daeboreum (rằm tháng Giêng, giữ lại) |
+| Xuân 18 | | Hanami (ngắm hoa anh đào) | Ngắm hoa anh đào |
 | Xuân 20–21 | 30/4 – 1/5 | Golden Week | Ngày Thiếu nhi (5/5) |
 | Hạ 4 | | | Phật đản |
 | Hạ 8 | Tết Đoan Ngọ | | Dano (mùng 5 tháng 5 âm) |
@@ -76,8 +82,28 @@ Còn để ngỏ từ đợt 1: **Nhà hàng của từng mô hình và thực �
 | Đông 18 | Ông Công ông Táo | | |
 | Đông 21 | Tất niên | | |
 
-- Mỗi nước khoảng 11–12 ngày lễ trên 84 ngày, tức cứ khoảng 7 ngày có một ngày lễ.
-- ❓ Câu 5 và 6: Tết trùng ngày hướng dẫn, và lễ tác động gì khi tip không còn là chỉ số.
+- Năm mới của cả 3 nước trôi trong tuần 2 mùa Xuân, tung lại mỗi năm. Đã bỏ Rằm tháng Giêng và Giỗ Tổ của Việt Nam; Daeboreum của Hàn giữ lại (Xuân 16, sau Seollal).
+- Việt Nam 10, Nhật 12, Hàn 12 ngày lễ trên 84 ngày.
+- ✅ Tết không còn trùng ngày hướng dẫn đầu ván. Tiền mừng Tết nhận 1 lần ở ngày đầu.
+- ✅ Hiệu ứng ngày lễ: đông khách hơn (×1,3), khách kiên nhẫn hơn (×1,15), tiền mừng buổi sáng (100 xu). Tết mạnh hơn: ×1,5 khách, ×1,2 kiên nhẫn, mừng 300 xu. Có **món đặc biệt chỉ bán ngày lễ** (bánh chưng, bánh trung thu, tteokguk, songpyeon...), chi tiết ở câu hỏi đợt 4.
+- 🧱 Code: `data/festivals.json`, lễ trôi có `week` + `length`.
+
+### 2.3 Món đặc biệt ngày lễ 🟡 🧱 (fen giao mình tự triển khai)
+- Mỗi lễ lớn một món. Bán trong **mùa lễ** = 2 ngày trước lễ + các ngày lễ. ✅
+- ✅ Phải **học** mới bán được (🟡 200 xu, học một lần dùng mãi). Không học là lỡ dịp kiếm tiền.
+- ✅ Mọi hạng đều bán, kể cả xe bánh mì bán bánh chưng dịp Tết; hết lễ thì thôi.
+- ✅ Nguyên liệu mùa lễ chỉ bày trong mùa lễ; mua dư thì hết lễ tự mất.
+- ✅ Giá bằng **1,5 lần** món đắt nhất đang bán ở hạng hiện tại.
+- Phần lớn dùng nguyên liệu sẵn có. Một vài món cần **nguyên liệu mùa lễ** chỉ bày ở sạp đồ khô trong mùa lễ: lá dong, men rượu, lá sồi, đậu đỏ, lá surichwi, nhân sâm.
+
+| Nước | Lễ → món |
+|---|---|
+| Việt Nam | Tết → bánh chưng · Đoan Ngọ → cơm rượu nếp · Vu Lan → đậu hũ kho nấm (chay) · Trung thu → bánh trung thu · Giáng sinh → bánh kem · Tất niên → thịt kho trứng |
+| Nhật | Setsubun → ehōmaki · Hinamatsuri → chirashi-zushi · Hanami → hanami dango · Golden Week → kashiwa mochi · Tanabata → sōmen lạnh · Tsukimi → tsukimi dango · Giáng sinh → bánh kem · Ōmisoka → toshikoshi soba · Shōgatsu → ozōni |
+| Hàn | Seollal → tteokguk · Dano → surichwi-tteok · Boknal → samgyetang · Chuseok → songpyeon · Kimjang → bossam · Dongji → patjuk · Giáng sinh → bánh kem |
+
+- Lễ nhỏ (30/4, Quốc khánh, pháo hoa, Obon, Ngày Thiếu nhi, Phật đản, Hangul) chỉ có hiệu ứng, không có món.
+- 🧱 Dữ liệu: `data/festival_dishes.json`. Nối vào thực đơn khi làm bước 2 (chợ, kho, thực đơn).
 
 ## 3. Khung tiến trình
 
@@ -112,9 +138,12 @@ Sao quán (0–5) ─► số bậc nâng cấp mua được cho mỗi chỉ s�
 | Mặt bằng đổi **hình dạng quán**, chỗ đặt bàn, vị trí ô đất hoang (góc ngã tư khác hẳn mặt tiền thường) | ✅ |
 | Kho mặt bằng **riêng từng nước** | ✅ |
 | Lô đất đã mở ở Quán ăn **vẫn tính** khi lên Nhà hàng; mặt bằng Nhà hàng phải đủ rộng chứa phần đã mở | ✅ |
+| Lên Nhà hàng: bàn ghế, đồ trang trí, nhân viên **đi theo** sang mặt bằng mới | ✅ |
+| Đã chọn rồi vẫn **đổi được**: trả 2.000 xu, rút bộ 3 thẻ mới (không có mặt bằng đang dùng) | ✅ 🧱 |
+| Độ hiếm của thẻ | để sau |
 | Ô đất hoang to hơn bản cũ (code cũ mỗi lô chỉ rộng thêm 15 đơn vị) | ✅ cỡ tính sau |
 
-Gợi ý kho mặt bằng Việt Nam và chỉ số 🟡 (mỗi chỉ số trong khoảng ±5–15%):
+✅ Kho mặt bằng Việt Nam (6 Quán ăn + 6 Nhà hàng) và chỉ số 🟡 (mỗi chỉ số ±5–15%). Nhật, Hàn làm sau:
 
 | Hạng | Mặt bằng | Điểm mạnh | Điểm yếu |
 |---|---|---|---|
@@ -137,7 +166,7 @@ Gợi ý kho mặt bằng Việt Nam và chỉ số 🟡 (mỗi chỉ số trong
 |---|---|---|---|---|---|---|---|---|
 | 0 | Xe lề đường | khởi đầu | | | | | | |
 | 1 | Quán nhỏ | lên Quán ăn | | | | | ✅ tặng 1 bàn 4 | |
-| 2 | Tiệm ăn | nâng | ✅ 20 | ✅ 2.000 | ✅ 1 | ✅ 1 | | ✅ tặng 1 shipper; mở đơn hàng và Nông trại; được nâng bếp đôi · 🟡 +10% khách |
+| 2 | Tiệm ăn | nâng | ✅ 20 | ✅ 2.000 | ✅ 1 | ✅ 1 | | ✅ tặng 1 shipper + bác nông dân; mở đơn hàng và Nông trại; được nâng bếp đôi · 🟡 +10% khách |
 | 3 | Quán đông khách | nâng | ✅ 30 | ✅ 4.000 | ✅ 2 | ✅ 2 | ✅ đủ bàn T2 | ✅ tặng cashier; đơn món online; thuê shipper thứ 2; được nâng bếp lớn · 🟡 +20% khách, giá món +3% |
 | 4 | Nhà hàng | lên Nhà hàng | | | | | ✅ tặng 1 bàn 4 + 1 bàn đôi | ✅ được nâng bếp công nghiệp · 🟡 +30% khách, giá món +5% |
 | 5 | Nhà hàng nổi tiếng | nâng | ✅ 40 | ✅ 7.000 | ✅ 3 | ✅ 3 | ✅ đủ bàn T4 | 🟡 +40% khách, giá món +10% |
@@ -160,8 +189,8 @@ Gợi ý kho mặt bằng Việt Nam và chỉ số 🟡 (mỗi chỉ số trong
 
 - Bảng là số tối đa. "Mua đủ bàn ghế" = đạt đúng dòng tier hiện tại. Bàn tặng ở T1 và T4 khớp đúng phần chênh giữa hai bậc.
 - ✅ Lề đường **không có** bàn đơn.
-- ✅ Cột "bàn đơn" tính chung cả bàn rời 1 ghế và quầy ghế đơn, ở mọi nước. Quầy có tối thiểu 4 ghế.
-- ❓ Câu 12: T2 chỉ có 2 chỗ bàn đơn, chưa đủ cho một quầy 4 ghế.
+- ✅ Cột "bàn đơn" tính chung cả bàn rời 1 ghế và quầy ghế đơn, ở mọi nước.
+- ✅ Quầy ghế đơn có **từ 2 ghế**, nên T2 (2 chỗ) đã đặt được quầy.
 
 ## 7. Luật bếp ✅
 
@@ -210,8 +239,8 @@ Gợi ý kho mặt bằng Việt Nam và chỉ số 🟡 (mỗi chỉ số trong
 |---|---|
 | Tốc độ đi của phục vụ (cả người chơi) | trả tiền nâng, giới hạn theo sao |
 | Tốc độ nấu của đầu bếp | trả tiền nâng, giới hạn theo sao |
-| Tốc độ đi của nông dân | mua ủng |
-| Tốc độ làm việc của nông dân | mua dụng cụ làm vườn |
+| Tốc độ đi của nông dân | ✅ mua ủng (mua theo món, mỗi món một mức, không giới hạn theo sao) |
+| Tốc độ làm việc của nông dân | ✅ mua dụng cụ làm vườn (như trên) |
 | % khách tới | thời tiết, mùa, sao, mặt bằng, đồ trang trí, quà khách quen |
 | % kiên nhẫn của khách | thời tiết, mùa, mặt bằng, đồ trang trí, quà khách quen |
 
@@ -221,7 +250,6 @@ Gợi ý kho mặt bằng Việt Nam và chỉ số 🟡 (mỗi chỉ số trong
 - Tip và giá món không phải chỉ số.
 - 8 trang thiết bị cũ chuyển thành đồ trang trí. Chúng và quà khách quen chỉ cộng **% khách tới hoặc % kiên nhẫn**.
 - Đồ trang trí giữ luật code cũ: mỗi loại tính hiệu ứng một lần.
-- ❓ Câu 7: ủng và dụng cụ có bị giới hạn theo sao không.
 
 ## 10. XP, cấp người chơi và sao ✅
 
@@ -238,11 +266,14 @@ Gợi ý kho mặt bằng Việt Nam và chỉ số 🟡 (mỗi chỉ số trong
 | Bưng món khi thanh đỏ | 0 | −1 |
 | Khách bỏ về (không được phục vụ, hoặc hết nguyên liệu) | 0 | −6 |
 
-- Sao bắt đầu từ 0, không phụ thuộc hạng hay tier, càng lên càng khó, tụt được.
+- Sao bắt đầu từ 0, không phụ thuộc hạng hay tier, càng lên càng khó, **tụt được về 0**.
+- ✅ 0 sao chỉ là mức khách "chuẩn" lúc mới mở quán. Đã từng có sao mà tụt về 0 thì khách **ít hơn** mức chuẩn (🟡 ×0,7).
+- ✅ Mỗi sao khách đông thêm ×1,3 (fen cho phép 1,2–1,4). 5 sao đông gấp khoảng 3,7 lần.
+- ✅ 🧱 Ngưỡng điểm sao **×5** sau lần bot thử đầu: 250, 500, 1.000, 2.000, 4.000. Bot đạt 5 sao khoảng ngày 60–63 (cuối Thu).
 - Sao càng cao khách càng đông.
 - Bỏ điều kiện kèm của code cũ (bóng đèn, bếp).
 - 🟡 XP mỗi món = giá bán × 0,5, giống tỉ lệ cũ `xpPerCoin`.
-- 🟡 Điểm cần để lên sao: 0→1 cần 50, mỗi sao sau gấp đôi (100, 200, 400, 800).
+- ✅ Điểm cần để lên sao: 250, 500, 1.000, 2.000, 4.000.
 - Mọi con số điểm sao chờ đo bằng bot mô phỏng.
 
 ### 10.2 Đường cong XP 🟡
@@ -265,50 +296,100 @@ Gợi ý kho mặt bằng Việt Nam và chỉ số 🟡 (mỗi chỉ số trong
 - Khách quen **riêng từng nước**.
 - Đủ **tim** thì tặng quà. Tim tăng theo số lần ghé (1, 3, 6, 10, 15 lần, như code cũ).
 - Quà là đồ trang trí cộng % khách hoặc % kiên nhẫn.
-- ❓ Câu 25: mỗi nước có mấy người.
+- ✅ Mỗi nước 6–8 khách quen. Bản tiếng Anh giữ tên riêng tiếng Việt.
 
-## 12. Sự kiện ngẫu nhiên ✅
+## 12. Sự kiện ngẫu nhiên ✅ 🧱
 
-- Mỗi ngày tối đa **1** sự kiện, xác suất **60%**.
-- Hậu quả: tốn tiền khắc phục, khách giảm kiên nhẫn, giảm % khách tới. Chỉ trong ngày có sự kiện.
+- Mỗi ngày tối đa **1** sự kiện, xác suất **60%**, **bắt đầu từ tuần 2**. Ngày lễ vẫn có thể có sự kiện nhưng tỉ lệ thấp hơn (🟡 còn một nửa).
+- Hậu quả chỉ trong ngày có sự kiện: tốn tiền khắc phục, khách giảm kiên nhẫn, giảm % khách tới. Xử lý xong (trả tiền) thì hết hậu quả.
 
 | Sự kiện | Hạng | Chuyện gì xảy ra |
 |---|---|---|
-| Giang hồ kiếm chuyện | mọi hạng | **Chắc chắn 1 lần trong tuần 2** (ngày 8–14), sau đó ngẫu nhiên. Trả tiền bảo kê, hoặc chịu mất 1 bàn bất kỳ. Lặp lại tới khi **thuê bảo vệ**. |
-| Ăn xin, bán vé số | mọi hạng, nhất là lề đường | trả tiền giúp để họ đi chỗ khác |
-| Cúp điện | từ Quán ăn | trả tiền gọi thợ điện; bếp chậm, khách nóng nực (giảm kiên nhẫn) |
-| Nhân viên xin nghỉ | khi có nhân viên | thiếu người, người chơi phải chạy nhiều hơn |
-| Đoàn khách du lịch | | giữ code cũ |
-| Nhà phê bình, thanh tra vệ sinh, khách sộp | | giữ code cũ. Khách sộp đang tăng tip, cần đổi hiệu ứng |
-| ~~Công an khu vực~~ | | **bỏ** |
-| ~~Cháy quán~~ | | **bỏ** (tạm thời) |
+| Giang hồ kiếm chuyện | mọi hạng | **Chắc chắn 1 lần trong tuần 2** (ngày 8–14), sau đó ngẫu nhiên. Ba cách xử lý: trả tiền bảo kê (300 xu, **mỗi lần sau +100**); chịu bị tịch thu 1 bàn bất kỳ (mua lại được); hoặc nếu có **bảo vệ** thì để bác ra mặt: bị đánh, nghỉ việc, nhưng không mất bàn, không mất tiền. Có bảo vệ thì giang hồ tới ít hơn hẳn (✅ ×0,3). Bảo vệ bị đánh nghỉ thì 🟡 3 ngày sau mới thuê lại được. |
+| Ăn xin, bán vé số | mọi hạng, lề đường gặp nhiều gấp đôi | Giúp tuỳ lòng, **tối thiểu 50 xu**. Không giúp thì họ ngồi lì, khách mất kiên nhẫn nhanh hơn cả ngày. |
+| Cúp điện | từ Quán ăn | Gọi thợ **100 xu** là có điện lại. Không gọi thì mất điện tới hết ngày: bếp chậm một nửa, khách nóng nực. |
+| Nhân viên xin nghỉ | khi có người | Một người (trừ bếp trưởng) nghỉ cả ngày, người chơi phải chạy nhiều hơn. Thay cho "bị bệnh nghỉ 20% mỗi sáng" của code cũ. |
+| Khách sộp | mọi hạng | Tip gấp đôi trong ngày. |
+| Đoàn khách du lịch, nhà phê bình, thanh tra vệ sinh | | giữ như code cũ; chờ hệ thống khách mới bật |
+| ~~Công an~~, ~~cháy quán~~ | | bỏ |
 
-- Tuần 2 người chơi còn ở xe lề đường (chỉ 3 bàn). ❓ Câu 19.
+🧱 Code: `data/events.json`, `scripts/sim/events.gd`, lệnh `event/resolve` (`pay` / `refuse`).
 
 ## 13. Nhân sự ✅
 
-| Vị trí | Có từ | Cách có | Ghi chú |
+| Vị trí | Có từ | Cách có | Lương / tuần |
 |---|---|---|---|
 | Người chơi (bồi bàn) | đầu ván | | |
-| Bếp trưởng + 1 đầu bếp | đầu ván | có sẵn | |
-| Đầu bếp thêm | bếp đôi trở lên | thuê | |
-| Nhân viên phục vụ | T1 | thuê, giới hạn theo tier | |
-| Shipper | T2 | **tặng** 1, T3 thuê thêm 1 | chở đơn nông phẩm và đơn món |
-| Cashier | T3 | **tặng** | đứng ở cửa nhận đơn online; có năng lượng, nghỉ trưa |
-| Bác nông dân | khi mở Nông trại (T2) | có sẵn | |
-| Người làm vườn | theo cấp | thuê | ban đầu chỉ có bác nông dân |
-| Bảo vệ | ❓ | thuê | thuê rồi thì hết giang hồ |
+| Bếp trưởng + 1 đầu bếp | đầu ván | có sẵn | 400 mỗi người |
+| Đầu bếp thêm | bếp đôi trở lên | thuê 400 xu | 400 |
+| Nhân viên phục vụ | T1 | thuê 300 xu, giới hạn theo tier | 300 |
+| Shipper | T2 | **tặng** 1; T3 thuê thêm 1 (600 xu) | 350 |
+| Bác nông dân | T2 (mở Nông trại) | **tặng** | 300 |
+| Cashier | T3 | **tặng**; có năng lượng, nghỉ trưa | 300 |
+| Người làm vườn | cấp 24, 30, 36 | thuê 350 xu | 300 |
+| Bảo vệ | **từ Quán ăn** | thuê 500 xu; dùng luôn nhân vật bác bảo vệ giữ xe của code cũ | 250 |
 
-- ✅ **Lương trả theo tuần.** Thiếu tiền trả lương thì nhân viên nghỉ việc sau 1 tuần nữa.
-- 🟡 Nhân viên phục vụ thuê đi chậm hơn người chơi một chút. Code cũ đang chỉ bằng 0,2 lần, quá chậm.
-- 🟡 Bác nông dân nhanh hơn người làm vườn trẻ khoảng 10%.
+- ✅ Người có sẵn và người được tặng **cũng nhận lương**.
+- ✅ 🧱 **Tối Chủ nhật trả lương**, kèm bảng thống kê theo từng vị trí:
+  - Đội chính (đầu bếp, shipper, cashier, bác nông dân, người làm vườn, bảo vệ) trả **một lần**, đủ tiền mới trả.
+  - **Nhân viên phục vụ trả lần lượt** theo thứ tự vào làm, còn tiền người nào trả người đó.
+  - 🟡 Trả đội chính trước, rồi tới phục vụ.
+- ✅ Thiếu tiền lương: nhân viên **làm chậm, phụng phịu** (🟡 còn 70% sức); trả bù được để giữ lại; tuần sau vẫn nợ thì nghỉ việc. Nghỉ việc **không làm tụt tier**.
+- ✅ Người có sẵn / được tặng nợ lương không bỏ việc, chỉ làm chậm, để bếp không bao giờ trống.
+- 🟡 Nhân viên phục vụ thuê đi chậm hơn người chơi một chút (code cũ 0,2 lần là quá chậm). Bác nông dân nhanh hơn người làm vườn trẻ khoảng 10%.
 - Giữ code cũ: năng lượng, nghỉ trưa, ra chợ ăn, xỉu, bồi dưỡng, quầy cashier, giao tận nơi.
 
+🧱 Code: `data/staff.json`, `scripts/sim/staff.gd`, lệnh `staff/hire`, `staff/fire`, `staff/pay_back`.
+
 ## 14. Kinh tế ✅
-- Giá món cố định theo dữ liệu.
-- Không có tiền thuê mặt bằng.
-- Được nợ tới **−1.000 xu**. Xuống thấp hơn là **phá sản, thua ván**, hoặc xem quảng cáo để có tiền cứu.
-- Chi tiêu cố định: lương theo tuần.
+- Giá món cố định theo dữ liệu. Không có tiền thuê mặt bằng.
+- Được nợ tới **−1.000 xu**. Xuống thấp hơn là phá sản. Có hai cách:
+  - **Chơi lại từ sáng thứ Hai đầu tuần** (game tự chụp lại trạng thái mỗi đầu tuần).
+  - Xem quảng cáo: **mỗi lần +100 xu**, đủ để về lại trên −1.000 thì chơi tiếp.
+- Chi tiêu cố định: lương theo tuần; ✅ 🧱 **điện nước hằng tuần từ hạng Quán ăn** (🟡 300 xu ở Quán ăn, 600 ở Nhà hàng), trả cùng lương tối Chủ nhật, được nợ. Sửa chữa đồ cũ tính sau.
+
+🧱 Code: lệnh `game/restart_week`, `reward/grant { kind: "rescue" }`.
+
+## 14b. Vòng chơi chính ✅ (giữ như code cũ, chờ dựng ở bước 1–2)
+
+- **Phục vụ:** khách tới → ngồi → mang menu → ghi món → bếp nấu → món ra quầy line → bưng → ăn → trả tiền → dọn bàn. Mang tối đa **2 món** một lượt, ✅ được cầm món của 2 bàn khác nhau.
+- ✅ Lúc ghi món mà kho không đủ cho cả bàn thì **cả bàn bỏ về** (trừ nặng điểm sao), như bản cũ. Khách chỉ biết hết món khi ghi món.
+- **Điều khiển:** hai chế độ, người chơi chọn trong Cài đặt. Mặc định **chạm** vào khách / bàn / quầy là nhân vật tự đi tới; chế độ còn lại là cần điều khiển (joystick).
+- **Giờ bán:** mọi mô hình bán từ sáng tới tối theo 3 ca của code cũ (6–12h, 14–18h, 19–21h). Giữa ca là giờ nghỉ, ra chợ ăn.
+- **Giờ đông khách riêng từng mô hình** 🟡 🧱 (để khi có Nông trại người chơi có giờ rảnh trồng trọt):
+
+| Mô hình | Đông nhất | Đông vừa |
+|---|---|---|
+| Xe bánh mì | 6:00–8:30 (×2) | 11–12h, 17–18h (×1,3) |
+| Xe hủ tiếu gõ | 19–21h (×1,8) | 6–8h (×1,4) |
+| Xe ốc dạo | 19–21h (×2) | 16–18h (×1,3) |
+| Xe cà phê | 6–8h (×2) | 14–16h (×1,5) |
+
+- **Giữ cho Early Access:** năng lượng của đội, ra chợ ăn trưa và tối, xỉu thì bồi dưỡng; khách mua mang về ở hạng lề đường (30%); dù che mưa ở hạng lề đường.
+- **Thực đơn** 🧱: xe bánh mì 7 món; hạng 2 thêm 27 món, hạng 3 thêm 26 món, lấy từ thực đơn Quán Việt của bản cũ (bỏ 7 món của xe hủ tiếu cho đúng chất tiệm bánh mì). Cấp mở đổi theo mốc mới: quán ăn cấp 12–29, nhà hàng cấp 30–40; món nào chỉ học được khi đúng hạng. Lên hạng thì món 0 xu của hạng mới tự có. Món hợp mùa bán đắt hơn ×1,2. Giá vốn khoảng 45–55% giá bán, cân bằng sau.
+- **Chợ** 🧱: người chơi tự đi chợ như code cũ. **Kho không giới hạn.** Chợ cóc chỉ bày hàng mà xe đang chơi cần; chợ bình dân, đầu mối bày đủ hàng tới hạng đó. Giá = giá gốc × mùa (rau đúng mùa ×0,85, trái mùa ×1,3, Đông luôn đắt) × dao động mỗi ngày. 15 phần thịt chỉ treo trưng bày.
+- **Năng lượng đội** 🧱: đầu bếp 30, còn lại 50. Nấu một món −2, ghi món −1, bưng −1. Hết sức thì xỉu, bồi dưỡng 50 xu (mỗi lần sau +25), hồi nửa sức. Hết ca sáng và ca tối cả đội ra chợ ăn (✅ như bản cũ: mở bảng gọi món 30 phút game, người chơi gọi cho từng người, quá giờ thì game tự chọn món rẻ mà no; tổng không vượt tiền đang có). Tối không có ăn thì sáng chỉ còn 60% sức.
+- **Thời tiết** 🧱: 8 kiểu như bản cũ, theo mùa; 2 ngày đầu không mưa; mưa xong thì tạnh. Hạng lề đường mưa mà không dựng dù thì không khách nào ghé; dù 50 xu một cây, tối đa bằng số bàn; người phục vụ đi dựng dù.
+- **Nguyên liệu hư theo ngày** 🟡 (fen giao mình đề xuất):
+
+| Nhóm | Hạn dùng |
+|---|---|
+| Hải sản tươi | 2 ngày |
+| Bánh mì, bánh bao | 2 ngày |
+| Thịt, chả | 3 ngày |
+| Rau củ | 4 ngày |
+| Trái cây, trứng, sữa | 5 ngày |
+| Đồ khô, gia vị, gạo, mì gói, đồ hộp | không hư |
+
+  ✅ 🧱 Dùng hàng cũ trước. Còn 1 ngày thì kho cảnh báo "sắp hư"; hết hạn thì **bỏ** (chưa có cách cứu). Mua ở chợ luôn tươi nguyên. Nông sản tự trồng cũng hư như hàng chợ.
+- **Nông trại mở dần theo tier** 🟡 🧱:
+
+| Tier | Mở thêm |
+|---|---|
+| T2 | rau, chuồng gà |
+| T3 | ruộng lúa + cối xay |
+| T4 | heo, bò sữa, cây ăn quả |
+| T5 | nhà kính, ao cá |
 
 ## 15. Nông trại và đất hoang ✅
 - Lề đường khoá cả hai.
@@ -350,91 +431,71 @@ Gợi ý kho mặt bằng Việt Nam và chỉ số 🟡 (mỗi chỉ số trong
 - Nông trại tính theo ngày.
 - Sim tất định có seed.
 
-## 17. Nền móng kỹ thuật cho Godot
+## 17. Nền móng kỹ thuật cho Godot 🧱
 
-1. ✅ **Ngôn ngữ: GDScript.**
-2. 🟡 **Tách lõi mô phỏng khỏi cảnh.** `sim/` là GDScript thuần (`RefCounted`), không đụng Node hay cảnh. Cảnh chỉ đọc state và gửi lệnh.
-3. 🟡 **Dữ liệu ở file JSON** trong `res://data/`:
-   - `countries`, `business_lines`, `sites` (mặt bằng), `ranks`, `tiers`, `tables`, `kitchens`.
-   - `markets`, `stalls`, `items`, `recipes`, `stats`, `events`, `regulars`, `festivals`, `staff`, `balance`.
-   - Trang Sơ đồ cấp quán đọc chung các file này.
-   - Bộ nạp ép kiểu số (Godot đọc JSON ra float) và kiểm tra tham chiếu chéo khi khởi động.
-4. 🟡 **Một bộ kiểm tra điều kiện dùng chung**, dạng `{ level, pay, lots, helpers, tablesFull, tier, stars }`. Trả "đủ chưa, thiếu gì" cho giao diện.
-5. 🟡 **Lệnh và sự kiện**: lệnh là cách duy nhất đổi state. Sự kiện phát qua signal.
-6. 🟡 **Tất định**: RNG có seed, trạng thái RNG nằm trong save. Bước thời gian cố định.
-7. ✅ **3 ô lưu.** 🟡 Mỗi ô là JSON có `version` và hàm chuyển đổi.
-8. 🟡 **Song ngữ**: mọi chữ hiển thị đi qua bảng dịch của Godot (`tr()`, file CSV hoặc PO). Dữ liệu chỉ chứa khoá chữ, không chứa câu tiếng Việt cứng.
-9. 🟡 **Test**: dùng GUT. Thêm bot mô phỏng cả năm (84 ngày) để đo XP, tiền, sao.
-10. 🟡 **Chỗ chừa cho quảng cáo**: đổi thêm thẻ mặt bằng, cứu phá sản. Viết thành một lớp "phần thưởng" riêng, chưa nối với dịch vụ quảng cáo nào.
+Đã dựng và đẩy lên `main` (sơ đồ thư mục trong `CLAUDE.md`):
+- **GDScript**, lõi mô phỏng tách khỏi cảnh (`scripts/sim/`, không dùng Node / cảnh / thời gian thực).
+- **Dữ liệu JSON** trong `data/`, bộ nạp ép kiểu số và kiểm tra lỗi khi khởi động.
+- **Bộ kiểm tra điều kiện dùng chung** cho mọi mốc lên hạng, tier, bếp, chỉ số.
+- **Lệnh và sự kiện**: `game.dispatch(lệnh)` là cách duy nhất đổi trạng thái; giao diện nghe tín hiệu `event`.
+- **Tất định**: RNG có seed, lưu trong save.
+- **3 ô lưu**, mỗi ô là JSON có `version`.
+- **Song ngữ**: `i18n/strings.csv` (vi, en); test bắt khoá chưa dịch.
+- **Test**: `tests/run_tests.gd`, chạy không cần mở trình sửa.
+- Chừa sẵn lệnh phần thưởng cho quảng cáo (đổi thêm thẻ mặt bằng, cứu phá sản).
+
+**Bước 1 đã dựng** (19/12): khách (tới, xếp hàng, ngồi, kiên nhẫn một thanh liền, bỏ về), mua mang về, bếp (quầy line theo bậc bếp, bếp trưởng nhanh hơn), người chơi phục vụ bằng lệnh, nhân viên phục vụ tự nhận việc, kho có hạn dùng, chợ tối giản (giá dao động theo ngày), thực đơn xe bánh mì 7 món + học món, giờ đông khách, 3 ca, bot chơi thử.
+
+**Bước 2 đã dựng** (19/12): chợ theo hạng + giá theo mùa, thực đơn hạng 2–3, món ngày lễ, năng lượng đội + bữa ăn + xỉu, thời tiết + dù, điện nước.
+
+Chưa có: bảng gọi món cho đội (game đang tự chọn), khách quen, nông trại, đơn hàng / shipper, cashier, đất hoang có kích thước thật, hình ảnh. Đường đi còn là đường thẳng (chưa né bàn). Tên tiếng Anh đã dịch đủ (trừ tên riêng như Hủ tiếu Nam Vang, Bún bò Huế, tên lễ Nhật / Hàn).
+
+**Bước 3 đã dựng** (19/12): màn hình thử chữ + nút (`scenes/debug.tscn`, cảnh chính của dự án). Bấm ▶ trong Godot là chơi được: đồng hồ + dừng / x1 / x2 / x3, phục vụ khách bằng nút, lấy món ở quầy line, gọi món cho đội, bồi dưỡng, kho + chợ, thực đơn, nhân sự, bàn, tiến trình, sự kiện, mặt bằng, lưu / tải ô 1, đổi tiếng Việt / Anh.
+
+### 17.1 Kết quả bot chơi thử 1 năm (xe bánh mì) — lần 1, trước bước 2
+
+| Mốc | Mục tiêu (mục 10.2) | Bot đạt (ngày) |
+|---|---|---|
+| Lên Quán ăn (cấp 12) | 13 | 10–11 |
+| Tier 2 | 26 | 21–24 |
+| Lên Nhà hàng | 56 | 43–49 |
+| Tier 5 | 82 | 68–74 |
+| Bếp công nghiệp | năm 2 | 81–82 hoặc chưa tới |
+
+Nhận xét:
+- **Nhịp lên hạng nhanh hơn mục tiêu khoảng 15%.** Bot chơi hoàn hảo, đi thẳng, không nghỉ ăn, không có thời tiết; người thật sẽ chậm hơn, nên tạm giữ công thức XP.
+- **Sao quá dễ:** bot lên 5 sao từ khoảng ngày 21 (ngưỡng 50 → 800 điểm quá thấp so với ~300–400 điểm mỗi tuần).
+- **Tiền thừa rất nhiều:** cuối năm còn 220–250 nghìn xu, vì chưa có chỗ tiêu (tiền ăn của đội, đồ trang trí, dù, thời tiết, thực đơn đắt hơn ở hạng 2–3).
+- Khách bỏ về rất ít (bot phục vụ ngay); số này chỉ có ý nghĩa khi người thật chơi.
+
+### 17.2 Lần 2, sau bước 2 (có ăn uống, thời tiết, điện nước, thực đơn hạng 2–3, ngưỡng sao ×5)
+
+| Mốc | Mục tiêu | Bot đạt (2 seed) |
+|---|---|---|
+| Lên Quán ăn | ngày 13 | 12 |
+| Tier 2 | 26 | 29–30 |
+| Lên Nhà hàng | 56 | 54–55 |
+| Tier 5 | 82 | 76–80 |
+| 5 sao | cuối Thu | 60–63 |
+| Bếp công nghiệp | năm 2 | ngày 84 hoặc chưa tới |
+
+- **Nhịp đã khớp mục tiêu.** Tiền cuối năm còn khoảng 40 nghìn xu (trước đây 250 nghìn), vì bot tiêu vào học món, ăn uống, lương, điện nước.
+- Bot vẫn chơi hoàn hảo; người thật sẽ chậm hơn một chút.
+
+Chạy lại: `godot --headless --path . --script res://scripts/dev/sim_year.gd -- --seed=7`.
 
 ## 18. Câu trả lời đã nhận (tóm tắt)
-- **Đợt 1 (22 câu):** trả tiền khi nâng; nhân viên = phục vụ; shipper tặng ở T2, cashier T3; mặt bằng chọn 1 trong 3; Early Access Việt Nam; 1 mô hình mỗi ván; bếp theo tier; XP và sao theo chất lượng phục vụ; nông dân nâng bằng ủng và dụng cụ; giá bậc nâng cấp 500; thiết bị thành đồ trang trí; sao làm đông khách; chợ Nhật, Hàn tạm giống Việt; chợ cóc bày đúng hàng; bỏ nguyên liệu không nước nào dùng; quà theo tim; sự kiện mới; giữ shipper, cashier; GDScript.
-- **Đợt 2 (37 câu):** đã ghi vào các mục 1–17 ở trên.
+- **Đợt 1–5:** xem bản 2–6 trong lịch sử git.
+- **Đợt 7 (6 câu):** điện nước 300 / 600; học món lễ 200; bữa ăn như bản cũ; dịch tiếng Anh luôn; bỏ món xe hủ tiếu; làm màn hình thử.
+- **Đợt 6 (6 câu):** ngưỡng sao ×5; điện nước hằng tuần từ Quán ăn, sửa chữa để sau; thiếu nguyên liệu cả bàn về; khách chỉ biết hết món khi ghi món; cầm món 2 bàn được; đồng ý thứ tự bước 2 rồi bước 3.
 
-## 19. Câu hỏi đợt 3
+## 19. Câu hỏi đợt 8
 
-**A. Sao, XP, lịch**
-1. Điểm sao đề xuất ở mục 10.1 (xanh +2, đỏ −1, bỏ về −6; lên sao cần 50, 100, 200, 400, 800) có ổn không? Hay khách bỏ về phải nặng hơn nữa?
-2. Tụt sao có tụt được về 0 không, hay đã lên 1 sao rồi thì sàn là 1?
-3. 0 sao thì khách tới mức "chuẩn", mỗi sao đông thêm bao nhiêu? Code cũ ×1,4 mỗi sao, nên 5 sao đông gần gấp 4 lần. Mình đề xuất ×1,3 mỗi sao, tức 5 sao đông gần gấp 3,7 lần.
-4. Sang năm 2 có gì khác không (giá cả, khách khó tính hơn, sự kiện mới), hay chỉ lặp lại lịch?
-5. Tết rơi vào ngày 1 mùa Xuân, đúng ngày hướng dẫn đầu ván. Cho Tết kéo dài 3 ngày (Xuân 1–3), để năm đầu vẫn có Tết từ ngày 2?
-6. Tip không còn là chỉ số, vậy ngày lễ tác động gì? Đề xuất: đông khách hơn, khách kiên nhẫn hơn, tiền mừng buổi sáng. Có muốn thêm **món đặc biệt chỉ bán ngày lễ** không (bánh chưng, bánh trung thu, tteokguk, songpyeon...)?
-7. Ủng và dụng cụ của nông dân có bị giới hạn theo sao (5 bậc) như 2 chỉ số kia không, hay mua theo món, mỗi món một mức?
-
-**B. Mặt bằng**
-
-8. Có độ hiếm cho thẻ mặt bằng (thường, hiếm, sử thi) không? Ví dụ thẻ hiếm có chỉ số tốt hơn.
-9. Mỗi nước, mỗi hạng có bao nhiêu mặt bằng trong kho? Danh sách gợi ý Việt Nam ở mục 4.1 (6 Quán ăn, 6 Nhà hàng) có ổn không, muốn thêm hay bớt?
-10. Lên Nhà hàng sang mặt bằng mới: bàn ghế, đồ trang trí, nhân viên có đi theo không? Bàn đã mua giữ lại, hay bán lại lấy tiền?
-11. Đã chọn rồi có được dọn sang mặt bằng khác (tốn tiền) không, hay chọn là chốt tới lần lên hạng sau?
-
-**C. Bàn**
-
-12. T2 chỉ có 2 chỗ bàn đơn, mà quầy tối thiểu 4 ghế. Chọn cách nào:
-    - (a) Ở T2, bàn đơn chỉ là bàn rời. Quầy mở từ khi đủ 4 chỗ (T5).
-    - (b) Nâng số bàn đơn của T2, T3, T4 lên 4. Tổng ghế đổi thành 18, 26, 32.
-    - (c) Quầy ghế đơn có từ 2 ghế.
-
-**D. Nhân sự, lương**
-
-13. Lương tuần mỗi vị trí bao nhiêu? Đề xuất: phục vụ 300, đầu bếp 400, shipper 350, cashier 300, người làm vườn 300, bảo vệ 250 xu/tuần.
-14. Người được tặng (bếp trưởng, đầu bếp mặc định, shipper T2, cashier T3, bác nông dân) có nhận lương không?
-15. Trả lương vào ngày nào: Chủ nhật tối (hết tuần), hay đúng 7 ngày kể từ ngày thuê? Trả lương một lần cho cả đội, hay từng người?
-16. Trong tuần chờ nghỉ vì thiếu lương: nhân viên làm bình thường, hay làm chậm, phụng phịu? Trả bù để giữ họ lại được không? Nếu họ nghỉ làm thiếu số nhân viên của tier đã đạt, tier có bị tụt không (đề xuất: không)?
-17. Bảo vệ: thuê từ hạng nào (lề đường đã thuê được chưa)? Giá thuê bao nhiêu? Ngoài chặn giang hồ còn tác dụng gì (giảm ăn xin)? Code cũ đã có "bác bảo vệ" đứng chòi giữ xe, dùng luôn nhân vật đó?
-18. Người làm vườn mở ở cấp nào? Đề xuất 3 người ở cấp 24, 30, 36 (Nông trại mở ở T2, khoảng cấp 20).
-
-**E. Sự kiện**
-
-19. Giang hồ tịch thu bàn: mất hẳn (phải mua lại) hay trả lại cuối ngày? Tuần 2 người chơi còn ở xe, chỉ 3 bàn. Mất 1 bàn là nặng, có muốn nhẹ tay hơn ở lần cốt truyện đầu không?
-20. Sự kiện bắt đầu từ ngày nào (code cũ từ ngày 2)? Ngày lễ có sự kiện không (code cũ: không)?
-21. Ăn xin, bán vé số: giúp bao nhiêu tiền? Không giúp thì sao (khách khó chịu cả ngày)? Có thể mua vé số để "trúng" một ít tiền không, hay tránh vì liên quan cờ bạc?
-22. Cúp điện: gọi thợ tốn bao nhiêu? Không gọi thì mất điện tới hết ngày?
-23. Nhân viên xin nghỉ gộp với "bị bệnh nghỉ" của code cũ (20% mỗi sáng) không? Hay chỉ còn một loại, đi qua hệ thống sự kiện?
-24. Khách sộp (tip gấp đôi) giờ đổi thành gì?
-
-**F. Nội dung, ngôn ngữ**
-
-25. Mỗi nước mấy khách quen? Đề xuất 6–8.
-26. Bản tiếng Anh: giữ tên riêng Việt (cô Bủm, cậu Ba, Tuyết Nhung, bà Hai, "bánh mì") hay dịch?
-27. Tên game trên store ở bản tiếng Anh: "Gardish - Cozy Restaurant Manager", còn bản tiếng Việt "Gardish - Quán Nhà Vườn"?
-
-**G. Phá sản**
-
-28. Phá sản thì xoá luôn ô lưu, hay cho chơi lại từ đầu ngày hoặc đầu tuần?
-29. Quảng cáo cứu phá sản: cho bao nhiêu xu, mỗi ván được mấy lần?
-
-**H. Làm tiếp**
-
-30. Trong lúc fen nghĩ về Nhà hàng của từng mô hình, mình bắt đầu dựng nền móng Godot luôn được không? Phần này không phụ thuộc câu đó:
-    - Cấu trúc thư mục.
-    - Bộ nạp dữ liệu JSON.
-    - Lõi sim: đồng hồ, lịch 84 ngày, tiền, XP, sao, bộ kiểm tra điều kiện.
-    - Test GUT.
+Chưa có câu hỏi mới. Sau khi fen chơi thử màn hình thử, những chỗ thấy chưa ổn sẽ thành đợt câu hỏi tiếp theo.
 
 ## Nguồn tham khảo
 - Lễ hội Nhật: [nippon.com: lễ hội trong năm](https://www.nippon.com/en/japan-glances/jg00139/), [Japan Zone: Annual Events](https://japan-zone.com/culture/holiday.shtml), [Culture Trip: 22 lễ hội Nhật](https://theculturetrip.com/asia/japan/articles/a-year-in-22-japanese-festivals).
 - Lễ hội Hàn: [VisitKorea](https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1566965), [Festivals of Korea (Wikipedia)](https://www.wikipedia.org/wiki/Festivals_of_Korea), [korea.net](https://www.korea.net/NewsFocus/Culture/view?articleId=244035).
 - Lễ Việt Nam: [Vinpearl: 12 ngày lễ quan trọng](https://vinpearl.com/vi/cac-ngay-le-trong-nam-12-ngay-le-quan-trong-o-viet-nam), [VOH: các ngày lễ trong năm](https://voh.com.vn/doi-song/cac-ngay-le-trong-nam-466369.html).
 - Chợ: [Tsukiji Outer Market](https://www.tsukiji.or.jp/english/), [Shotengai (Wikipedia)](https://www.wikipedia.org/wiki/Shotengai), [Gwangjang Market](https://Www.Wikipedia.org/wiki/Gwangjang_Market), [List of markets in South Korea](https://Www.wikipedia.org/wiki/List_of_markets_in_South_Korea).
+- Món ngày lễ: [Web Japan: món ăn theo dịp lễ](https://web-japan.org/trends/11_tech-life/tec202102_event-food.html), [Kikkoman: The Japanese Table](https://www.kikkoman.com/en/culture/foodforum/the-japanese-table/31-1.html), [Tokyo Weekender: ehōmaki](https://www.tokyoweekender.com/art_and_culture/history/ehomaki-a-guide-to-setsubuns-lucky-sushi-roll/), [Creatrip: món ăn ngày lễ Hàn](https://creatrip.com/en/blog/11438), [The Soul of Seoul: món ăn theo tháng](https://thesoulofseoul.net/the-traditional-korean-food-youre-supposed-to-eat-each-month/), [VnExpress: mâm cỗ Tết ba miền](https://vnexpress.net/mam-co-tet-ba-mien-co-gi-4558827.html).

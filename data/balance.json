@@ -1,15 +1,48 @@
 {
-  "_doc": "Mọi con số cân bằng chung. Thời lượng tính bằng phút game. Nguồn: docs/03-LUAT-CHOI.md bản 3.",
+  "_doc": "Mọi con số cân bằng chung. Thời lượng tính bằng phút game. Nguồn: docs/03-LUAT-CHOI.md bản 4.",
   "save_version": 1,
-  "time": { "open_minute": 300, "close_minute": 1380, "real_seconds_per_day": 1800 },
-  "money": { "start": 200, "debt_limit": 1000, "rescue_amount": 1000, "rescue_max": 1 },
+  "_time": "1 phút game = 1 giây thực: một ngày 05:00–23:00 = 18 phút thực ở tốc độ x1 (code cũ 30 phút). Tua nhanh x2, x3.",
+  "time": { "open_minute": 300, "close_minute": 1380, "real_seconds_per_day": 1080, "speeds": [1, 2, 3] },
+  "_shifts": "3 ca như code cũ; giữa ca là giờ nghỉ / ra chợ ăn. Giờ đông khách riêng từng mô hình ở business_lines.json (rush).",
+  "shifts": [
+    { "from": 360, "last_call": 660, "to": 720, "kick_out": 750 },
+    { "from": 840, "last_call": 1020, "to": 1080, "kick_out": 1110 },
+    { "from": 1140, "last_call": 1230, "to": 1260, "kick_out": 1290 }
+  ],
+  "money": { "start": 200, "debt_limit": 1000, "rescue_amount": 100, "rescue_max": 0 },
   "xp": { "base": 50, "exponent": 1.5, "per_coin": 0.5, "order_ratio": 0.3 },
   "stars": {
     "max": 5,
-    "thresholds": [50, 100, 200, 400, 800],
+    "_thresholds": "×5 sau lần bot thử đầu (đợt 6): 5 sao rơi vào khoảng mùa Thu.",
+    "thresholds": [250, 500, 1000, 2000, 4000],
     "points": { "green": 2, "yellow": 0, "red": -1, "walkout": -6, "order": 2 },
-    "traffic_per_star": 1.3
+    "traffic_per_star": 1.3,
+    "_fallen": "Tụt về 0 sao sau khi đã từng có sao: khách ít hơn mức chuẩn lúc mới mở quán.",
+    "fallen_zero_traffic": 0.7
   },
-  "events": { "chance": 0.6, "from_day": 2 },
+  "_service": "Vòng phục vụ (luật 14b), quy đổi từ bản cũ: mọi thời lượng tính bằng phút game = giây thực ở x1. patience = một thanh liền từ lúc ngồi tới lúc có món.",
+  "service": {
+    "spawn_interval": 53, "spawn_max_gap": 80, "first_guest": 4, "max_queue": 5,
+    "traffic_roll": [0.75, 1.35],
+    "party_size_weights": [0, 35, 35, 12, 12, 3, 3],
+    "queue_patience": 87, "menu_patience": 64, "order_patience": 64, "serve_patience": 64, "patience_per_guest": 33,
+    "kitchen_drain": 0.25,
+    "browse": [3, 7],
+    "eat": [[10, 15], [15, 30], [30, 45], [30, 45], [45, 60], [45, 60]],
+    "mood_cut": [0.5, 0.25],
+    "tip_rate": 0.2, "mood_tip": [1.0, 0.6, 0.25],
+    "carry_max": 2, "clean_time": 2, "guest_speed": 1.4,
+    "player_speed": 2.0, "helper_speed_mul": 0.8,
+    "cook_base": 5.0, "cook_per_difficulty": 0.25, "head_chef_speed": 1.1,
+    "takeaway": { "max_rank": 1, "chance": 0.3, "pack": 1 }
+  },
+  "_bench": "Ghế đá chờ (đợt góp ý greybox): mua một lần, khách đang chờ bàn ngồi ghế đá thì kiên nhẫn tụt chậm hơn (chia patience_mul). Số 🟡.",
+  "bench": { "price": 300, "seats": 4, "patience_mul": 1.3 },
+  "events": { "chance": 0.6, "from_day": 8, "festival_factor": 0.5 },
+  "festival_default": { "traffic": 1.3, "patience": 1.15, "gift": 100 },
+  "_utilities": "Tiền điện nước trả cùng lương tối Chủ nhật, từ hạng Quán ăn (đợt 6, số 🟡). Được nợ.",
+  "utilities": { "2": 300, "3": 600 },
+  "site_change_cost": 2000,
+  "market_swing": [0.8, 1.25],
   "dish_price_by_tier": { "3": 1.03, "4": 1.05, "5": 1.10 }
 }

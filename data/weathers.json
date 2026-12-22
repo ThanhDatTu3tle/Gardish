@@ -1,0 +1,15 @@
+{
+  "_doc": "Thời tiết (port từ weather.ts bản cũ). season_weights = trọng số theo mùa (Xuân, Hạ, Thu, Đông). duration: phút game. rain = mưa (hạng lề đường cần dù). traffic = hệ số khách. 2 ngày đầu ván không mưa; mưa xong thì tạnh (không mưa liền hai đợt).",
+  "no_rain_days": 2,
+  "weathers": [
+    { "id": "sunny", "name": "weather.sunny", "season_weights": [45, 60, 35, 30], "duration": [180, 420], "effects": { "traffic": 1.1 } },
+    { "id": "cloudy", "name": "weather.cloudy", "season_weights": [22, 15, 25, 30], "duration": [120, 300], "effects": {} },
+    { "id": "windy", "name": "weather.windy", "season_weights": [15, 8, 35, 12], "duration": [120, 240], "effects": { "traffic": 0.95 } },
+    { "id": "rain", "name": "weather.rain", "season_weights": [12, 12, 14, 0], "duration": [100, 240], "rain": true, "effects": { "traffic": 0.8 } },
+    { "id": "drizzle", "name": "weather.drizzle", "season_weights": [9, 5, 7, 0], "duration": [300, 540], "rain": true, "effects": { "traffic": 0.9 } },
+    { "id": "snow", "name": "weather.snow", "season_weights": [0, 0, 0, 28], "duration": [120, 300], "effects": { "traffic": 0.85 } },
+    { "id": "storm", "name": "weather.storm", "season_weights": [0, 7, 9, 0], "duration": [90, 180], "rain": true, "effects": { "traffic": 0.55 } },
+    { "id": "heat", "name": "weather.heat", "season_weights": [0, 16, 0, 0], "duration": [180, 360], "effects": { "traffic": 0.9, "patience": 0.9 } }
+  ],
+  "umbrella": { "price": 50, "max_rank": 1 }
+}
