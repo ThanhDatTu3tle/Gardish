@@ -14,15 +14,20 @@ const Floor := preload("res://scripts/sim/floor.gd")
 const Service := preload("res://scripts/sim/service.gd")
 const Crew := preload("res://scripts/sim/crew.gd")
 const Weather := preload("res://scripts/sim/weather.gd")
+const Street := preload("res://scripts/view/street.gd")
+const Daylight := preload("res://scripts/view/daylight.gd")
 const Menu := preload("res://scripts/sim/menu.gd")
 const Bot := preload("res://scripts/sim/bot.gd")
 const Furniture := preload("res://scripts/view/furniture.gd")
 const Props := preload("res://scripts/view/props.gd")
 const Cart := preload("res://scripts/view/cart.gd")
 const Npc := preload("res://scripts/view/npc.gd")
+const ArrangeView := preload("res://scripts/view/arrange_view.gd")
 const People := preload("res://scripts/view/people.gd")
 const HAIR_COLORS := [Color(0.22, 0.16, 0.13), Color(0.35, 0.22, 0.12), Color(0.12, 0.1, 0.1), Color(0.55, 0.4, 0.2), Color(0.62, 0.62, 0.62)]
 
+const WALK_LINE := 0.7   ## khách đi dọc vỉa hè, cách cửa quán chừng này về phía đường
+const LABEL_LAYER := 2   ## lớp hình của chữ nổi, để chế độ sắp xếp tắt cả loạt
 const LINE := "vn_banhmi"
 const MOOD_COLOR := {"green": Color(0.35, 0.75, 0.35), "yellow": Color(0.95, 0.75, 0.2), "red": Color(0.9, 0.25, 0.2)}
 const GUEST_COLORS := [Color(0.55, 0.65, 0.9), Color(0.9, 0.6, 0.55), Color(0.65, 0.85, 0.6), Color(0.85, 0.7, 0.9), Color(0.95, 0.8, 0.5)]
@@ -47,6 +52,7 @@ var table_labels := {} ## id bàn -> Label3D
 var chair_nodes := {} ## id bàn -> Array[{node, sp: Vector2, face: float, shift: float, origin: Vector3}]
 
 # HUD
+var hud_bar: PanelContainer
 var hud_top: Label
 var hud_hint: Label
 var toast: Label
@@ -57,9 +63,16 @@ var auto_btn: Button
 var day_panel: PanelContainer
 var day_text: Label
 var start_panel: PanelContainer
+var street: Node3D
+var sun: DirectionalLight3D
+var sky: Environment
+var lit_minute := -99.0
 var chair_batch: Node3D       ## mọi ghế vẽ gộp một lượt
 var table_batch: Node3D
 var tray_batch: Node3D
+var arrange: Node3D           ## chế độ sắp xếp quán
+var item_nodes := {}          ## id món dời được (cart, grill, basket, pass, id bàn) -> Node3D
+var place_sig := ""
 
 
 func _ready() -> void:
@@ -78,12 +91,27 @@ func _ready() -> void:
 		tray_batch = Props.tray_batch()
 		add_child(tray_batch)
 	_build_hud()
+	arrange = ArrangeView.new()
+	add_child(arrange)
+	arrange.setup(self)
 	_new_game()
 	if OS.get_cmdline_user_args().has("--gan"):   # chụp gần xe
 		cam_target = Vector3(1.6, 0.5, 0.4)
 		cam_dist = 6.5
 		cam_elev = 36.0
 		_update_camera()
+	for a in OS.get_cmdline_user_args():   # nhảy tới giờ cần soi: --gio=1200 (phút)
+		if a.begins_with("--gio="):
+			game.state.minute = float(a.trim_prefix("--gio="))
+	for a in OS.get_cmdline_user_args():   # soi bối cảnh: --cam=xoay,ngẩng,xa[,x,z]
+		if a.begins_with("--cam="):
+			var c := a.trim_prefix("--cam=").split_floats(",")
+			cam_yaw = c[0]
+			cam_elev = c[1]
+			cam_dist = c[2]
+			if c.size() > 4:
+				cam_target = Vector3(c[3], 0, c[4])
+			_update_camera()
 	if OS.get_cmdline_user_args().has("--auto"):
 		_start()
 		auto_serve = true
@@ -91,11 +119,13 @@ func _ready() -> void:
 
 
 func _new_game() -> void:
+	arrange.leave()
 	game = Game.new(content, State.create(content, LINE, int(Time.get_unix_time_from_system()) % 100000))
 	for id in party_nodes:
 		party_nodes[id].queue_free()
 	party_nodes.clear()
 	table_sig = ""
+	place_sig = ""
 	paused = true
 	start_panel.visible = true
 	day_panel.visible = false
@@ -165,6 +195,7 @@ func _label3d(parent: Node3D, y: float, size := 64) -> Label3D:
 	l.outline_modulate = Color(1, 1, 1)
 	l.position.y = y
 	l.no_depth_test = true
+	l.layers = LABEL_LAYER
 	parent.add_child(l)
 	return l
 
@@ -178,8 +209,9 @@ func _build_world() -> void:
 	e.ambient_light_color = Color(1, 0.97, 0.9)
 	e.ambient_light_energy = 0.55
 	env.environment = e
+	sky = e
 	add_child(env)
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
 	sun.light_energy = 1.1
 	Furniture.mobile_shadow(sun)
@@ -190,31 +222,25 @@ func _build_world() -> void:
 	add_child(camera)
 	_update_camera()
 
-	# Nền: vỉa hè, đường, bãi cỏ
-	_box(self, Vector3(20, 0.1, 9), Vector3(5, -0.05, 2.5), Color(0.82, 0.78, 0.7))  # sân bê tông
-	_box(self, Vector3(20, 0.1, 3), Vector3(5, -0.04, 8.5), Color(0.7, 0.7, 0.72))  # vỉa hè
-	_box(self, Vector3(20, 0.1, 5), Vector3(5, -0.06, 12.5), Color(0.35, 0.36, 0.4))  # đường
-	_box(self, Vector3(20, 2.5, 0.3), Vector3(5, 1.25, -2.4), Color(0.92, 0.85, 0.55))  # tường vôi vàng phía sau
+	street = Street.new()   # nhà phố, vỉa hè, đường
+	add_child(street)
 
 	# Xe bánh mì + quầy ra món
-	var pass_pos := Floor.vec(content.layout_for(LINE).pass)
-	var cart := Node3D.new()
-	cart.position = Vector3(pass_pos.x - 0.2, 0, pass_pos.y - 1.1)
-	add_child(cart)
+	for id in Floor.PROPS:   # chỗ đứng: place_items()
+		item_nodes[id] = Node3D.new()
+		add_child(item_nodes[id])
+		var l: Array = ArrangeView.look(id)
+		var r: Rect2 = l[0]
+		ArrangeView.add_handle(item_nodes[id], id, Vector3(r.size.x, l[1], r.size.y), Vector3(r.get_center().x, l[1] / 2.0, r.get_center().y))
+	var cart: Node3D = item_nodes.cart
 	if Cart.available():
 		cart.add_child(Cart.build())
-		var basket := Cart.basket()
-		basket.position = Cart.BASKET_POS
-		cart.add_child(basket)
-		var grill := Cart.grill()
-		grill.position = Vector3(-1.65, 0, 0.1)
-		cart.add_child(grill)
+		item_nodes.basket.add_child(Cart.basket())
+		item_nodes.grill.add_child(Cart.grill())
 	else:
 		_box(cart, Vector3(2.4, 1.0, 0.9), Vector3(0, 0.6, 0), Color(0.75, 0.25, 0.2))  # thân xe
 		_box(cart, Vector3(2.8, 0.1, 1.4), Vector3(0, 2.5, 0), Color(0.95, 0.55, 0.2))  # mái bạt
-	var pass_node := Node3D.new()
-	pass_node.position = Vector3(pass_pos.x, 0, pass_pos.y)
-	add_child(pass_node)
+	var pass_node: Node3D = item_nodes.pass
 	pass_node.add_child(Cart.pass_table())   # bàn gỗ thấp, để không che bảng hiệu trên xe
 	_pickable(pass_node, Vector3(1.8, 1.4, 0.9), {"type": "pass"}, Vector3(0, 0.7, 0))
 	var pl := _label3d(pass_node, 0.28, 34)
@@ -224,6 +250,26 @@ func _build_world() -> void:
 
 	static_root = Node3D.new()
 	add_child(static_root)
+
+
+## Đặt mọi món vào chỗ đang lưu trong ván (state.layout).
+func place_items() -> void:
+	for id in item_nodes:
+		var p := Floor.place_of(game, id)
+		item_nodes[id].position = Vector3(p.pos.x, 0, p.pos.y)
+		item_nodes[id].rotation.y = -PI / 2.0 * int(p.rot)
+
+
+## Đồ vừa dời: đặt lại món, cho khách đang đi tính lại đường.
+func _sync_places() -> void:
+	var sig := str(game.state.layout) + table_sig
+	if sig == place_sig:
+		return
+	place_sig = sig
+	place_items()
+	for node in party_nodes.values():
+		for person in node.get_meta("people"):
+			person.set_meta("dest", Vector2(INF, INF))
 
 
 ## Dựng lại bàn khi số bàn đổi (mua thêm, lên hạng).
@@ -237,10 +283,13 @@ func _sync_tables() -> void:
 		c.queue_free()
 	table_labels.clear()
 	chair_nodes.clear()
+	for id in item_nodes.keys():
+		if not Floor.PROPS.has(id):
+			item_nodes.erase(id)
 	for t in tables:
 		var n := Node3D.new()
-		n.position = Vector3(t.pos.x, 0, t.pos.y)
 		static_root.add_child(n)
+		item_nodes[t.id] = n
 		var w := Floor.table_width(t.seats)
 		if Furniture.available():
 			n.add_child(Furniture.table_pegs(table_batch, t.seats))  # bàn nhựa xanh, bàn 4 = 2 bàn đôi ghép
@@ -253,7 +302,7 @@ func _sync_tables() -> void:
 				chair.position = Furniture.chair_pos(sp, Furniture.CHAIR_TUCKED)
 				chair.rotation.y = face
 				n.add_child(chair)
-				chairs.append({"node": chair, "sp": sp, "face": face, "shift": Furniture.CHAIR_TUCKED, "origin": n.position})
+				chairs.append({"node": chair, "sp": sp, "face": face, "shift": Furniture.CHAIR_TUCKED, "table": n})
 			chair_nodes[t.id] = chairs
 		else:
 			_box(n, Vector3(w, 0.08, Floor.TABLE_DEPTH), Vector3(0, 0.75, 0), Color(0.3, 0.55, 0.75))  # mặt bàn nhựa xanh
@@ -262,6 +311,8 @@ func _sync_tables() -> void:
 				var sp := Floor.seat_offset(i, t.seats)
 				_box(n, Vector3(0.4, 0.4, 0.4), Vector3(sp.x, 0, sp.y) + Vector3(0, 0.2, 0), Color(0.85, 0.3, 0.25))  # ghế nhựa đỏ
 		_pickable(n, Vector3(w + 0.8, 1.2, 2.0), {"type": "table", "id": t.id}, Vector3(0, 0.6, 0))
+		var room: Rect2 = Floor._table_rect(t.seats)
+		ArrangeView.add_handle(n, t.id, Vector3(room.size.x, 1.0, room.size.y), Vector3(0, 0.5, 0))
 		table_labels[t.id] = _label3d(n, 1.4, 44)
 	if int(game.state.get("bench", 0)) > 0:
 		var door := Floor.vec(content.layout_for(LINE).door)
@@ -283,6 +334,7 @@ func _build_hud() -> void:
 	layer.add_child(root)
 
 	var bar := PanelContainer.new()
+	hud_bar = bar
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	bar.add_theme_stylebox_override("panel", _panel_style(Color(1, 0.97, 0.9, 0.92)))
 	root.add_child(bar)
@@ -296,6 +348,7 @@ func _build_hud() -> void:
 	for s in [1.0, 2.0, 3.0]:
 		speed_btns.append(_button(row, "x%d" % int(s), _set_speed.bind(s)))
 	auto_btn = _button(row, "", func(): auto_serve = not auto_serve)
+	_button(row, "Sắp xếp", func(): arrange.enter())
 	_button(row, "Đi chợ nhanh", _quick_market)
 	_button(row, "Mua ghế đá", func(): _cmd({"type": "bench/buy"}, "Đã mua ghế đá: khách chờ bàn ngồi đây, kiên nhẫn lâu hơn"))
 
@@ -428,11 +481,19 @@ func _process(delta: float) -> void:
 		game.tick(delta * speed)
 		if s.phase == "closed":
 			_show_day_end()
+	street.moving = not paused
+	var minute := 600.0 if arrange.on and not arrange.preview else float(s.minute)   # bản vẽ luôn sáng như ban ngày
+	if absf(minute - lit_minute) >= 1.0:   # một phút game cập nhật một lần là đủ mượt
+		lit_minute = minute
+		street.set_lamp(Daylight.apply(lit_minute, sun, sky))
 	_sync_tables()
+	_sync_places()
 	_sync_parties(delta)
 	_sync_chairs(delta)
 	_sync_workers(delta)
 	_sync_kitchen()
+	if arrange.on:
+		arrange.update()
 	_sync_hud()
 	if toast_left > 0.0:
 		toast_left -= delta
@@ -494,7 +555,7 @@ func _queue_spot(index: int) -> Vector3:
 	var door := Floor.vec(content.layout_for(LINE).door)
 	if int(game.state.get("bench", 0)) > 0 and index < 4:
 		return Vector3(door.x - 2.6 + 0.55 * index, 0, door.y - 0.6)
-	return Vector3(door.x + 0.8 + 0.6 * index, 0, door.y + 0.3)
+	return Vector3(door.x + 1.4 - 0.6 * index, 0, door.y + 0.3)
 
 
 ## Điểm đích của từng người trong nhóm (ghế, chỗ đứng mang về, chỗ chờ).
@@ -510,7 +571,7 @@ func _person_targets(p: Dictionary, queue_index: int) -> Array:
 		return out
 	var t := Floor.table_by_id(game, p.table)
 	for i in int(p.size):
-		var v: Vector2 = t.pos + Floor.seat_offset(i, int(t.seats))
+		var v := Floor.seat_pos(t, i)
 		out.append(Vector3(v.x, 0, v.y))
 	return out
 
@@ -568,9 +629,9 @@ func _sync_parties(delta: float) -> void:
 			if seated and chair_nodes.has(p.table) and i < chair_nodes[p.table].size():
 				# Ngồi theo ghế (ghế xích vào gần bàn khi khách đã ngồi)
 				var ch: Dictionary = chair_nodes[p.table][i]
-				var seat_at: Vector3 = ch.origin + (ch.node as Node3D).position
+				var seat_at: Vector3 = (ch.node as Node3D).global_position
 				person.position = person.position.lerp(seat_at, minf(1.0, delta * 10.0))
-				person.rotation.y = ch.face
+				person.rotation.y = ch.face + (ch.table as Node3D).rotation.y
 			var moving: bool = (person.position - before).length() > 0.001 and not seated
 			person.step(vis_dt, moving, seated, seated and p.phase == "eating")
 			center += person.position
@@ -601,7 +662,7 @@ func _sync_parties(delta: float) -> void:
 		for person in node.get_meta("people"):
 			person.set_meta("seated", false)
 			var before: Vector3 = person.position
-			if not _walk(person, Vector3(door.x - 6.0, 0, door.y + 1.2), step if step > 0.0 else delta * 2.0):
+			if not _walk(person, Vector3(door.x - 6.0, 0, door.y + WALK_LINE), step if step > 0.0 else delta * 2.0):
 				gone = false
 			person.step(vis_dt if vis_dt > 0.0 else delta, (person.position - before).length() > 0.001, false, false)
 		if gone:
@@ -627,7 +688,7 @@ func _sync_chairs(delta: float) -> void:
 			var want := Furniture.CHAIR_TUCKED
 			var person = occupant.get("%s#%d" % [tid, i])
 			if person != null:
-				var base: Vector3 = ch.origin + Furniture.chair_pos(ch.sp, 0.0)
+				var base: Vector3 = (ch.table as Node3D).to_global(Furniture.chair_pos(ch.sp, 0.0))
 				var d := Vector2(person.position.x - base.x, person.position.z - base.z).length()
 				if person.get_meta("seated", false):
 					want = Furniture.CHAIR_SEATED
@@ -647,7 +708,7 @@ func _make_party(p: Dictionary) -> Node3D:
 		var person = Npc.new()
 		if not person.setup_person(People.GUESTS[k % People.GUESTS.size()]):
 			person.setup(GUEST_COLORS[k % GUEST_COLORS.size()], HAIR_COLORS[(k * 7) % HAIR_COLORS.size()], k % 4)
-		person.position = Vector3(door.x + 5.0 + 0.5 * i, 0, door.y + 1.2)
+		person.position = Vector3(door.x + 5.0 + 0.5 * i, 0, door.y + WALK_LINE)
 		node.add_child(person)
 		people.append(person)
 	node.set_meta("people", people)
@@ -739,10 +800,9 @@ func _sync_kitchen() -> void:
 		var c: Node3D = Npc.new()
 		if not c.call("setup_person", _other_hero()):
 			c.call("setup", Color(1, 1, 1), Color(0.2, 0.15, 0.12), 3)
-		var pass_pos := Floor.vec(content.layout_for(LINE).pass)
-		c.position = Vector3(pass_pos.x - 1.4 + chef_nodes.size() * 1.6, 0, pass_pos.y - 1.9)
+		c.position = Vector3(-1.2 + chef_nodes.size() * 1.6, 0, -0.8)   # đứng sau xe, đi theo xe
 		c.set_meta("cap", _label3d(c, 1.55, 36))
-		add_child(c)
+		item_nodes.cart.add_child(c)
 		chef_nodes.append(c)
 	for i in chef_nodes.size():
 		chef_nodes[i].call("step", get_process_delta_time() * (0.0 if paused else speed), false, false, false)
@@ -758,12 +818,11 @@ func _sync_kitchen() -> void:
 	# Món đã xong trên quầy
 	var ready: Array = game.state.restaurant.orders.filter(func(o): return o.state == "ready")
 	while dish_nodes.size() < ready.size():
-		var d := _box(self, Vector3(0.25, 0.12, 0.25), Vector3.ZERO, Color(0.95, 0.85, 0.4))
+		var d := _box(item_nodes.pass, Vector3(0.25, 0.12, 0.25), Vector3.ZERO, Color(0.95, 0.85, 0.4))
 		dish_nodes.append(d)
-	var pass_pos := Floor.vec(content.layout_for(LINE).pass)
 	for i in dish_nodes.size():
 		dish_nodes[i].visible = i < ready.size()
-		dish_nodes[i].position = Vector3(pass_pos.x - 0.6 + (i % 4) * 0.4, Cart.PASS_HEIGHT + 0.07 + (i / 4) * 0.15, pass_pos.y)
+		dish_nodes[i].position = Vector3(-0.6 + (i % 4) * 0.4, Cart.PASS_HEIGHT + 0.07 + (i / 4) * 0.15, 0)
 
 
 # ---------- chạm ----------
@@ -773,10 +832,10 @@ func _sync_kitchen() -> void:
 # Chạm / bấm mà không kéo quá DRAG_PX thì tính là chọn vật.
 
 const DRAG_PX := 14.0
-var cam_target := Vector3(3.3, 0, 1.8)
+var cam_target := Vector3(2.0, 0, 1.9)
 var cam_yaw := 0.0
-var cam_elev := 53.0
-var cam_dist := 13.0
+var cam_elev := 43.0
+var cam_dist := 14.0
 var press_pos := Vector2.ZERO
 var press_moved := false
 var mouse_left := false
@@ -791,7 +850,7 @@ func _update_camera() -> void:
 
 
 func _rotate_cam(rel: Vector2) -> void:
-	cam_yaw -= rel.x * 0.3
+	cam_yaw = clampf(cam_yaw - rel.x * 0.3, -65.0, 65.0)   # không vòng ra sau dãy nhà
 	cam_elev = clampf(cam_elev + rel.y * 0.2, 22.0, 85.0)
 	_update_camera()
 
@@ -801,8 +860,8 @@ func _pan_cam(rel: Vector2) -> void:
 	var fwd := Vector3(-right.z, 0, right.x)
 	var k := cam_dist * 0.0016
 	cam_target += (-right * rel.x + fwd * -rel.y) * k
-	cam_target.x = clampf(cam_target.x, -3.0, 10.0)
-	cam_target.z = clampf(cam_target.z, -1.0, 8.0)
+	cam_target.x = clampf(cam_target.x, -6.0, 10.0)
+	cam_target.z = clampf(cam_target.z, -1.0, 5.5)
 	_update_camera()
 
 
@@ -817,6 +876,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Điện thoại phát cả sự kiện chuột giả từ ngón tay: bỏ qua, chỉ dùng sự kiện chạm
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
+	var held: bool = arrange.on and arrange.input(event)   # đang giữ một món: camera đứng yên
 	if event is InputEventMouseButton:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
@@ -828,10 +888,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.pressed:
 					press_pos = event.position
 					press_moved = false
-				elif not press_moved:
+				elif not press_moved and not held:
 					_pick_at(event.position)
 	elif event is InputEventMouseMotion:
-		if mouse_left:
+		if mouse_left and not held:
 			if not press_moved and event.position.distance_to(press_pos) > DRAG_PX:
 				press_moved = true
 			if press_moved:
@@ -848,11 +908,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				press_moved = true
 		else:
 			touches.erase(event.index)
-			if touches.is_empty() and not press_moved:
+			if touches.is_empty() and not press_moved and not held:
 				_pick_at(event.position)
 	elif event is InputEventScreenDrag:
 		var before: Dictionary = touches.duplicate()
 		touches[event.index] = event.position
+		if held:
+			return
 		if touches.size() == 1:
 			if not press_moved and event.position.distance_to(press_pos) > DRAG_PX:
 				press_moved = true
@@ -871,9 +933,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _pick_at(pos: Vector2) -> void:
+	if arrange.on:   # chạm ra ngoài: bỏ chọn
+		arrange.select("")
+		return
 	var from := camera.project_ray_origin(pos)
 	var to := from + camera.project_ray_normal(pos) * 100.0
-	var query := PhysicsRayQueryParameters3D.create(from, to)
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or not hit.collider.has_meta("pick"):
 		return
@@ -930,4 +995,4 @@ func _act_on_party(p: Dictionary) -> void:
 
 func _cmd(cmd: Dictionary, ok_text: String) -> void:
 	var r: Dictionary = game.dispatch(cmd)
-	_toast(ok_text if r.ok else "Chưa làm được (%s)" % r.reason)
+	_toast(ok_text if r.ok else "Chưa làm được (%s)" % tr(r.reason))

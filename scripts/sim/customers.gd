@@ -202,7 +202,7 @@ static func _try_seat(g, p: Dictionary) -> bool:
 	p.next_phase = "wait_menu"
 	var seats: Array = []
 	for i in int(p.size):
-		seats.append(best.pos + Floor.seat_offset(i, int(best.seats)))
+		seats.append(Floor.seat_pos(best, i))
 	p.timer = _walk_time(g, seats)
 	p.patience_max = patience_pool(g, int(p.size), false)
 	p.patience = p.patience_max

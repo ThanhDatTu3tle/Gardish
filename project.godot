@@ -34,3 +34,10 @@ textures/vram_compression/import_etc2_astc=true
 
 renderer/rendering_method="mobile"
 anti_aliasing/quality/msaa_3d=2
+
+[shader_globals]
+
+outline_light={
+"type": "float",
+"value": 1.0
+}

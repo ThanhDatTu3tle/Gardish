@@ -4,6 +4,7 @@ render_mode cull_front, unshaded;
 
 uniform vec4 outline_color : source_color = vec4(0.4, 0.12, 0.1, 1.0);
 uniform sampler2D paint_tex : source_color, hint_default_white, filter_linear_mipmap;
+global uniform float outline_light;   // tối dần về đêm (daylight.gd); viền không ăn đèn nên phải tự giảm
 uniform float width = 0.03;   // độ dày viền, theo đơn vị của model (đã nhân với co giãn)
 
 uniform float slim = 0.0;            // làm ốm: thu bề mặt vào theo pháp tuyến (đơn vị model), chân và nan mảnh đi, chiều cao giữ nguyên
@@ -19,5 +20,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = outline_color.rgb * COLOR.rgb * texture(paint_tex, UV).rgb;
+	ALBEDO = outline_color.rgb * COLOR.rgb * texture(paint_tex, UV).rgb * outline_light;
 }

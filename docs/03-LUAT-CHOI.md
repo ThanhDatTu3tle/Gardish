@@ -19,6 +19,7 @@ Lịch sử:
 - **Bản 6 (19/12):** 15 câu trả lời đợt 5 (món ngày lễ phải học, xe cũng bán; nguyên liệu mùa lễ hết lễ tự mất; giữ Daeboreum; bảo vệ bị đánh chờ 3 ngày mới thuê lại; hàng hư thì bỏ, mua về luôn tươi, nông sản cũng hư). Dựng xong bước 1: khách, bếp, phục vụ, kho, chợ tối giản, thực đơn xe bánh mì, bot chơi thử cả năm.
 - **Bản 7 (19/12):** 6 câu trả lời đợt 6 (ngưỡng sao ×5; điện nước hằng tuần từ Quán ăn; thiếu nguyên liệu thì cả bàn về; khách chỉ biết hết món khi ghi món; cầm 2 món của 2 bàn được). Dựng xong bước 2: chợ theo hạng + giá theo mùa, thực đơn hạng 2–3, món ngày lễ, năng lượng đội + bữa ăn, thời tiết + dù.
 - **Bản 8 (19/12):** 6 câu trả lời đợt 7 (điện nước 300 / 600 xu; học món lễ 200 xu; bữa ăn của đội giữ cách bản cũ: người chơi gọi món, quá giờ game tự chọn; dịch hết tiếng Anh; bỏ món xe hủ tiếu ở thực đơn tiệm bánh mì). Dựng xong bước 3: màn hình thử chữ + nút.
+- **Bản 9 (23/12):** thêm mục 4.2 Bối cảnh; chốt vỉa hè phố cũ cho xe bánh mì (tường vàng Hội An, bãi cỏ giữ xe, đất trống, cột điện, đèn đường).
 
 Còn để ngỏ từ đợt 1: **Nhà hàng của từng mô hình và thực đơn mở rộng** (nhất là xe cà phê). Fen sẽ trả lời riêng.
 
@@ -160,6 +161,42 @@ Sao quán (0–5) ─► số bậc nâng cấp mua được cho mỗi chỉ s�
 | Nhà hàng | Ven hồ | +kiên nhẫn, đông buổi tối | |
 | Nhà hàng | Khu đô thị mới | rộng, dễ xếp bàn | −khách vãng lai |
 
+### 4.2 Bối cảnh ✅ (23/12, fen chốt bố cục)
+
+Bối cảnh chỉ là hình, không đổi luật chơi. Mỗi mô hình kinh doanh có một bối cảnh ở hạng 1; lên Quán ăn hay Nhà hàng thì **chuyển hẳn sang cảnh của mặt bằng đã chọn** (mục 4.1).
+
+**Hạng quán quyết định thời đại và không khí của cảnh** (nhà cửa, xe cộ, đồ đạc, đèn đều theo): càng lên hạng càng gần hiện tại.
+
+| Hạng | Thời đại | Trạng thái |
+|---|---|---|
+| 1 Xe lề đường | thập niên 90: nhà cũ kĩ, vôi phai, mái tôn, ăng-ten xương cá, loa phường; xe đạp, xích lô, xe máy số đời cũ, xe hơi cổ; không ai đội nón bảo hiểm khi đi xe | ✅ fen chốt |
+| 2 Quán ăn | khoảng 2005–2010: nhà sơn mới, bảng hiệu bạt in, xe tay ga | ✅ |
+| 3 Nhà hàng | ngày nay: nhà kính, đèn LED, xe đời mới | ✅ |
+
+**Xe bánh mì, hạng 1: vỉa hè phố cũ thập niên 90**
+
+| Chỗ | Có gì |
+|---|---|
+| Sau lưng quán | **tường vôi cũ màu vàng Hội An** (vôi loang, rêu, vài chỗ tróc lòi gạch, nóc lợp ngói); cây xanh và hoa giấy trong vườn vươn qua tường |
+| Cỡ quán | **ngắn, 10,8 m** (trước là 15,2 m), sâu 8,8 m. Đủ 3 bàn tối đa của hạng 1, xếp 2 cột. Chật để người chơi muốn mở rộng đất |
+| Nền quán | **chỉ một loại vỉa hè**: bê tông / gạch khổ lớn, cũ và nứt nhẹ. Không chia hai màu |
+| Bên trái | **bãi cỏ giữ xe** nhỏ (6,6 x 4,5 m): hai xe đạp, một xe Cub, một Vespa. Xe hơi thì leo lên vỉa hè đỗ |
+| Bên phải | **khu đất trống bỏ hoang**, rào tôn cũ: chỗ để mở rộng quán sau này |
+| Phía trước | bó vỉa đá, **miệng cống** có tấm đan, **lòng đường thấp hơn vỉa hè**, lâu lâu có xe đạp, xích lô, xe Cub, Vespa chạy qua (tối đa 2 xe cùng lúc) |
+| Sát lề đường | dãy **cột điện bê tông vuông có lỗ kiểu Việt Nam**: cuộn dây thừa, hộp công tơ, ống sắt khoanh đỏ trắng, dây văng ngang |
+| Cây ven đường | 1–2 cây to đứng ngoài hai mép quán, **gốc quét vôi trắng**, có số cây; tán bắt đầu từ khoảng 6,5 m để không che quán |
+| Nhà xung quanh | 11 căn cũ: 3 căn bên trái (có tiệm Hớt tóc), 3 căn bên phải (có tiệm Tạp hóa), 5 căn ló tầng trên sau tường. Dựng bằng code + lớp vôi vẽ tay, không dùng Tripo |
+| Ban đêm | **đèn cao áp gắn trên cột điện trước quán** (không có cột đèn riêng), chỉ sáng quanh xe bánh mì. Phần còn lại của quán vẫn tối, để người chơi có lý do nâng cấp đèn. Vài cửa sổ nhà sáng đèn |
+
+Luật dựng:
+- Mặt lớn theo art bible 3.1, 3.2: dịu màu để khách, món ăn và xe bánh mì nổi hơn phố. Tường vàng Hội An là ngoại lệ được fen chọn, đậm hơn mức chung.
+- Trước quán chỉ có cột điện và cây ven đường, đứng ngoài hai mép quán. Dây treo cao để góc nhìn mặc định không bị dây cắt ngang.
+- Ánh sáng đổi theo giờ trong game: sáng, trưa, chiều mật ong, chạng vạng, tối.
+- Chữ trên bảng chỉ ghi tên chung, không dùng thương hiệu thật.
+- Mức tải 🟡: phần đứng yên tối đa 48.000 tam giác kể viền và 30 lần vẽ; mỗi xe chạy qua (kể người) tối đa 12.500.
+
+Để sau: 🟡 nâng cấp đèn cho quán (chưa có luật, giá), số xe trong bãi theo số khách, mưa, mùa, trang trí ngày lễ, người đi bộ. Cảnh 12 mặt bằng (mục 4.1) làm khi dựng hạng 2, hạng 3.
+
 ## 5. Tier quán, buff và mở khoá
 
 | Tier | Tên | Cách có | Cấp | Trả xu | Lô đất | NV phục vụ đã thuê | Bàn | Mở khoá / buff |
@@ -191,6 +228,18 @@ Sao quán (0–5) ─► số bậc nâng cấp mua được cho mỗi chỉ s�
 - ✅ Lề đường **không có** bàn đơn.
 - ✅ Cột "bàn đơn" tính chung cả bàn rời 1 ghế và quầy ghế đơn, ở mọi nước.
 - ✅ Quầy ghế đơn có **từ 2 ghế**, nên T2 (2 chỗ) đã đặt được quầy.
+
+### 6.1 Sắp xếp quán 🟡 (23/12, mình làm theo ý fen, chờ fen chơi thử)
+
+- Nút **Sắp xếp** trên thanh trên cùng. Bật lên thì **giờ trong game dừng**, cảnh đổi thành **bản vẽ xanh có lưới ô**; chỉ món đang chọn giữ màu thật.
+- Dời được: xe bánh mì, bếp nướng, giỏ bánh mì, bàn ra món, từng bộ bàn ghế. Mỗi món **xoay từng 90°**.
+- Một ô lưới = 0,5 m, món hít theo nửa ô. Nền xanh = đặt được, đỏ = vướng. Thả chỗ vướng thì món về chỗ cũ, có báo lý do.
+- Không đặt được khi: đè lên món khác, ra ngoài lưới, hoặc làm bồi bàn hết đường tới một bàn hay bàn ra món.
+- **Lưới chỉ vẽ phần đặt được**: thấy ô trống là đặt được. Dải sát lề đường (khoảng 1,4 m) nằm ngoài lưới vì khách đi và xếp hàng ở đó.
+- **Bàn đang có khách thì chưa dời được**, món khác vẫn dời bình thường. (Code cũ khoá hết bàn ghế trong giờ bán; bản này nới ra vì giờ đã dừng.)
+- Đầu bếp và chỗ khách mua mang về đi theo xe; bồi bàn đứng chờ và lấy món đi theo bàn ra món.
+- **Về mặc định**: mọi món về chỗ ban đầu. Lên hạng hoặc đổi mặt bằng thì xếp lại từ đầu; mua thêm bàn mà chỗ mặc định bị vướng thì bàn tự tìm chỗ trống gần nhất.
+- Dời đồ không tốn tiền.
 
 ## 7. Luật bếp ✅
 

@@ -31,7 +31,8 @@ func add(mesh: PrimitiveMesh, xf: Transform3D, color: Color, outline := 1.0, bon
 
 ## Thêm lưới từ GLB và tô theo bộ phận. paint(khung của mảnh rời, số tam giác của mảnh, tâm tam giác, pháp tuyến) -> Color,
 ## toạ độ theo model gốc; alpha = độ dày viền, alpha âm = bỏ tam giác đó.
-func add_model(mesh: Mesh, xf: Transform3D, paint: Callable) -> void:
+## cuts: các mặt phẳng (toạ độ model) cắt đôi tam giác để ranh giới màu thẳng; quiet: lưới nhận các tam giác không viền (alpha = 0).
+func add_model(mesh: Mesh, xf: Transform3D, paint: Callable, cuts: Array = [], quiet: RefCounted = null) -> void:
 	var a := mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
@@ -59,6 +60,8 @@ func add_model(mesh: Mesh, xf: Transform3D, paint: Callable) -> void:
 		counts[r] += 1
 		for e in 3:
 			boxes[r] = (boxes[r] as AABB).expand(v[idx[t + e]])
+	for p in cuts:   # chỉ cắt mảnh lớn: mảnh nhỏ luôn một màu
+		idx = _cut(v, n, idx, p, func(t: int) -> bool: return counts[_root(up, at_v[t])] > 200, at_v)
 	var nb := xf.basis.inverse().transposed()
 	var made := {}
 	for t in range(0, idx.size(), 3):
@@ -69,23 +72,65 @@ func add_model(mesh: Mesh, xf: Transform3D, paint: Callable) -> void:
 		if c.a < 0.0:
 			continue
 		var lin := c.srgb_to_linear()
+		var to: RefCounted = quiet if quiet and c.a <= 0.0 else self
 		for e in 3:
 			var i := idx[t + e]
 			var key := [i, c]
 			if not made.has(key):
-				made[key] = verts.size()
-				verts.append(xf * v[i])
-				normals.append((nb * n[i]).normalized())
-				colors.append(lin)
-				bones.append_array([0, 0, 0, 0])
-				weights.append_array([1.0, 0.0, 0.0, 0.0])
-			indices.append(made[key])
+				made[key] = to.verts.size()
+				to.verts.append(xf * v[i])
+				to.normals.append((nb * n[i]).normalized())
+				to.colors.append(lin)
+				to.bones.append_array([0, 0, 0, 0])
+				to.weights.append_array([1.0, 0.0, 0.0, 0.0])
+			to.indices.append(made[key])
+
+
+## Cắt các tam giác nằm vắt qua mặt phẳng; thêm đỉnh vào v, n và trả về chỉ số mới.
+static func _cut(v: PackedVector3Array, n: PackedVector3Array, idx: PackedInt32Array, plane: Plane, wanted: Callable, piece: PackedInt32Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for t in range(0, idx.size(), 3):
+		if not wanted.call(idx[t]):
+			out.append_array([idx[t], idx[t + 1], idx[t + 2]])
+			continue
+		var above: Array = []
+		var below: Array = []
+		for e in 3:
+			var i := idx[t + e]
+			var j := idx[t + (e + 1) % 3]
+			var di := plane.distance_to(v[i])
+			var dj := plane.distance_to(v[j])
+			(above if di >= 0.0 else below).append(i)
+			if (di >= 0.0) != (dj >= 0.0):
+				var w := di / (di - dj)
+				v.append(v[i].lerp(v[j], w))
+				n.append(n[i].lerp(n[j], w).normalized())
+				piece.append(piece[i])
+				above.append(v.size() - 1)
+				below.append(v.size() - 1)
+		for side in [above, below]:
+			for e in range(1, side.size() - 1):
+				out.append_array([side[0], side[e], side[e + 1]])
+	return out
 
 
 static func _root(up: PackedInt32Array, i: int) -> int:
 	while up[i] != i:
+		up[i] = up[up[i]]   # rút ngắn đường đi, không thì chuỗi dài làm chậm hẳn
 		i = up[i]
 	return i
+
+
+## Nhập thêm mọi khối của một Kit khác.
+func append(other: RefCounted) -> void:
+	var base := verts.size()
+	verts.append_array(other.verts)
+	normals.append_array(other.normals)
+	colors.append_array(other.colors)
+	bones.append_array(other.bones)
+	weights.append_array(other.weights)
+	for i in other.indices:
+		indices.append(base + i)
 
 
 ## Khối tròn xoay quanh trục y. profile: các điểm (bán kính, cao) đi từ đáy ngoài lên miệng rồi vòng vào trong;
@@ -120,13 +165,13 @@ func triangles() -> int:
 
 
 ## crisp: khối có cạnh sắc (pháp tuyến tách ở mép). Ghi thêm pháp tuyến trung bình vào CUSTOM0 để viền không bị hở ở mép.
-## uv: hàm (vị trí, màu tuyến tính) -> Vector2; tam giác nằm vắt qua đường nối u = 0|1 được tách đỉnh.
-func build(skinned := false, crisp := false, uv := Callable()) -> ArrayMesh:
+## uv: hàm (vị trí, màu tuyến tính) -> Vector2; tam giác nằm vắt qua đường nối u = 0|1 được tách đỉnh (seam = false: u chạy liên tục, không tách).
+func build(skinned := false, crisp := false, uv := Callable(), seam := true) -> ArrayMesh:
 	var uvs := PackedVector2Array()
 	if uv.is_valid():
 		for i in verts.size():
 			uvs.append(uv.call(verts[i], colors[i]))
-		for t in range(0, indices.size(), 3):
+		for t in range(0, indices.size() if seam else 0, 3):
 			var hi := maxf(uvs[indices[t]].x, maxf(uvs[indices[t + 1]].x, uvs[indices[t + 2]].x))
 			for e in 3:
 				var i := indices[t + e]

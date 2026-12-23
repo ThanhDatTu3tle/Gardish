@@ -297,3 +297,9 @@ weather.drizzle,Mưa phùn,Drizzle
 weather.snow,Tuyết rơi,Snow
 weather.storm,Bão,Storm
 weather.heat,Nắng nóng,Heatwave
+arrange.unknown,Không có món này trong quán,No such item in the shop
+arrange.guests,Bàn đang có khách nên chưa dời được,Guests are using this table
+arrange.outside,Chỗ này nằm ngoài quán,Outside the shop area
+arrange.door,Chừa lối ra vào cho khách,Keep the entrance clear
+arrange.overlap,Chỗ này đang vướng món khác,Another item is in the way
+arrange.no_path,Đặt ở đây thì bồi bàn hết đường đi,This would block the way

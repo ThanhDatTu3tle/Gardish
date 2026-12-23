@@ -52,6 +52,7 @@ static func create(content, line_id: String, seed_value: int) -> Dictionary:
 		"weather": {"id": "sunny", "left": 0.0},
 		"umbrellas": {"owned": 0, "open": []},
 		"bench": 0,
+		"layout": {},   # chỗ người chơi đã dời: { id món: { x, y, rot } } (arrange.gd)
 		# kho, chợ, thực đơn
 		"inventory": {},
 		"prices": {},

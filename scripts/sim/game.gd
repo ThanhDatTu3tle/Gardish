@@ -24,6 +24,7 @@ const Kitchen := preload("res://scripts/sim/kitchen.gd")
 const Service := preload("res://scripts/sim/service.gd")
 const Crew := preload("res://scripts/sim/crew.gd")
 const Weather := preload("res://scripts/sim/weather.gd")
+const Arrange := preload("res://scripts/sim/arrange.gd")
 
 var content
 var state: Dictionary
@@ -124,6 +125,10 @@ func dispatch(cmd: Dictionary) -> Dictionary:
 			r = Result.ok({"total": Crew.close_meal(self)}) if Crew.is_meal_open(self) else Result.fail("crew.no_meal")
 		"crew/revive":
 			r = Crew.revive(self, str(cmd.get("who", "")))
+		"layout/move":
+			r = Arrange.move(self, str(cmd.get("item", "")), Vector2(float(cmd.get("x", 0.0)), float(cmd.get("y", 0.0))), int(cmd.get("rot", 0)))
+		"layout/reset":
+			r = Arrange.reset(self)
 		"service/cancel":
 			r = Service.cancel(self)
 		"day/next":
@@ -134,6 +139,8 @@ func dispatch(cmd: Dictionary) -> Dictionary:
 			r = _grant_reward(cmd.get("kind", ""))
 		_:
 			r = Result.fail("cmd.unknown")
+	if r.ok and ["table/buy", "tier/up", "rank/up", "site/choose"].has(type):
+		Arrange.settle(self, type == "rank/up" or type == "site/choose")
 	sync_rng()
 	return r
 

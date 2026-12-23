@@ -12,6 +12,7 @@ const GRILL := "res://assets/models/grill-1.glb"
 const S := 2.4                       ## model cao 1 đơn vị -> xe cao 2,4 m, mặt bàn 0,86 m
 const COUNTER := 0.360 * S
 const PASS_HEIGHT := 0.62
+const GRILL_SIZE := 0.9
 const STEAMER_SIZE := 1.4            ## nồi hấp: 1 = rộng 0,4 m; 1,4 vừa khít giữa tủ kính và cột phải
 const SHELVES := [0.374 * S, 0.459 * S, 0.551 * S]   ## mặt sàn tủ và hai kệ
 const CASE := Rect2(-0.352 * S, 0.012 * S, 0.362 * S, 0.165 * S)   ## lòng tủ: x, z (từ trong ra), rộng, sâu
@@ -88,6 +89,7 @@ static func grill() -> Node3D:
 	var root := Node3D.new()
 	root.name = "BepNuong"
 	_mesh(root, "Bep", _grill(), 0.6)
+	root.add_child(_embers())
 	return root
 
 
@@ -276,8 +278,43 @@ static func _cloth() -> ArrayMesh:
 
 static func _grill() -> ArrayMesh:
 	var k := Kit.new()
-	k.add_model(_load(GRILL), Transform3D(Basis.from_scale(Vector3.ONE * 0.9), Vector3.ZERO), _paint_grill)
+	k.add_model(_load(GRILL), Transform3D(Basis.from_scale(Vector3.ONE * GRILL_SIZE), Vector3.ZERO), _paint_grill)
 	return k.build(false, true)
+
+
+## Than hồng, vài ngọn lửa, tàn và khói mỏng: một lưới nhỏ, một lần vẽ, chuyển động trong embers.gdshader.
+## Đổi mức lửa: material `power` (0 = tắt, 1 = đang nướng).
+static func _embers() -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bed := func(x: float, z: float) -> Vector3: return Vector3(x, 0.505 + (x + 0.07) * 0.03, z) * GRILL_SIZE
+	var a := [Vector2(-0.375, -0.245), Vector2(0.240, -0.245), Vector2(0.240, 0.245), Vector2(-0.375, 0.245)]
+	for i in [0, 1, 2, 0, 2, 3]:
+		st.set_color(Color(0, 0, 0))
+		st.set_uv(Vector2(0.5, 0.5) + a[i])
+		st.set_uv2(Vector2.ZERO)
+		st.add_vertex(bed.call(a[i].x, a[i].y))
+	var bit := func(kind: float, x: float, z: float, size: Vector2, phase: float) -> void:
+		for c in [Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1)]:
+			st.set_color(Color(kind, phase, 0))
+			st.set_uv(c)
+			st.set_uv2(size)
+			st.add_vertex(bed.call(x, z))
+	for f in [[-0.33, 0.10, 0.10], [-0.215, -0.12, 0.12], [-0.215, 0.20, 0.085], [-0.095, 0.03, 0.13], [-0.095, -0.21, 0.09], [0.020, 0.17, 0.11], [0.020, -0.08, 0.12], [0.130, 0.02, 0.10], [0.130, -0.20, 0.09]]:
+		bit.call(0.33, f[0], f[1], Vector2(0.034, f[2] * 1.5), fposmod(f[0] * 7.3 + f[1] * 3.1, 1.0))
+	for i in 5:
+		bit.call(0.66, -0.30 + i * 0.12, 0.18 * sin(i * 2.6), Vector2(0.006, 0.012), fposmod(i * 0.37, 1.0))
+	for i in 3:
+		bit.call(1.0, -0.22 + i * 0.15, -0.05, Vector2(0.10, 0.20), i / 3.0)
+	var mi := MeshInstance3D.new()
+	mi.name = "ThanHong"
+	mi.mesh = st.commit()
+	mi.custom_aabb = AABB(Vector3(-0.6, 0.3, -0.5), Vector3(1.2, 1.2, 1.0))   # shader đẩy lửa, khói ra ngoài khung lưới
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = load("res://assets/shaders/embers.gdshader")
+	mi.material_override = m
+	return mi
 
 
 static func _paint_grill(part: AABB, tris: int, mid: Vector3, n: Vector3) -> Color:
@@ -290,7 +327,7 @@ static func _paint_grill(part: AABB, tris: int, mid: Vector3, n: Vector3) -> Col
 	if part.size.z > 0.7:
 		return Color(Color(0.86, 0.70, 0.45), 0.2)
 	if tris <= 64 and part.size.x < 0.13 and part.size.z < 0.23:
-		return Color(Color(0.66, 0.24, 0.15) if absf(c.z) < 0.08 else Color(0.74, 0.31, 0.18), 0.4)
+		return Color(Color(0.50, 0.22, 0.13) if absf(c.z) < 0.08 else Color(0.60, 0.29, 0.16), 0.4)
 	if tris == 100:
 		return Color(WOOD_LIGHT, 0.4)
 	if tris == 142:

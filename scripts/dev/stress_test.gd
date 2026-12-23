@@ -1,11 +1,13 @@
 extends Node3D
 ## Cảnh thử tải: 6 bàn, 24 ghế, 12+ NPC, 20 món, đồ trang trí; hiện số hình/giây, thời gian GPU, tam giác, số lần vẽ.
 ## Trong game: bảng "Mở hàng" -> "Thử tải". Dòng lệnh:
-##   godot --path . res://scenes/stress_test.tscn -- --report [--near] [--no-outline] [--npc=24]   (in số đo rồi thoát)
+##   godot --path . res://scenes/stress_test.tscn -- --report [--near] [--no-outline] [--no-street] [--night] [--npc=24]   (in số đo rồi thoát)
 
 const Furniture := preload("res://scripts/view/furniture.gd")
 const Props := preload("res://scripts/view/props.gd")
 const Cart := preload("res://scripts/view/cart.gd")
+const Street := preload("res://scripts/view/street.gd")
+const Daylight := preload("res://scripts/view/daylight.gd")
 const Floor := preload("res://scripts/sim/floor.gd")
 const Npc := preload("res://scripts/view/npc.gd")
 const People := preload("res://scripts/view/people.gd")
@@ -81,14 +83,21 @@ func _world() -> void:
 	sun.rotation_degrees = Vector3(-55, -35, 0)
 	Furniture.mobile_shadow(sun)
 	add_child(sun)
-	var ground := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(40, 40)
-	ground.mesh = pm
-	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color(0.93, 0.86, 0.74)
-	ground.material_override = gm
-	add_child(ground)
+	if not OS.get_cmdline_user_args().has("--no-street"):   # phố cũ sau lưng quán, đặt khớp với xe
+		var street := Street.new()
+		street.position = Vector3(-0.8, 0, -1.4)
+		add_child(street)
+		if OS.get_cmdline_user_args().has("--night"):
+			street.set_lamp(Daylight.apply(1200.0, sun, e))
+	else:
+		var ground := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(40, 40)
+		ground.mesh = pm
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = Color(0.93, 0.86, 0.74)
+		ground.material_override = gm
+		add_child(ground)
 	camera = Camera3D.new()
 	camera.fov = 42
 	add_child(camera)
@@ -112,6 +121,8 @@ func _furniture() -> void:
 		var x := -1.6
 		for part in [Cart.grill(), Cart.build(), Cart.basket()]:
 			part.position = Vector3(x, 0, -2.0)
+			if OS.get_cmdline_user_args().has("--no-fire") and part.has_node("ThanHong"):
+				part.get_node("ThanHong").visible = false
 			x += 1.6
 			add_child(part)
 	var trays := Props.tray_batch()

@@ -10,6 +10,10 @@ const Cart = preload("res://scripts/view/cart.gd")
 const Floor = preload("res://scripts/sim/floor.gd")
 const Npc = preload("res://scripts/view/npc.gd")
 const People = preload("res://scripts/view/people.gd")
+const Vehicles = preload("res://scripts/view/vehicles.gd")
+const Kit = preload("res://scripts/view/mesh_kit.gd")
+
+const VEHICLES := ["xe", "xe_dap", "xich_lo", "cub", "vespa"]
 
 var npcs: Array = []
 
@@ -64,6 +68,9 @@ func _ready() -> void:
 	add_child(ground)
 	if view.begins_with("cart"):
 		_cart_view(view)
+		return
+	if VEHICLES.has(view):
+		_vehicle_view(view)
 		return
 
 	var w := Floor.table_width(seats)
@@ -162,7 +169,7 @@ func _cart_view(what: String) -> void:
 		"cart_top": [Vector3(1.1, 1.9, 2.4), Vector3(0.45, 1.0, 0), 30.0],
 		"cart_back": [Vector3(-2.4, 2.6, -4.6), Vector3(0, 1.0, 0), 38.0],
 		"cart_basket": [Vector3(2.9, 1.7, 3.0), Vector3(1.55, 0.5, 0.1), 30.0],
-		"cart_grill": [Vector3(-1.2, 1.4, 1.9), Vector3(-1.65, 0.3, 0.1), 32.0],
+		"cart_grill": [Vector3(-1.35, 1.5, 1.7), Vector3(-1.68, 0.55, 0.1), 30.0],
 	}
 	var c: Array = cams.get(what, cams["cart"])
 	var cam := Camera3D.new()
@@ -170,4 +177,32 @@ func _cart_view(what: String) -> void:
 	cam.position = c[0]
 	cam.look_at(c[1])
 	cam.fov = c[2]
+	cam.current = true
+
+
+## Soi xe cộ: --view=xe (cả bốn) | xe_dap | xich_lo | cub | vespa
+func _vehicle_view(what: String) -> void:
+	for i in 4:
+		if what != "xe" and what != VEHICLES[i + 1]:
+			continue
+		for back in ([false] if what == "xe" else [false, true]):   # soi riêng: một chiếc quay đầu, một chiếc quay đuôi
+			var k = Kit.new()
+			var t0 := Time.get_ticks_msec()
+			match i:
+				0: Vehicles.bicycle(k, Transform3D.IDENTITY, Color(0.24, 0.42, 0.35))
+				1: Vehicles.pedicab(k, Transform3D.IDENTITY)
+				2: Vehicles.cub(k, Transform3D.IDENTITY, Color(0.26, 0.42, 0.58))
+				3: Vehicles.vespa(k, Transform3D.IDENTITY, Color(0.52, 0.72, 0.66))
+			var mi := MeshInstance3D.new()
+			mi.mesh = k.build(false, true)
+			add_child(mi)
+			Furniture.dress(mi, Color.WHITE, 1.4)
+			mi.rotation.y = 0.95 + (PI if back else 0.0)
+			mi.position.x = (i - 1.5) * 1.75 if what == "xe" else (1.05 if back else -1.05)
+			print("%s: %d tam giác, dựng %d ms" % [VEHICLES[i + 1], k.triangles(), Time.get_ticks_msec() - t0])
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.position = Vector3(0, 2.0, 5.5) if what != "xe" else Vector3(0, 3.0, 8.0)
+	cam.look_at(Vector3(0, 0.6, 0))
+	cam.fov = 26.0 if what != "xe" else 30.0
 	cam.current = true

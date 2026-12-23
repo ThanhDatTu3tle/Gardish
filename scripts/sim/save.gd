@@ -55,7 +55,9 @@ static func read(content, slot: int) -> Dictionary:
 static func _migrate(data: Dictionary, target: int) -> Dictionary:
 	while int(data.version) < target:
 		match int(data.version):
-			# 1: thêm bước chuyển v1 → v2 ở đây khi có.
+			1:   # v2: chỗ đồ đạc người chơi đã dời
+				data["layout"] = {}
+				data.version = 2
 			_:
 				push_error("Không có bước chuyển save từ v%d" % data.version)
 				return data

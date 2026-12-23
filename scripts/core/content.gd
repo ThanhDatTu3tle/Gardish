@@ -307,5 +307,8 @@ func recipes_for(line_id: String) -> Array:
 
 
 ## Bố cục cho dòng quán / mặt bằng (chưa có riêng thì dùng default).
-func layout_for(key: String) -> Dictionary:
-	return layouts.get(key, layouts.default)
+func layout_for(key: String, rank := 1) -> Dictionary:
+	for k in ["%s@%d" % [key, rank], key, "default@%d" % rank]:
+		if layouts.has(k):
+			return layouts[k]
+	return layouts.default
