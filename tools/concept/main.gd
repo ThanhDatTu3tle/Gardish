@@ -26,9 +26,12 @@ func _ready() -> void:
 		m.shader = load("res://%s.gdshader" % who)
 		m.set_shader_parameter("res", Vector2(size))
 		m.set_shader_parameter("cut", o.has("cut"))
-		var tall: float = TALL[who]
+		var tall: float = TALL.get(who, float(o.get("tall", "1.6")))   # đồ vật, món ăn: --tall= khung hình, --cy=, --pitch= (độ)
 		m.set_shader_parameter("cy", 1.25 if o.has("same") else tall / 2.0)
 		m.set_shader_parameter("fs", 2.7 if o.has("same") else tall * 1.17)
+		if not TALL.has(who):
+			m.set_shader_parameter("cy", float(o.get("cy", "0")))
+			m.set_shader_parameter("pitch", deg_to_rad(float(o.get("pitch", "24"))))
 		r.material = m
 		for v in o.views.split(","):
 			var p: PackedStringArray = v.split(":")

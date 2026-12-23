@@ -10,6 +10,7 @@ const Street := preload("res://scripts/view/street.gd")
 const Daylight := preload("res://scripts/view/daylight.gd")
 const Floor := preload("res://scripts/sim/floor.gd")
 const Npc := preload("res://scripts/view/npc.gd")
+const Dishes := preload("res://scripts/view/dishes.gd")
 const People := preload("res://scripts/view/people.gd")
 const Batch := preload("res://scripts/view/batch.gd")
 const Kit := preload("res://scripts/view/mesh_kit.gd")
@@ -108,11 +109,12 @@ func _table_pos(k: int) -> Vector3:
 
 
 func _furniture() -> void:
-	var dish := Kit.new()
-	dish.add(Kit.cone(0.13, 0.09, 0.04), Kit.at(Vector3(0, 0.02, 0)), Color(0.96, 0.95, 0.9))
-	dish.add(Kit.capsule(0.05, 0.2), Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(0, 0.07, 0)), Color(0.85, 0.6, 0.3))
-	dish.add(Kit.sphere(0.04, 8, 4), Kit.at(Vector3(0.05, 0.08, 0.05)), Color(0.4, 0.7, 0.35))
-	var dishes := _batch(dish.build(), 0.7)
+	var plates := Dishes.batch(Dishes.plate_mesh())   # món nặng nhất, đĩa thật
+	add_child(plates)
+	var foods: Array = []
+	for id in ["banh_mi", "ha_cao", "banh_mi_nuong"]:
+		foods.append(Dishes.batch(Dishes.food_mesh(id), false))
+		add_child(foods.back())
 	var chairs := Furniture.chair_batch()
 	add_child(chairs)
 	var tables := Furniture.table_batch()
@@ -141,7 +143,8 @@ func _furniture() -> void:
 			c.rotation.y = 0.0 if sp.y < 0.0 else PI
 			add_child(c)
 			if k * 4 + i < 20:
-				_peg(self, dishes, pos + Vector3(sp.x, Furniture.TABLE_HEIGHT, sp.y * 0.35))
+				_peg(self, plates, pos + Dishes.seat_spot(i, 4))
+				_peg(self, foods[(k + i) % 3], pos + Dishes.seat_spot(i, 4))
 
 
 func _batch(mesh: Mesh, height: float) -> Node3D:

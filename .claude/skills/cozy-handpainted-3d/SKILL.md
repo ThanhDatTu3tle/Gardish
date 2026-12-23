@@ -11,6 +11,8 @@ Quy trình: **ảnh concept (Gemini hoặc tab Image của Tripo) -> Tripo Image
 
 **Hướng đã chốt 22/12/2026:** đồ vật và món ăn **bám sát hình dáng, tỉ lệ thật**, chỉ cách điệu nhẹ: gọn, chân và nan mảnh, cạnh vát rõ. Không lùn mập, không phồng. Chibi đầu to chỉ dành cho **nhân vật**. Lý do: bám đồ thật thì món ăn và các model sau dễ làm và đồng bộ hơn. Luôn ưu tiên có **ảnh chụp thật** để bám theo.
 
+**Gộp 23/12/2026 với bản skill fen dùng trong Gemini.** Lấy thêm: tách món rời cho dễ dựng, dọn người và đồ thừa trong ảnh thật, câu cấm vẽ mã màu thành chữ. Chỗ khác nhau thì theo bản này: Gemini ghi "slightly chunky", ở đây giữ **gần thật, không mập** (chốt 22/12); phần Three.js bỏ vì game dùng Godot.
+
 ## Khi được gọi
 
 1. Hỏi / suy ra: **món gì**, thuộc **loại nào** (đồ vật / món ăn / nhân vật), **quán nào** (vn, jp, kr, oc - lấy màu theo bảng dưới).
@@ -41,11 +43,11 @@ Màu chính thay theo món / quán: Việt = vàng vôi, xanh cửa chớp, đ�
 
 **Từ chữ** (thay `[ITEM]`):
 
-> Stylized 3D cozy game-ready asset of [ITEM], true-to-life slim proportions with a clear recognizable silhouette, crisp beveled edges with small corner radius, slightly angular planes, not chubby, not inflated, not puffy, hand-painted brush shading and soft baked ambient occlusion in crevices, semi-matte tactile surface with no harsh plastic glare or neon, 3/4 studio view sitting on a tiny grounded stone or wood base, solid dark charcoal background (#2B2E33), no text, no watermarks.
+> Stylized 3D cozy game-ready asset of [ITEM], true-to-life slim proportions with a clear recognizable silhouette, crisp beveled edges with small corner radius, slightly angular planes, not chubby, not inflated, not puffy, hand-painted brush shading and soft baked ambient occlusion in crevices, semi-matte tactile surface with no harsh plastic glare or neon, 3/4 studio view sitting on a tiny grounded stone or wood base, solid dark charcoal background (#2B2E33), no text, no logos, no watermarks. The hex codes are color values only. Do not render them as text in the image.
 
 **Có ảnh tham chiếu** (đính kèm ảnh thật):
 
-> Redesign the [ITEM] from the attached reference photo into a stylized 3D cozy game-ready asset, keeping its recognizable silhouette and key parts and its real-life proportions, only lightly stylized, slim parts, crisp beveled edges with small corner radius, slightly angular planes, not chubby, not inflated, hand-painted brush shading, soft baked ambient occlusion in crevices, semi-matte tactile surface, 3/4 studio view on a tiny grounded stone base, solid dark charcoal background (#2B2E33), no logos, no text, no watermarks.
+> Redesign the [ITEM] from the attached reference photo, completely removing people, background clutter and extra items, into a stylized 3D cozy game-ready asset, keeping its recognizable silhouette and key parts and its real-life proportions, only lightly stylized, slim parts, crisp beveled edges with small corner radius, slightly angular planes, not chubby, not inflated, hand-painted brush shading, soft baked ambient occlusion in crevices, semi-matte tactile surface, 3/4 studio view on a tiny grounded stone base, solid dark charcoal background (#2B2E33), no logos, no text, no license plate numbers, no stickers, no watermarks. The hex codes are color values only. Do not render them as text in the image.
 
 **Thêm khi dùng cho Image-to-3D** (nối vào cuối):
 
@@ -54,7 +56,8 @@ Màu chính thay theo món / quán: Việt = vàng vôi, xanh cửa chớp, đ�
 ## Biến thể theo loại
 
 - **Đồ vật (bàn, ghế, xe, bếp, tô):** tỉ lệ gần đời thật, chỉ dày hơn một chút (~1,1-1,2 lần) để đọc được từ camera trên cao; cạnh vát rõ. Chi tiết nhỏ hơn ~3 cm thì bỏ; thay nhiều nan mảnh bằng ít lỗ khoét to.
-- **Món ăn / nguyên liệu:** thêm `small food prop, appetizing, readable at a glance`; hình dáng và thành phần bám món thật, không phồng tròn; không hơi nước, không nước sốt chảy lan, không chữ trên bao bì.
+- **Đồ ghép (xe, tủ, giỏ):** dựng **trống, tách rời** từng món, ghép lại trong Godot (như xe bánh mì). Chất liệu bán mờ: nhựa mờ, kim loại sơn, mây tre đan, gỗ thô, vải.
+- **Món ăn / nguyên liệu:** thêm `small food prop, appetizing, readable at a glance`; hình dáng và thành phần bám món thật, không phồng tròn; không hơi nước, không nước sốt chảy lan, không chữ trên bao bì. **Không đĩa, không đế** (đĩa, xửng, lá chuối dựng bằng code).
 - **Nhân vật (khách, bồi bàn, đầu bếp):** KHÔNG dùng hai mẫu ở trên; dùng khung prompt riêng và dàn nhân vật trong `docs/04-NHAN-VAT.md`. Mỗi nhân vật có **một phụ kiện độc lạ** (nón lá, khăn rằn, búi tóc, kính...) dựng thành mảng to, không sợi mảnh.
   - **Tỉ lệ đã chốt (`scripts/view/npc.gd`, rồi phóng cả người 1,15 lần bằng `SIZE`):** cao ~1,0 m; đầu tròn đường kính ~0,46 (gần nửa chiều cao); thân ~0,34 rộng; chân ngắn (cao hông 0,28). Khi ngồi: mặt ghế 0,36, mặt bàn 0,6, nên đầu vượt hẳn lưng ghế 0,8.
   - **Dáng mẫu:** A-pose hoặc T-pose, hai chân chụm hơi mở, mặt nhìn +z. Cần ngồi, đi, ăn nên **phải có khung xương người** (Tripo: dùng tính năng Rig cho nhân vật hai chân, xuất GLB kèm xương). Báo tên xương để mình ánh xạ vào hàm pose() của `npc.gd`.
@@ -71,6 +74,8 @@ Màu chính thay theo món / quán: Việt = vàng vôi, xanh cửa chớp, đ�
 - Nền có cảnh vật (gạch lát, bóng cây) - chỉ đế nhỏ + nền đặc.
 
 ## Cài đặt Tripo (đã thử với ghế nhựa)
+
+**Đường chính từ 23/12: Tripo MCP** (skill `tripo-studio-mcp`, luật credit ở `docs/06-MON-AN-TRIPO.md`). Ảnh: nặn bằng shader trong `tools/concept/` (đồ vật, món ăn: `mon_an.gdshaderinc`, mẫu `banh_mi.gdshader`) hoặc fen gửi ảnh Gemini. Fen duyệt ảnh -> tải lên -> `tripo_image_to_model` với `family=smart_mesh`, `model_version=Nexus-v1.0-20260214`, `texture=false`, `face_limit` theo món (thấp nhất 500) -> xuất GLB về `assets/models/`.
 
 - **Smart Mesh**, Topology = **Triangle**, Polycount khoảng **2000** cho ghế, 1000-1500 cho đồ nhỏ hơn - tăng theo món: bàn ~2000, nhân vật ~2000, xe 4000-6000. Number of Generation = 1. Privacy: Public (gói miễn phí) / tuỳ gói.
 - Ảnh đầu vào phải ưng rồi mới bấm Generate; mỗi lần dựng tốn credit.

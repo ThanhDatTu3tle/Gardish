@@ -47,6 +47,7 @@ var walk_blend := 0.0
 var sit_blend := 0.0
 var eat_time := 0.0
 var wobble := 0.0
+var carrying := false         ## đang bưng món: hai tay đưa ra trước
 
 ## Nhân vật có model riêng (People.LIST); rỗng = người khối cơ bản dựng bằng _build_mesh.
 var who := ""
@@ -148,6 +149,8 @@ func pose(ph: float, _moving: bool, _sitting: bool, eating: bool) -> void:
 		_turn("Knee" + side, Vector3(lerpf(maxf(0.0, -swing) * 0.6 * w, PI / 2.0, sb), 0, 0))
 		if biting and s == 1:
 			_arm(side, Vector3(-1.3 - bite * 0.3, 0, -0.05), -1.7)
+		elif carrying and sb < 0.1:
+			_arm(side, Vector3(-0.55, 0, 0.10 * dir), -0.95)
 		else:
 			_arm(side, Vector3(lerpf(-swing * 0.7 * w, -0.9, sb), 0, 0.12 * dir), lerpf(-0.2 * w, -0.9, sb))
 	if bone.has("Mouth"):

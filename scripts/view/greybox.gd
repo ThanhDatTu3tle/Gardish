@@ -16,16 +16,17 @@ const Crew := preload("res://scripts/sim/crew.gd")
 const Weather := preload("res://scripts/sim/weather.gd")
 const Street := preload("res://scripts/view/street.gd")
 const Daylight := preload("res://scripts/view/daylight.gd")
-const Menu := preload("res://scripts/sim/menu.gd")
 const Bot := preload("res://scripts/sim/bot.gd")
 const Furniture := preload("res://scripts/view/furniture.gd")
 const Props := preload("res://scripts/view/props.gd")
 const Cart := preload("res://scripts/view/cart.gd")
 const Npc := preload("res://scripts/view/npc.gd")
+const Dishes := preload("res://scripts/view/dishes.gd")
 const ArrangeView := preload("res://scripts/view/arrange_view.gd")
 const People := preload("res://scripts/view/people.gd")
 const HAIR_COLORS := [Color(0.22, 0.16, 0.13), Color(0.35, 0.22, 0.12), Color(0.12, 0.1, 0.1), Color(0.55, 0.4, 0.2), Color(0.62, 0.62, 0.62)]
 
+const CARRY_AT := Vector3(0, 0.50, 0.33)   ## đĩa trên tay so với người bưng
 const WALK_LINE := 0.7   ## khách đi dọc vỉa hè, cách cửa quán chừng này về phía đường
 const LABEL_LAYER := 2   ## lớp hình của chữ nổi, để chế độ sắp xếp tắt cả loạt
 const LINE := "vn_banhmi"
@@ -47,7 +48,9 @@ var hero := "main_nu"   ## _build_ui gọi _toggle_hero() một lần nên mặc
 var hero_btn: Button
 var worker_nodes := {} ## id worker -> Node3D
 var chef_nodes: Array[Node3D] = []
-var dish_nodes: Array[Node3D] = []
+var plate_batch: Node3D
+var food_batches := {}       ## món -> lô vẽ gộp
+var dish_nodes := {}         ## "o<id món>" hoặc "d<id bàn>#i" (đĩa dơ) -> { plate, food, full: thời gian ăn lúc bắt đầu }
 var table_labels := {} ## id bàn -> Label3D
 var chair_nodes := {} ## id bàn -> Array[{node, sp: Vector2, face: float, shift: float, origin: Vector3}]
 
@@ -90,6 +93,8 @@ func _ready() -> void:
 		add_child(table_batch)
 		tray_batch = Props.tray_batch()
 		add_child(tray_batch)
+	plate_batch = Dishes.batch(Dishes.plate_mesh())
+	add_child(plate_batch)
 	_build_hud()
 	arrange = ArrangeView.new()
 	add_child(arrange)
@@ -492,6 +497,7 @@ func _process(delta: float) -> void:
 	_sync_chairs(delta)
 	_sync_workers(delta)
 	_sync_kitchen()
+	_sync_dishes()
 	if arrange.on:
 		arrange.update()
 	_sync_hud()
@@ -778,14 +784,10 @@ func _sync_workers(delta: float) -> void:
 			node.rotation.y = atan2(move.x, move.z)
 		var before_w := node.position
 		node.position = node.position.lerp(target, minf(1.0, delta * 12.0))
+		node.set("carrying", not w.carrying.is_empty())
 		node.call("step", delta * (0.0 if paused else speed), (node.position - before_w).length() > 0.004, false, false)
 		var cap: Label3D = node.get_meta("cap")
-		var carry: Array = []
-		for oid in w.carrying:
-			for o in rs.orders:
-				if int(o.id) == int(oid):
-					carry.append(tr(Menu.def(game, o.recipe).name))
-		cap.text = ("Bạn" if key == "player" else "Phục vụ") + ("\n[" + ", ".join(carry) + "]" if not carry.is_empty() else "")
+		cap.text = "Bạn" if key == "player" else "Phục vụ"
 		if key == "player" and not Crew.player_ok(game):
 			cap.text = "Bạn (kiệt sức)"
 	for key in worker_nodes.keys():
@@ -815,14 +817,75 @@ func _sync_kitchen() -> void:
 			if o.state == "cooking" and int(o.chef) == int(chefs[i].id):
 				cooking = "nấu %d%%" % int(float(o.progress) * 100)
 		cap.text = cooking
-	# Món đã xong trên quầy
-	var ready: Array = game.state.restaurant.orders.filter(func(o): return o.state == "ready")
-	while dish_nodes.size() < ready.size():
-		var d := _box(item_nodes.pass, Vector3(0.25, 0.12, 0.25), Vector3.ZERO, Color(0.95, 0.85, 0.4))
-		dish_nodes.append(d)
-	for i in dish_nodes.size():
-		dish_nodes[i].visible = i < ready.size()
-		dish_nodes[i].position = Vector3(-0.6 + (i % 4) * 0.4, Cart.PASS_HEIGHT + 0.07 + (i / 4) * 0.15, 0)
+
+
+## Món ăn theo từng chặng: quầy ra món -> tay bồi bàn -> trước mặt khách (vơi dần) -> đĩa dơ chờ dọn.
+func _sync_dishes() -> void:
+	var rs: Dictionary = game.state.restaurant
+	var alive := {}
+	var ready := 0
+	for o in rs.orders:
+		var key := "o%d" % int(o.id)
+		match o.state:
+			"ready":
+				if ready < 12:
+					alive[key] = _put_dish(key, o.recipe, item_nodes.pass, Vector3(-0.6 + (ready % 4) * 0.4, Cart.PASS_HEIGHT + 0.12 * (ready / 8), 0.12 if ready % 8 < 4 else -0.12), 0.0, 1.0)
+				ready += 1
+			"carried":
+				for w in rs.workers:
+					var at: int = w.carrying.map(func(x): return int(x)).find(int(o.id))
+					if at >= 0 and worker_nodes.has(str(w.id)):
+						var side := 0.0 if w.carrying.size() == 1 else (at % 2 - 0.5) * 0.34
+						alive[key] = _put_dish(key, o.recipe, worker_nodes[str(w.id)], Vector3(side, CARRY_AT.y, CARRY_AT.z), 0.0, 1.0)
+			"served":
+				var p := Customers.find(game, int(o.party))
+				if p.is_empty() or not item_nodes.has(p.table):
+					continue
+				var seats := int(Floor.table_by_id(game, p.table).seats)
+				var i: int = p.orders.map(func(x): return int(x)).find(int(o.id))
+				var spot := Dishes.seat_spot(i, seats)
+				var left := 1.0
+				if p.phase == "eating" and dish_nodes.has(key):
+					var d: Dictionary = dish_nodes[key]
+					d.full = maxf(d.full, float(p.timer))
+					left = float(p.timer) / maxf(0.01, d.full)
+				alive[key] = _put_dish(key, o.recipe, item_nodes[p.table], spot, 0.0 if spot.z > 0.0 else PI, left)
+	for table in rs.dirty:
+		if item_nodes.has(table):
+			var seats := int(Floor.table_by_id(game, table).seats)
+			for i in mini(seats, 2):
+				var key := "d%s#%d" % [table, i]
+				alive[key] = _put_dish(key, Dishes.SCRAPS, item_nodes[table], Dishes.seat_spot(i, seats), i * 1.7, 1.0)
+	for key in dish_nodes.keys():
+		if not alive.has(key):
+			if is_instance_valid(dish_nodes[key].plate):
+				dish_nodes[key].plate.queue_free()
+			dish_nodes.erase(key)
+
+
+## Đặt một đĩa vào `parent`. left: còn bao nhiêu phần đồ ăn (1 = đầy, 0 = hết).
+func _put_dish(key: String, recipe: String, parent: Node3D, pos: Vector3, turn: float, left: float) -> bool:
+	if not dish_nodes.has(key) or not is_instance_valid(dish_nodes[key].plate):
+		var plate := Node3D.new()
+		plate.name = "Mon"
+		parent.add_child(plate)
+		plate_batch.call("add", plate)
+		var kind: String = recipe if Dishes.LIST.has(recipe) or recipe == Dishes.SCRAPS else ""
+		if not food_batches.has(kind):
+			food_batches[kind] = Dishes.batch(Dishes.food_mesh(recipe), false)
+			add_child(food_batches[kind])
+		var food := Node3D.new()
+		plate.add_child(food)
+		food_batches[kind].call("add", food)
+		dish_nodes[key] = {"plate": plate, "food": food, "full": 0.0}
+	var d: Dictionary = dish_nodes[key]
+	if d.plate.get_parent() != parent:
+		d.plate.reparent(parent, false)
+	d.plate.position = pos
+	d.plate.rotation.y = turn
+	d.food.visible = left > 0.04
+	d.food.scale = Vector3.ONE * lerpf(0.35, 1.0, clampf(left, 0.0, 1.0))
+	return true
 
 
 # ---------- chạm ----------

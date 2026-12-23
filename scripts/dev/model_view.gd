@@ -11,6 +11,7 @@ const Floor = preload("res://scripts/sim/floor.gd")
 const Npc = preload("res://scripts/view/npc.gd")
 const People = preload("res://scripts/view/people.gd")
 const Vehicles = preload("res://scripts/view/vehicles.gd")
+const Dishes = preload("res://scripts/view/dishes.gd")
 const Kit = preload("res://scripts/view/mesh_kit.gd")
 
 const VEHICLES := ["xe", "xe_dap", "xich_lo", "cub", "vespa"]
@@ -68,6 +69,9 @@ func _ready() -> void:
 	add_child(ground)
 	if view.begins_with("cart"):
 		_cart_view(view)
+		return
+	if view == "mon":
+		_dish_view()
 		return
 	if VEHICLES.has(view):
 		_vehicle_view(view)
@@ -205,4 +209,28 @@ func _vehicle_view(what: String) -> void:
 	cam.position = Vector3(0, 2.0, 5.5) if what != "xe" else Vector3(0, 3.0, 8.0)
 	cam.look_at(Vector3(0, 0.6, 0))
 	cam.fov = 26.0 if what != "xe" else 30.0
+	cam.current = true
+
+
+## Soi món ăn: mọi món xếp hai hàng trên đĩa.
+func _dish_view() -> void:
+	var plates := Dishes.batch(Dishes.plate_mesh())
+	add_child(plates)
+	for i in Dishes.LIST.size() + 1:
+		var id: String = Dishes.LIST[i] if i < Dishes.LIST.size() else "khac"
+		var food := Dishes.batch(Dishes.food_mesh(id), false)
+		add_child(food)
+		var peg := Node3D.new()
+		peg.position = Vector3((i % 4 - 1.5) * 0.36, 0.02, (i / 4) * 0.36 - 0.18)
+		add_child(peg)
+		food.add(peg)
+		plates.add(peg)
+		print("%s: %d tam giác" % [id, Dishes.food_mesh(id).get_faces().size() / 3])
+	print("đĩa: %d tam giác" % (Dishes.plate_mesh().get_faces().size() / 3))
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.position = Vector3(0, 1.0, 1.0)
+	cam.look_at(Vector3(0, 0.02, 0.0))
+	cam.fov = 38.0
+	cam.near = 0.01
 	cam.current = true
