@@ -6,6 +6,7 @@ extends Node3D
 const Furniture := preload("res://scripts/view/furniture.gd")
 const Props := preload("res://scripts/view/props.gd")
 const Cart := preload("res://scripts/view/cart.gd")
+const Stack := preload("res://scripts/view/stack.gd")
 const Street := preload("res://scripts/view/street.gd")
 const Daylight := preload("res://scripts/view/daylight.gd")
 const Floor := preload("res://scripts/sim/floor.gd")
@@ -119,9 +120,9 @@ func _furniture() -> void:
 	add_child(chairs)
 	var tables := Furniture.table_batch()
 	add_child(tables)
-	if Cart.available():   # xe bánh mì, giỏ, bếp nướng
+	if Cart.available():   # xe bánh mì, giỏ, bếp nướng, chồng bàn ghế
 		var x := -1.6
-		for part in [Cart.grill(), Cart.build(), Cart.basket()]:
+		for part in [Cart.grill(), Cart.build(), Cart.basket(), Stack.build()]:
 			part.position = Vector3(x, 0, -2.0)
 			if OS.get_cmdline_user_args().has("--no-fire") and part.has_node("ThanHong"):
 				part.get_node("ThanHong").visible = false

@@ -8,6 +8,7 @@ const Furniture := preload("res://scripts/view/furniture.gd")
 const Kit := preload("res://scripts/view/mesh_kit.gd")
 const Npc := preload("res://scripts/view/npc.gd")
 const Vehicles := preload("res://scripts/view/vehicles.gd")
+const Canal := preload("res://scripts/view/canal.gd")
 const TEX := "res://assets/textures/pho/"
 const TREE := "res://assets/models/street-tree.glb"
 
@@ -22,9 +23,10 @@ const LOT_LEFT := -10.0       ## bãi xe: rộng 6,6 m, sâu 4,5 m
 const LOT_FRONT := 1.6
 const WASTE_RIGHT := 19.4
 const WASTE_FRONT := 4.3      ## mặt trước rào tôn
-const LEFT := -26.0           ## hết phần có chi tiết; mặt đất và tường kéo dài thêm FAR
-const RIGHT := 34.0
+const LEFT := -21.0           ## hết phố bên trái: mép con kênh (canal.gd)
+const RIGHT := 34.0           ## hết phần có chi tiết bên phải; mặt đất và tường kéo dài thêm FAR
 const FAR := 22.0
+const RIDE_LEFT := -60.0      ## xe ra vào từ bờ kênh bên kia, chạy qua cầu sắt
 const POLES := [-15.4, -3.7, 7.8, 19.4, 31.0]   ## cột điện sát lề đường
 const POLE_Z := CURB - 0.30
 const DRAINS := [-12.0, 3.4, 15.0]          ## miệng cống ở bó vỉa
@@ -39,7 +41,6 @@ const STREET_TREES := [[-7.0, 4.75, 1.0], [11.0, 5.0, -1.0]]
 const HOUSES := [
 	{"x": -12.3, "z": 1.5, "w": 4.4, "wall": Color(0.70, 0.78, 0.72), "door": Color(0.45, 0.33, 0.25), "floors": 2, "roof": "tile", "side": 1.0, "sign": "HỚT TÓC", "barber": true, "board": Color(0.24, 0.40, 0.50)},
 	{"x": -16.7, "z": 1.5, "w": 4.2, "wall": Color(0.85, 0.77, 0.60), "door": TEAL, "floors": 1, "roof": "tile"},
-	{"x": -20.9, "z": 1.5, "w": 4.0, "wall": Color(0.82, 0.70, 0.63), "door": TEAL, "floors": 2, "roof": "flat"},
 	{"x": 21.9, "z": 1.5, "w": 4.6, "wall": Color(0.85, 0.80, 0.69), "door": TEAL, "floors": 2, "roof": "tile", "side": -1.0, "sign": "TẠP HÓA", "board": Color(0.62, 0.26, 0.20)},
 	{"x": 26.3, "z": 1.5, "w": 4.0, "wall": Color(0.71, 0.78, 0.80), "door": Color(0.45, 0.33, 0.25), "floors": 1, "roof": "tile"},
 	{"x": 30.5, "z": 1.5, "w": 4.2, "wall": Color(0.84, 0.74, 0.58), "door": TEAL, "floors": 2, "roof": "flat"},
@@ -63,7 +64,7 @@ const RUST := [Color(0.60, 0.37, 0.26), Color(0.52, 0.54, 0.54), Color(0.66, 0.4
 const LEAF := [Color(0.36, 0.53, 0.28), Color(0.44, 0.60, 0.32), Color(0.29, 0.45, 0.26)]
 const FLOWER := [Color(0.83, 0.27, 0.50), Color(0.90, 0.42, 0.60), Color(0.74, 0.20, 0.45)]
 
-const MAX_ON_ROAD := 2         ## xe có người lái khá nặng: tối đa chừng này chiếc cùng lúc
+const MAX_ON_ROAD := 3         ## xe có người lái khá nặng: tối đa chừng này chiếc trên cả đoạn đường (gồm phần qua cầu)
 
 var moving := true
 var _main: RefCounted          ## khối chính: có viền, có bóng
@@ -72,6 +73,7 @@ var _lot: RefCounted           ## xe đậu trong bãi: có bóng, không viền
 var _panes: RefCounted         ## kính cửa sổ sáng đèn ban đêm
 var _pane_mat: StandardMaterial3D
 var _riders: Array = []        ## [{ node, dir, speed, wait, z }]
+var _grounds: Array = []       ## các tấm nền trời mưa thì ướt
 var _rng := RandomNumberGenerator.new()
 var _lamp: SpotLight3D
 var _bulb: StandardMaterial3D
@@ -106,7 +108,11 @@ func _ready() -> void:
 	var cord := Kit.new()   # dây điện: lưới riêng, không đổ bóng
 	_wires(cord)
 	_quiet("DayDien", cord)
-	for i in 4:
+	var canal := Canal.new()
+	canal.name = "Kenh"
+	canal.position.x = LEFT - Canal.EAST
+	add_child(canal)
+	for i in 6:
 		_add_rider(i)
 	set_lamp(0.0)
 
@@ -117,6 +123,12 @@ func set_lamp(on: float) -> void:
 	_lamp.light_energy = 9.0 * on
 	_bulb.albedo_color = Color(0.80, 0.77, 0.68).lerp(Color(1.0, 0.90, 0.62), on)
 	_pane_mat.albedo_color = GLASS.lerp(Color(0.98, 0.78, 0.44), on)
+
+
+## Lớp nước phủ lên nền (weather_view.gd); null = khô.
+func set_wet(layer: Material) -> void:
+	for mi in _grounds:
+		mi.material_override.next_pass = layer
 
 
 ## Lưới không viền, không đổ bóng.
@@ -137,14 +149,26 @@ func _process(delta: float) -> void:
 		if r.wait > 0.0:
 			r.wait -= delta
 			continue
-		if not r.node.visible and _on_road() >= MAX_ON_ROAD:
+		if not r.node.visible and (_on_road() >= MAX_ON_ROAD or _lane_busy(r)):
 			continue
 		var n: Node3D = r.node
 		n.visible = true
 		n.position.x += r.dir * r.speed * delta
 		_pedal(r, delta)
-		if n.position.x * r.dir > (RIGHT if r.dir > 0.0 else -LEFT) + 1.0:
+		if n.position.x * r.dir > (RIGHT if r.dir > 0.0 else -RIDE_LEFT) + 1.0:
 			_park(r, _rng.randf_range(4.0, 11.0))
+
+
+## Xuất phát bây giờ thì có đuổi kịp xe cùng làn phía trước không (xe chạy xuyên nhau).
+func _lane_busy(me: Dictionary) -> bool:
+	var trip := RIGHT - RIDE_LEFT
+	for r in _riders:
+		if r == me or not r.node.visible or r.dir != me.dir or absf(r.z - me.z) >= 1.3:
+			continue
+		var gone: float = r.node.position.x - RIDE_LEFT if r.dir > 0.0 else RIGHT - r.node.position.x
+		if gone < 7.0 or gone - 5.0 < (me.speed - r.speed) * (trip - gone) / r.speed:
+			return true
+	return false
 
 
 func _on_road() -> int:
@@ -157,24 +181,26 @@ func _on_road() -> int:
 # ---------- mặt đất, tường ----------
 
 func _ground() -> void:
-	_plane("ViaHe", Rect2(LEFT - FAR, WALL, RIGHT - LEFT + FAR * 2.0, CURB - 0.2 - WALL), 0.0, "via-he", 5.0)
+	_plane("ViaHe", Rect2(LEFT, WALL, RIGHT - LEFT + FAR, CURB - 0.2 - WALL), 0.0, "via-he", 5.0)
 	_plane("BaiXe", Rect2(LOT_LEFT, WALL, SHOP_LEFT - LOT_LEFT, LOT_FRONT - WALL), 0.012, "bai-xe", 0.0)
 	_plane("DatTrong", Rect2(SHOP_RIGHT, WALL, WASTE_RIGHT - SHOP_RIGHT, WASTE_FRONT - WALL), 0.012, "dat-hoang", 6.0)
-	_plane("Duong", Rect2(LEFT - FAR, CURB - 0.1, RIGHT - LEFT + FAR * 2.0, ROAD_END - CURB + 0.2), ROAD_Y, "duong", 8.0)
-	_plane("ViaHeBenKia", Rect2(LEFT - FAR, ROAD_END + 0.1, RIGHT - LEFT + FAR * 2.0, 14.0), 0.0, "via-he", 5.0)
-	_plane("SauTuong", Rect2(LEFT - FAR, WALL - 60.0, RIGHT - LEFT + FAR * 2.0, 60.0), -0.02, "", 1.0, Color(0.56, 0.64, 0.42))
+	_plane("Duong", Rect2(LEFT, CURB - 0.1, RIGHT - LEFT + FAR, ROAD_END - CURB + 0.2), ROAD_Y, "duong", 8.0)
+	_plane("ViaHeBenKia", Rect2(LEFT, ROAD_END + 0.1, RIGHT - LEFT + FAR, 14.0), 0.0, "via-he", 5.0)
+	_plane("SauTuong", Rect2(LEFT, WALL - 60.0, RIGHT - LEFT + FAR, 60.0), -0.02, "", 1.0, Color(0.56, 0.64, 0.42))
 	# mặt tường vôi
 	var q := QuadMesh.new()
-	q.size = Vector2(RIGHT - LEFT + FAR * 2.0, WALL_H)
+	q.size = Vector2(RIGHT - LEFT + FAR, WALL_H)
 	var mi := _textured("Tuong", q, "tuong", Vector3(q.size.x / 12.0, 1.0, 1.0), Color.WHITE)
-	mi.position = Vector3((LEFT + RIGHT) / 2.0, WALL_H / 2.0, WALL)
+	mi.position = Vector3((LEFT + RIGHT + FAR) / 2.0, WALL_H / 2.0, WALL)
 
 
 func _plane(label: String, r: Rect2, y: float, tex: String, tile: float, color := Color.WHITE) -> void:
 	var pm := PlaneMesh.new()
 	pm.size = r.size
 	var uv := Vector3.ONE if tile <= 0.0 else Vector3(r.size.x / tile, r.size.y / tile, 1.0)
-	_textured(label, pm, tex, uv, color).position = Vector3(r.get_center().x, y, r.get_center().y)
+	var mi := _textured(label, pm, tex, uv, color)
+	mi.position = Vector3(r.get_center().x, y, r.get_center().y)
+	_grounds.append(mi)
 
 
 func _textured(label: String, mesh: Mesh, tex: String, uv: Vector3, color: Color) -> MeshInstance3D:
@@ -196,8 +222,8 @@ func _textured(label: String, mesh: Mesh, tex: String, uv: Vector3, color: Color
 
 ## Nóc tường lợp ngói, trụ tường, cỏ mọc ở chân tường.
 func _wall_top(k: RefCounted) -> void:
-	var mid := (LEFT + RIGHT) / 2.0
-	var length := RIGHT - LEFT + FAR * 2.0
+	var mid := (LEFT + RIGHT + FAR) / 2.0
+	var length := RIGHT - LEFT + FAR
 	_box(k, Vector3(mid, WALL_H / 2.0, WALL - 0.17), Vector3(length, WALL_H, 0.3), LIME.darkened(0.1), 0.0)
 	_box(k, Vector3(mid, WALL_H + 0.03, WALL - 0.15), Vector3(length, 0.12, 0.52), LIME.lightened(0.15), 0.6)
 	for side in [-1.0, 1.0]:
@@ -222,7 +248,7 @@ func _greenery(k: RefCounted) -> void:
 	# hàng cây xa: khối tròn nhạt dần
 	for i in 10:
 		var far := Vector3(LEFT + 2.0 + i * 6.2, 1.2, WALL - 17.0 - 2.0 * (i % 2))
-		_flat.add(Kit.sphere(3.4, 8, 4), Kit.at(far, Vector3(1.1, 0.95 + 0.2 * (i % 3), 0.8)), LEAF[i % 3].lerp(Color(0.72, 0.82, 0.80), 0.42), 0.0)
+		_flat.add(Kit.sphere(3.4, 7, 3), Kit.at(far, Vector3(1.1, 0.95 + 0.2 * (i % 3), 0.8)), LEAF[i % 3].lerp(Color(0.72, 0.82, 0.80), 0.42), 0.0)
 	# giàn hoa giấy vắt qua nóc tường
 	for b in [[1.9, 1.4], [6.0, 1.1], [-6.6, 1.1], [12.6, 1.2]]:
 		_bougainvillea(k, b[0], b[1])
@@ -348,6 +374,8 @@ func _curb(k: RefCounted) -> void:
 	_box(k, Vector3((LEFT + RIGHT) / 2.0, -0.13, CURB - 0.215), Vector3(RIGHT - LEFT, 0.22, 0.03), CONCRETE.darkened(0.35), 0.0)   # lót sau khe bó vỉa
 	_box(k, Vector3((LEFT + RIGHT) / 2.0, ROAD_Y + 0.006, CURB + 0.24), Vector3(RIGHT - LEFT, 0.012, 0.34), Color(0.38, 0.38, 0.385), 0.0)   # rãnh nước sát lề
 	_box(k, Vector3((LEFT + RIGHT) / 2.0, -0.10, ROAD_END + 0.05), Vector3(RIGHT - LEFT, 0.27, 0.30), CONCRETE, 0.4)
+	for z in [CURB - 0.08, ROAD_END + 0.05]:   # bó vỉa phần xa bên phải
+		_box(k, Vector3(RIGHT + FAR / 2.0, -0.10, z), Vector3(FAR, 0.27, 0.36), CONCRETE.lightened(0.10), 0.0)
 	var x := LEFT
 	while x < RIGHT:   # vạch giữa đường
 		_box(k, Vector3(x, ROAD_Y + 0.006, (CURB + ROAD_END) / 2.0), Vector3(1.6, 0.012, 0.12), Color(0.80, 0.77, 0.68), 0.0)
@@ -373,7 +401,9 @@ func _parking(k: RefCounted) -> void:
 		Vehicles.bicycle(_lot, Transform3D(Basis(Vector3.UP, b[2]) * Basis(Vector3.BACK, 0.10), Vector3(b[0], 0, -1.0)), b[1], _flat)
 	Vehicles.cub(_lot, Transform3D(Basis(Vector3.UP, 0.06), Vector3(-6.6, 0, -1.0)), Color(0.55, 0.22, 0.18), _flat)
 	Vehicles.vespa(_lot, Transform3D(Basis(Vector3.UP, -0.05), Vector3(-7.9, 0, -1.0)), Color(0.55, 0.72, 0.66), _flat)
-	_car(k, Transform3D(Basis(Vector3.UP, PI / 2.0 + 0.03), Vector3(-12.6, 0, 4.3)), Color(0.50, 0.63, 0.62))
+	var spot := Transform3D(Basis(Vector3.UP, PI / 2.0 + 0.03), Vector3(-12.6, 0, 4.2))
+	Vehicles.car(_lot, spot, Color(0.17, 0.30, 0.52), _flat)
+	_taxi_sign(self, spot)
 	# bảng gỗ
 	var at := Vector3(-4.15, 0, LOT_FRONT - 0.3)
 	for side in [-0.38, 0.38]:
@@ -388,28 +418,6 @@ func _parking(k: RefCounted) -> void:
 		var p := Vector3(_rng.randf_range(LOT_LEFT + 0.3, SHOP_LEFT - 0.3), 0, _rng.randf_range(WALL + 0.3, LOT_FRONT - 0.2))
 		if absf(p.x + 6.5) > 2.2 or absf(p.z + 1.0) > 1.0:
 			_tuft(k, p, _rng.randf_range(0.5, 0.95))
-
-
-## Xe hơi nhỏ đời cũ, đầu xe hướng +z, dài 3,4 m.
-func _car(k: RefCounted, xf: Transform3D, color: Color) -> void:
-	var glass := Color(0.33, 0.41, 0.45)
-	var cream := Color(0.90, 0.87, 0.78)
-	_prism(k, xf, [Vector2(-1.62, 0.28), Vector2(-1.72, 0.45), Vector2(-1.68, 0.74), Vector2(-1.45, 0.86), Vector2(1.05, 0.88), Vector2(1.58, 0.74), Vector2(1.70, 0.48), Vector2(1.62, 0.28)], 1.42, color, 1.0)
-	_prism(k, xf, [Vector2(-1.32, 0.84), Vector2(-1.02, 1.30), Vector2(-0.85, 1.37), Vector2(0.22, 1.38), Vector2(0.38, 1.32), Vector2(0.82, 0.84)], 1.22, cream, 1.0)
-	for w in [[-1.10, -0.42, -0.98, -0.42], [-0.32, 0.60, -0.32, 0.27]]:   # kính hông
-		_prism(k, xf, [Vector2(w[0], 0.92), Vector2(w[2], 1.27), Vector2(w[3], 1.27), Vector2(w[1], 0.92)], 1.245, glass, 0.0)
-	_prism(k, xf, [Vector2(0.45, 0.93), Vector2(0.18, 1.29), Vector2(0.40, 1.30), Vector2(0.76, 0.93)], 1.04, glass, 0.0)
-	_prism(k, xf, [Vector2(-1.30, 0.93), Vector2(-1.07, 1.27), Vector2(-0.8, 1.27), Vector2(-0.8, 0.93)], 1.04, glass, 0.0)
-	for z in [-1.02, 1.05]:
-		for side in [-1.0, 1.0]:
-			var turn := Basis(Vector3.BACK, PI / 2.0)
-			k.add(Kit.cone(0.30, 0.30, 0.18, 12), xf * Transform3D(turn, Vector3(side * 0.66, 0.30, z)), Color(0.20, 0.19, 0.20), 0.5)
-			k.add(Kit.cone(0.17, 0.17, 0.20, 10), xf * Transform3D(turn, Vector3(side * 0.66, 0.30, z)), Color(0.78, 0.78, 0.76), 0.3)
-	for z in [-1.72, 1.70]:
-		_box_at(k, xf * Kit.at(Vector3(0, 0.40, z)), Vector3(1.40, 0.10, 0.10), Color(0.74, 0.75, 0.75), 0.4)
-	for side in [-0.48, 0.48]:
-		k.add(Kit.cone(0.12, 0.12, 0.08, 10), xf * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(side, 0.64, 1.63)), Color(0.96, 0.93, 0.80), 0.4)
-		_box_at(k, xf * Kit.at(Vector3(side * 1.1, 0.62, -1.70)), Vector3(0.14, 0.18, 0.05), Color(0.74, 0.24, 0.20), 0.3)
 
 
 # ---------- đất trống bên phải ----------
@@ -724,6 +732,19 @@ func _street_lamp(k: RefCounted) -> void:
 # ---------- xe cộ thập niên 90 ----------
 # Model và cách tô ở vehicles.gd.
 
+## Chữ TAXI trên hộp đèn nóc xe (mặt trước).
+func _taxi_sign(parent: Node3D, xf: Transform3D) -> void:
+	var l := Label3D.new()
+	l.text = "TAXI"
+	l.font_size = 64
+	l.pixel_size = 0.135 / 64.0
+	l.outline_size = 6
+	l.modulate = Color(0.72, 0.20, 0.13)
+	l.outline_modulate = l.modulate
+	l.transform = xf * Transform3D(Basis(Vector3.RIGHT, -0.42), Vehicles.CAR_SIGN * Vehicles.CAR_S)
+	parent.add_child(l)
+
+
 ## Xe chạy qua: người lái là nhân vật thật của game, ngồi trên xe.
 func _add_rider(i: int) -> void:
 	var node := Node3D.new()
@@ -745,10 +766,18 @@ func _add_rider(i: int) -> void:
 			Vehicles.cub(k, Transform3D.IDENTITY, Color(0.26, 0.42, 0.58), thin, false)
 			people = [["anh_bay", 0.70, -0.13, false]]
 			speed = 5.0
-		_:
+		3:
 			Vehicles.vespa(k, Transform3D.IDENTITY, Color(0.86, 0.80, 0.62), thin, false)
 			people = [["thim_ba", 0.78, 0.0, false]]
 			speed = 4.2
+		4:   # taxi kính tối, khỏi cần người lái
+			Vehicles.car(k, Transform3D.IDENTITY, Color(0.17, 0.30, 0.52), thin)
+			_taxi_sign(node, Transform3D.IDENTITY)
+			speed = 4.6
+		_:   # xe lam chở khách
+			Vehicles.lam(k, Transform3D.IDENTITY, thin)
+			people = [["be_na", 0.94, -0.62, false]]
+			speed = 3.6
 	var mi := MeshInstance3D.new()
 	mi.name = "Xe"
 	var bold: Mesh = k.build(false, true)
@@ -770,9 +799,9 @@ func _add_rider(i: int) -> void:
 			pedal.append(n)
 	var dir := -1.0 if i % 2 == 1 else 1.0   # đi bên phải: làn sát vỉa hè quán chạy sang phải màn hình
 	node.rotation.y = PI / 2.0 * dir
-	var r := {"node": node, "dir": dir, "speed": speed, "wait": 0.0, "z": CURB + [1.2, 5.0, 2.4, 4.6][i], "pedal": pedal, "turn": 0.0}
+	var r := {"node": node, "dir": dir, "speed": speed, "wait": 0.0, "z": CURB + [1.2, 5.0, 2.4, 4.6, 2.6, 4.9][i], "pedal": pedal, "turn": 0.0}
 	_riders.append(r)
-	_park(r, [1.0, 5.0, 14.0, 20.0][i])
+	_park(r, [1.0, 5.0, 14.0, 20.0, 8.0, 11.0][i])
 
 
 ## Chân đạp: hai đùi lên xuống ngược nhịp.
@@ -789,7 +818,7 @@ func _pedal(r: Dictionary, delta: float) -> void:
 func _park(r: Dictionary, wait: float) -> void:
 	r.wait = wait
 	r.node.visible = false
-	r.node.position = Vector3(LEFT if r.dir > 0.0 else RIGHT, ROAD_Y, r.z)
+	r.node.position = Vector3(RIDE_LEFT if r.dir > 0.0 else RIGHT, ROAD_Y, r.z)
 
 
 # ---------- khối ----------

@@ -5,6 +5,9 @@ const Customers := preload("res://scripts/sim/customers.gd")
 const Inventory := preload("res://scripts/sim/inventory.gd")
 const Kitchen := preload("res://scripts/sim/kitchen.gd")
 const Menu := preload("res://scripts/sim/menu.gd")
+const Weather := preload("res://scripts/sim/weather.gd")
+const Floor := preload("res://scripts/sim/floor.gd")
+const Arrange := preload("res://scripts/sim/arrange.gd")
 
 
 func _quiet_tick(g, minutes: float) -> void:
@@ -73,13 +76,20 @@ func test_lunch_and_hungry_morning() -> void:
 func test_rain_needs_umbrella_on_cart() -> void:
 	var g = new_game()
 	g.state.weather = {"id": "rain", "left": 1.0e9}
+	g.state.umbrellas.line = true   # dù bàn ra món coi như lo xong, thử riêng ở test khác
 	g.state.minute = 400
-	g.state.restaurant.spawn_in = 0.0
-	g.tick(1.0)
-	eq(g.state.restaurant.parties.size(), 0, "mưa, không dù: không có khách")
+	var come := 0
+	for i in 60:
+		var guest: Dictionary = Customers.spawn(g)
+		if not guest.is_empty():
+			come += 1
+			check(guest.takeaway, "mưa, không dù: chỉ có khách mua mang về")
+			g.state.restaurant.parties.clear()
+	check(come > 5 and come < 40, "khách ngồi lại mất hẳn chứ không đổi thành mang về: %d / 60" % come)
 	g.state.money = 1000
 	for i in 3:
 		ok(g.dispatch({"type": "umbrella/buy"}))
+	eq(g.state.money, 100, "300 xu một cây")
 	fails(g.dispatch({"type": "umbrella/buy"}), "umbrella.full", "tối đa bằng số bàn")
 	ok(g.dispatch({"type": "service/umbrella", "table": "four_1", "open": true}))
 	for i in 30:
@@ -87,6 +97,129 @@ func test_rain_needs_umbrella_on_cart() -> void:
 	check(g.state.umbrellas.open.has("four_1"), "dựng dù ở bàn bốn")
 	var p: Dictionary = Customers.spawn(g, "table")
 	eq(p.table, "four_1", "chỉ ngồi bàn có dù")
+
+
+func test_no_rain_in_first_week() -> void:
+	var g = new_game()
+	var wet := 0
+	for day in range(1, 60):
+		g.state.day = day
+		for i in 12:
+			g.state.weather = {"id": "cloudy", "left": 0.0}
+			Weather.roll(g)
+			if Weather.raining(g):
+				check(day > 7, "mưa ngay ngày %d" % day)
+				wet += 1
+	check(wet > 20, "từ tuần 2 có mưa: %d lần" % wet)
+
+
+func test_weather_changes_patience() -> void:
+	var left := {}
+	for id in ["breeze", "sunny", "cloudy", "windy", "heat", "rain", "storm"]:
+		var g = new_game()
+		g.state.weather = {"id": id, "left": 1.0e9}
+		g.state.minute = 400
+		g.state.umbrellas = {"owned": 3, "open": ["four_1", "pair_1", "pair_2"]}
+		var p: Dictionary = Customers.spawn(g, "table")
+		p.phase = "wait_menu"
+		var before: float = p.patience
+		g.tick(20.0)
+		left[id] = before - float(p.patience)
+	for id in ["breeze", "sunny"]:
+		check(left[id] < left.cloudy, "%s: tụt chậm hơn trời mây" % id)
+	for id in ["windy", "heat", "rain", "storm"]:
+		check(left[id] > left.cloudy, "%s: tụt nhanh hơn trời mây" % id)
+
+
+## Dù nằm ở góc bừa bộn: nhân vật phải ra lấy, kéo tới bàn rồi mới bung; tạnh thì đem về cất.
+func test_player_fetches_and_returns_umbrella() -> void:
+	var g = new_game()
+	g.state.minute = 400
+	g.state.restaurant.spawn_in = 1.0e9
+	g.state.umbrellas.owned = 1
+	fails(g.dispatch({"type": "service/umbrella"}), "umbrella.all_done", "tạnh, chưa có dù nào ngoài bàn")
+	fails(g.dispatch({"type": "service/umbrella", "table": "pair_1", "open": true}), "umbrella.no_rain")
+	g.state.weather = {"id": "rain", "left": 1.0e9}
+	g.state.umbrellas.line = true   # dù bàn ra món coi như lo xong, thử riêng ở test khác
+	eq(Weather.stored(g), 1)
+	ok(g.dispatch({"type": "service/umbrella"}), "chạm góc bừa bộn: tự chọn bàn")
+	fails(g.dispatch({"type": "service/umbrella"}), "umbrella.none_left", "chỉ có một cây")
+	var me: Dictionary = g.state.restaurant.workers[0]
+	var dragged := false
+	for i in 120:
+		g.tick(0.25)
+		if me.get("umbrella", false):
+			dragged = true
+			eq(g.state.umbrellas.open.size(), 0, "đang kéo thì chưa bung")
+			eq(Weather.stored(g), 0, "cây đang kéo không còn ở góc")
+	check(dragged, "có đoạn kéo dù đi")
+	eq(g.state.umbrellas.open.size(), 1, "bung ở bàn")
+	g.state.weather = {"id": "cloudy", "left": 1.0e9}
+	g.state.umbrellas.line = false
+	ok(g.dispatch({"type": "service/umbrella"}), "tạnh: chạm góc bừa bộn để cất")
+	for i in 120:
+		g.tick(0.25)
+	eq(g.state.umbrellas.open.size(), 0)
+	eq(Weather.stored(g), 1, "dù về lại góc")
+	# đang kéo mà tạnh thì tự đem về, không bung nữa
+	g.state.weather = {"id": "rain", "left": 1.0e9}
+	g.state.umbrellas.line = true   # dù bàn ra món coi như lo xong, thử riêng ở test khác
+	ok(g.dispatch({"type": "service/umbrella", "table": "pair_2"}))
+	while not me.get("umbrella", false):
+		g.tick(0.25)
+	g.state.weather = {"id": "cloudy", "left": 1.0e9}
+	g.state.umbrellas.line = false
+	for i in 120:
+		g.tick(0.25)
+	eq(g.state.umbrellas.open.size(), 0)
+	eq(Weather.stored(g), 1)
+
+
+func test_rain_again_when_short_of_umbrellas() -> void:
+	for owned in [2, 3]:
+		var g = new_game()
+		g.state.minute = 400
+		g.state.umbrellas.owned = owned
+		g.state.weather = {"id": "rain", "left": 1.0e9}
+		_quiet_tick(g, 2)
+		_end_day(g)
+		eq(g.state.rain.again, owned < 3, "có %d dù cho 3 bàn" % owned)
+		if owned < 3:
+			check(Weather.raining(g), "thiếu dù: hôm sau mưa tiếp")
+			_quiet_tick(g, 2)
+			_end_day(g)
+			check(not g.state.rain.again, "chỉ mưa thêm một ngày")
+
+
+func test_line_umbrella_is_automatic() -> void:
+	var g = new_game()
+	g.state.minute = 400
+	g.state.weather = {"id": "rain", "left": 1.0e9}
+	g.state.umbrellas.owned = 1
+	ok(g.dispatch({"type": "service/umbrella", "table": "pair_1"}), "bấm lấy dù cho bàn trước")
+	var me: Dictionary = g.state.restaurant.workers[0]
+	var spot := Floor.umbrella_spot(g)
+	while not me.get("umbrella", false):
+		_quiet_tick(g, 0.5)
+	check(me.line_umbrella and Vector2(me.pos[0], me.pos[1]).distance_to(spot) < 0.5, "chạy vào góc bừa bộn lấy dù be trước")
+	eq(Weather.stored(g), 1, "cây dù be không tính vào số dù đã mua")
+	while not g.state.umbrellas.line:
+		_quiet_tick(g, 0.5)
+	eq(g.state.umbrellas.open.size(), 0, "che bàn ra món xong mới tới bàn khách")
+	_quiet_tick(g, 30)
+	eq(g.state.umbrellas.open, ["pair_1"])
+	g.state.weather = {"id": "cloudy", "left": 1.0e9}
+	_quiet_tick(g, 30)
+	check(not g.state.umbrellas.line and not me.umbrella, "tạnh: tự đem dù be về cất")
+	eq(g.state.umbrellas.open, ["pair_1"], "dù bàn khách để người chơi tự cất")
+
+
+func test_messy_corner_only_on_sidewalk_rank() -> void:
+	var g = new_game()
+	check(Floor.prop_ids(g).has("stack"), "Quán lề đường có góc bừa bộn")
+	g.state.rank = 2
+	check(not Floor.prop_ids(g).has("stack"), "lên hạng thì hết")
+	check(not Arrange.ids(g).has("stack"), "và không còn trong chế độ sắp xếp")
 
 
 # ---------- chợ ----------

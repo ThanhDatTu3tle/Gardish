@@ -187,8 +187,8 @@ func test_paths_avoid_tables() -> void:
 					if v.distance_to(target) < 0.5:
 						continue
 					for r in Floor.obstacles(g):
-						var core: Rect2 = r.grow(-Floor.BODY - 0.02)
-						check(not core.has_point(v), "đường tới %s cắt qua vật cản ở %s" % [t.id, v])
+						var core: Rect2 = r.rect.grow(-Floor.BODY - 0.02)
+						check(not core.has_point(Floor.turn(v - r.pos, -r.rot)), "đường tới %s cắt qua vật cản ở %s" % [t.id, v])
 				at = wp
 
 

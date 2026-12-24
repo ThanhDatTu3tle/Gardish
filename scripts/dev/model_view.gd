@@ -12,9 +12,10 @@ const Npc = preload("res://scripts/view/npc.gd")
 const People = preload("res://scripts/view/people.gd")
 const Vehicles = preload("res://scripts/view/vehicles.gd")
 const Dishes = preload("res://scripts/view/dishes.gd")
+const Stack = preload("res://scripts/view/stack.gd")
 const Kit = preload("res://scripts/view/mesh_kit.gd")
 
-const VEHICLES := ["xe", "xe_dap", "xich_lo", "cub", "vespa"]
+const VEHICLES := ["xe", "xe_dap", "xich_lo", "cub", "vespa", "xe_hoi", "xe_lam"]
 
 var npcs: Array = []
 
@@ -69,6 +70,49 @@ func _ready() -> void:
 	add_child(ground)
 	if view.begins_with("cart"):
 		_cart_view(view)
+		return
+	if view == "du":   # dù gấp, dù bung + bàn 4 có khách để so cỡ
+		var U := load("res://scripts/view/umbrella.gd")
+		for part in [[U.stand_mesh(), -2.0], [U.fold_mesh(), -2.0], [U.stand_mesh(), 0.6], [U.top_mesh(), 0.6]]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = part[0]
+			mi.position.x = part[1]
+			add_child(mi)
+			Furniture.dress(mi, Color.WHITE, 1.0)
+			print("dù: %d tam giác" % (mi.mesh.surface_get_array_index_len(0) / 3))
+		var tb := Furniture.table_batch()
+		add_child(tb)
+		var tp := Furniture.table_pegs(tb, 4)
+		tp.position.x = 0.6
+		add_child(tp)
+		for i in 2:
+			var n = Npc.new()
+			add_child(n)
+			n.setup_person(["teo", "chi_hanh"][i])
+			n.position = Vector3(0.6 + (i - 0.5) * 0.84, 0, 0.72)
+			n.rotation.y = PI
+		var eye := Camera3D.new()
+		add_child(eye)
+		eye.position = Vector3(-0.4, 1.9, 5.2)
+		eye.look_at(Vector3(-0.4, 1.0, 0))
+		eye.fov = 42.0
+		return
+	if view.begins_with("chong"):   # chồng bàn ghế: nhìn trước, nhìn sau
+		for i in 1 if view == "chong_gan" else 2:
+			var s := Stack.build()
+			if i == 0:
+				print("chồng bàn ghế: %d tam giác, đồ cũ: %d tam giác, hộp %s" % [load(Stack.MESH).surface_get_array_index_len(0) / 3, Stack.junk_mesh().surface_get_array_index_len(0) / 3, Stack.junk_mesh().get_aabb()])
+			s.position.x = -1.25 + 2.5 * i
+			s.rotation.y = 0.35 + PI * i
+			add_child(s)
+		var eye := Camera3D.new()
+		add_child(eye)
+		eye.position = Vector3(0, 2.1, 4.4)
+		eye.look_at(Vector3(0, 0.45, 0))
+		eye.fov = 46.0
+		if view == "chong_gan":
+			eye.position = Vector3(-0.75, 1.55, 2.5)
+			eye.look_at(Vector3(-1.0, 0.25, 0.65))
 		return
 	if view == "mon":
 		_dish_view()
@@ -186,7 +230,7 @@ func _cart_view(what: String) -> void:
 
 ## Soi xe cộ: --view=xe (cả bốn) | xe_dap | xich_lo | cub | vespa
 func _vehicle_view(what: String) -> void:
-	for i in 4:
+	for i in 6:
 		if what != "xe" and what != VEHICLES[i + 1]:
 			continue
 		for back in ([false] if what == "xe" else [false, true]):   # soi riêng: một chiếc quay đầu, một chiếc quay đuôi
@@ -197,18 +241,20 @@ func _vehicle_view(what: String) -> void:
 				1: Vehicles.pedicab(k, Transform3D.IDENTITY)
 				2: Vehicles.cub(k, Transform3D.IDENTITY, Color(0.26, 0.42, 0.58))
 				3: Vehicles.vespa(k, Transform3D.IDENTITY, Color(0.52, 0.72, 0.66))
+				4: Vehicles.car(k, Transform3D.IDENTITY, Color(0.17, 0.30, 0.52))
+				5: Vehicles.lam(k, Transform3D.IDENTITY)
 			var mi := MeshInstance3D.new()
 			mi.mesh = k.build(false, true)
 			add_child(mi)
 			Furniture.dress(mi, Color.WHITE, 1.4)
 			mi.rotation.y = 0.95 + (PI if back else 0.0)
-			mi.position.x = (i - 1.5) * 1.75 if what == "xe" else (1.05 if back else -1.05)
+			mi.position.x = (i - 1.5) * 1.75 + (0.9 if i == 4 else (2.6 if i == 5 else 0.0)) if what == "xe" else (1.05 if back else -1.05) * (1.75 if i >= 4 else 1.0)
 			print("%s: %d tam giác, dựng %d ms" % [VEHICLES[i + 1], k.triangles(), Time.get_ticks_msec() - t0])
 	var cam := Camera3D.new()
 	add_child(cam)
 	cam.position = Vector3(0, 2.0, 5.5) if what != "xe" else Vector3(0, 3.0, 8.0)
 	cam.look_at(Vector3(0, 0.6, 0))
-	cam.fov = 26.0 if what != "xe" else 30.0
+	cam.fov = 26.0 if what in ["xe_dap", "xich_lo", "cub", "vespa"] else 44.0
 	cam.current = true
 
 

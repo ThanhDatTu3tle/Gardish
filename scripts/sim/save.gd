@@ -58,6 +58,10 @@ static func _migrate(data: Dictionary, target: int) -> Dictionary:
 			1:   # v2: chỗ đồ đạc người chơi đã dời
 				data["layout"] = {}
 				data.version = 2
+			2:   # v3: góc xoay đồ đạc tính bằng độ (trước là số lần xoay 90°)
+				for id in data.layout:
+					data.layout[id].rot = int(data.layout[id].rot) * 90
+				data.version = 3
 			_:
 				push_error("Không có bước chuyển save từ v%d" % data.version)
 				return data

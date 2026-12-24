@@ -50,9 +50,10 @@ static func create(content, line_id: String, seed_value: int) -> Dictionary:
 		# đội, thời tiết
 		"crew": {"player": float(content.crew.max_energy), "revives": 0, "dinner_ate": [], "first_day": true, "meal": {}},
 		"weather": {"id": "sunny", "left": 0.0},
-		"umbrellas": {"owned": 0, "open": []},
+		"umbrellas": {"owned": 0, "open": [], "line": false},   # line = cây dù be của bàn ra món (có sẵn) đang bung
+		"rain": {"today": false, "again": false},               # hôm nay có mưa chưa; hôm nay là ngày mưa thêm vì thiếu dù
 		"bench": 0,
-		"layout": {},   # chỗ người chơi đã dời: { id món: { x, y, rot } } (arrange.gd)
+		"layout": {},   # chỗ người chơi đã dời: { id món: { x, y, rot (độ) } } (arrange.gd)
 		# kho, chợ, thực đơn
 		"inventory": {},
 		"prices": {},

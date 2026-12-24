@@ -1,6 +1,6 @@
 extends Node3D
 ## Chế độ sắp xếp quán (greybox.gd mở bằng nút "Sắp xếp"): game dừng giờ, cảnh thành bản vẽ xanh có lưới, chạm / kéo một món để dời.
-## Chỉ món đang chọn giữ màu thật (assets/shaders/blueprint.gdshader). Luật đặt và lưu chỗ: scripts/sim/arrange.gd, qua lệnh layout/*.
+## Món dời được giữ màu thật, còn lại (cảnh, bàn đang có khách) là bản vẽ (assets/shaders/blueprint.gdshader). Luật đặt và lưu chỗ: scripts/sim/arrange.gd, qua lệnh layout/*.
 
 const Arrange := preload("res://scripts/sim/arrange.gd")
 const Floor := preload("res://scripts/sim/floor.gd")
@@ -9,14 +9,17 @@ const Daylight := preload("res://scripts/view/daylight.gd")
 const PICK_LAYER := 2          ## lớp va chạm riêng, không đụng việc chạm khách lúc chơi
 const LIFT := 0.06             ## nhấc món lên khi đang kéo
 const LIFT_OVER := 0.85        ## đang vướng món khác: nhấc hẳn qua đầu bàn ghế
-const NAMES := {"cart": "Xe bánh mì", "grill": "Bếp nướng", "basket": "Giỏ bánh mì", "pass": "Bàn ra món"}
+const MOST := 32               ## nhiều nhất chừng này món một lúc (cỡ mảng trong shader)
+const TURNS := [30, 45, 90]    ## các nút xoay, độ
+const NAMES := {"cart": "Xe bánh mì", "grill": "Bếp nướng", "basket": "Giỏ bánh mì", "pass": "Bàn ra món", "stack": "Góc bừa bộn"}
 const TABLE_NAMES := {"single": "Bàn đơn", "pair": "Bàn đôi", "four": "Bàn 4 người", "six": "Bàn 6 người"}
 ## Hộp bao phần nhìn thấy của món (to hơn vùng chiếm chỗ), và cao bao nhiêu mét. Bàn thì lấy vùng chiếm chỗ.
 const LOOK := {
 	"cart": [Rect2(-1.22, -0.62, 2.44, 1.27), 2.7],
 	"grill": [Rect2(-0.62, -0.52, 1.24, 1.04), 1.5],
 	"basket": [Rect2(-0.58, -0.58, 1.16, 1.16), 1.3],
-	"pass": [Rect2(-0.84, -0.30, 1.68, 0.60), 1.1],
+	"pass": [Rect2(-0.84, -0.30, 1.68, 0.60), 2.65],
+	"stack": [Rect2(-1.19, -0.72, 2.64, 2.15), 2.65],
 }
 const BLUE := Color(0.10, 0.22, 0.40, 0.94)
 const INK := Color(0.90, 0.96, 1.0)
@@ -34,7 +37,7 @@ var _screen: MeshInstance3D
 var _ui: CanvasLayer
 var _title: Label
 var _note: Label
-var _turn_btn: Button
+var _turn_btns: Array[Button] = []
 var _drop_btn: Button
 var _reset_btn: Button
 var _preview_btn: Button
@@ -165,29 +168,44 @@ func update() -> void:
 	var door := Arrange.door_zone(g)
 	_mat.set_shader_parameter("no_go", _vec4(door) if door.has_area() else Vector4(1, 1, -1, -1))
 	_mat.set_shader_parameter("cell", Arrange.CELL)
-	var foots := PackedVector4Array()
-	for id in Arrange.ids(g):
-		if id != selected and foots.size() < 32:
-			var o := Floor.place_of(g, id)
-			foots.append(_vec4(Floor.footprint(g, id, o.pos, o.rot)))
-	_mat.set_shader_parameter("foot_count", foots.size())
-	foots.resize(32)
-	_mat.set_shader_parameter("foots", foots)
-	if selected == "":
-		var none := Vector4(1, 1, -1, -1)
-		_mat.set_shader_parameter("keep", none)
-		_mat.set_shader_parameter("pad", none)
-		return
-	var p := Floor.place_of(g, selected)
-	var at: Vector2 = _at if _drag else p.pos
-	var l := look(selected, int(Floor.table_by_id(g, selected).get("seats", 0)))
-	var want := 0.0 if not (_drag and _moved) else (LIFT_OVER if _why == "arrange.overlap" else LIFT)
-	_lift = move_toward(_lift, want, host.get_process_delta_time() * 6.0)
-	host.item_nodes[selected].position = Vector3(at.x, _lift, at.y)
-	_mat.set_shader_parameter("keep_low", maxf(0.0, _lift - LIFT))
-	_mat.set_shader_parameter("keep", _vec4(Floor._turn_rect(l[0], at, p.rot)))
-	_mat.set_shader_parameter("keep_height", l[1] + _lift)
-	_mat.set_shader_parameter("pad", _vec4(Floor.footprint(g, selected, at, p.rot)))
+	var foot_at := PackedVector4Array()
+	var foot_size := PackedVector4Array()
+	var keep_at := PackedVector4Array()
+	var keep_size := PackedVector4Array()
+	var keep_tall := PackedVector2Array()
+	var picked := -1
+	for id in Arrange.ids(g).slice(0, MOST):
+		var p := Floor.place_of(g, id)
+		var at: Vector2 = _at if _drag and id == selected else p.pos
+		var lift := 0.0
+		if id == selected:
+			picked = foot_at.size()
+			var want := 0.0 if not (_drag and _moved) else (LIFT_OVER if _why == "arrange.overlap" else LIFT)
+			_lift = move_toward(_lift, want, host.get_process_delta_time() * 6.0)
+			host.item_nodes[id].position = Vector3(at.x, _lift, at.y)
+			lift = _lift
+		var turn := deg_to_rad(p.rot)
+		var spot := Vector4(at.x, at.y, cos(turn), sin(turn))
+		foot_at.append(spot)
+		foot_size.append(_vec4(Floor.foot(g, id)))
+		if not Arrange.locked(g, id):
+			var l := look(id, int(Floor.table_by_id(g, id).get("seats", 0)))
+			keep_at.append(spot)
+			if g.state.umbrellas.open.has(id):
+				l = [l[0], 2.65]   # có cây dù (đang gấp lại) đứng giữa bàn
+			keep_size.append(_vec4(l[0]))
+			keep_tall.append(Vector2(maxf(0.0, lift - LIFT), l[1] + lift))
+	_mat.set_shader_parameter("foot_count", foot_at.size())
+	_mat.set_shader_parameter("keep_count", keep_at.size())
+	_mat.set_shader_parameter("picked", picked)
+	for list in [foot_at, foot_size, keep_at, keep_size]:
+		list.resize(MOST)
+	keep_tall.resize(MOST)
+	_mat.set_shader_parameter("foot_at", foot_at)
+	_mat.set_shader_parameter("foot_size", foot_size)
+	_mat.set_shader_parameter("keep_at", keep_at)
+	_mat.set_shader_parameter("keep_size", keep_size)
+	_mat.set_shader_parameter("keep_tall", keep_tall)
 	_mat.set_shader_parameter("pad_color", PICKED_COLOR if not (_drag and _moved) else (OK_COLOR if _why == "" else BAD_COLOR))
 
 
@@ -280,9 +298,9 @@ func _send(cmd: Dictionary) -> void:
 		host.toast.text = ""
 
 
-func _turn() -> void:
+func _turn(deg: int) -> void:
 	var p := Floor.place_of(host.game, selected)
-	_send({"type": "layout/move", "item": selected, "x": p.pos.x, "y": p.pos.y, "rot": p.rot + 1})
+	_send({"type": "layout/move", "item": selected, "x": p.pos.x, "y": p.pos.y, "rot": p.rot + deg})
 	select(selected)
 
 
@@ -331,7 +349,8 @@ func _build_ui() -> void:
 	_note.modulate = Color(1, 1, 1, 0.8)
 	_note.clip_text = true
 	words.add_child(_note)
-	_turn_btn = host._button(row, "Xoay 90°", _turn)
+	for deg in TURNS:
+		_turn_btns.append(host._button(row, "Xoay %d°" % deg, _turn.bind(deg)))
 	_drop_btn = host._button(row, "Bỏ chọn", select.bind(""))
 	_reset_btn = host._button(row, "Về mặc định", _reset)
 	_preview_btn = host._button(row, "Xem thử", func(): set_preview(not preview))
@@ -340,8 +359,9 @@ func _build_ui() -> void:
 
 func _refresh_ui() -> void:
 	var picked := selected != ""
-	_turn_btn.visible = picked
-	_turn_btn.disabled = picked and Arrange.locked(host.game, selected)
+	for b in _turn_btns:
+		b.visible = picked
+		b.disabled = picked and Arrange.locked(host.game, selected)
 	_drop_btn.visible = picked
 	_reset_btn.visible = not picked and not preview
 	_preview_btn.visible = not picked
@@ -351,7 +371,7 @@ func _refresh_ui() -> void:
 		_note.text = "Quán sẽ trông như vầy khi bán hàng."
 	elif not picked:
 		_title.text = "Sắp xếp quán"
-		_note.text = "Giờ trong game đang dừng. Kéo một món để dời."
+		_note.text = "Giờ trong game đang dừng. Kéo món còn màu để dời, bấm vào món để xoay."
 	else:
 		_title.text = NAMES.get(selected, TABLE_NAMES.get(selected.get_slice("_", 0), ""))
 		_note.text = tr(_why) if _why != "" else ("Bàn đang có khách nên chưa dời được" if Arrange.locked(host.game, selected) else "Kéo để dời. Nền xanh là đặt được, đỏ là vướng.")

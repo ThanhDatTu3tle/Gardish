@@ -20,6 +20,9 @@ const Bot := preload("res://scripts/sim/bot.gd")
 const Furniture := preload("res://scripts/view/furniture.gd")
 const Props := preload("res://scripts/view/props.gd")
 const Cart := preload("res://scripts/view/cart.gd")
+const Stack := preload("res://scripts/view/stack.gd")
+const Umbrella := preload("res://scripts/view/umbrella.gd")
+const WeatherView := preload("res://scripts/view/weather_view.gd")
 const Npc := preload("res://scripts/view/npc.gd")
 const Dishes := preload("res://scripts/view/dishes.gd")
 const ArrangeView := preload("res://scripts/view/arrange_view.gd")
@@ -76,6 +79,13 @@ var tray_batch: Node3D
 var arrange: Node3D           ## chế độ sắp xếp quán
 var item_nodes := {}          ## id món dời được (cart, grill, basket, pass, id bàn) -> Node3D
 var place_sig := ""
+var umbrellas: Node3D         ## dù gấp / đang kéo / bung
+var weather_view: Node3D      ## mưa, gió, nắng
+var umbrella_btn: Button
+var bench_btn: Button
+var seen_weather := ""
+var awning: MeshInstance3D    ## mái bạt xe bánh mì, mưa thì vươn ra
+var awning_out := 0.0         ## 0 = xếp trên nóc, 1 = vươn hết
 
 
 func _ready() -> void:
@@ -95,6 +105,11 @@ func _ready() -> void:
 		add_child(tray_batch)
 	plate_batch = Dishes.batch(Dishes.plate_mesh())
 	add_child(plate_batch)
+	umbrellas = Umbrella.new()
+	add_child(umbrellas)
+	umbrellas.setup(self)
+	weather_view = WeatherView.new()
+	add_child(weather_view)
 	_build_hud()
 	arrange = ArrangeView.new()
 	add_child(arrange)
@@ -108,6 +123,13 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():   # nhảy tới giờ cần soi: --gio=1200 (phút)
 		if a.begins_with("--gio="):
 			game.state.minute = float(a.trim_prefix("--gio="))
+	for a in OS.get_cmdline_user_args():   # thử thời tiết: --troi=rain (giữ nguyên), --xu=2000, --du=3 (có sẵn 3 cây dù)
+		if a.begins_with("--troi="):
+			game.state.weather = {"id": a.trim_prefix("--troi="), "left": 1.0e9}
+		elif a.begins_with("--xu="):
+			game.state.money = int(a.trim_prefix("--xu="))
+		elif a.begins_with("--du="):
+			game.state.umbrellas.owned = int(a.trim_prefix("--du="))
 	for a in OS.get_cmdline_user_args():   # soi bối cảnh: --cam=xoay,ngẩng,xa[,x,z]
 		if a.begins_with("--cam="):
 			var c := a.trim_prefix("--cam=").split_floats(",")
@@ -131,6 +153,7 @@ func _new_game() -> void:
 	party_nodes.clear()
 	table_sig = ""
 	place_sig = ""
+	seen_weather = ""
 	paused = true
 	start_panel.visible = true
 	day_panel.visible = false
@@ -240,11 +263,19 @@ func _build_world() -> void:
 	var cart: Node3D = item_nodes.cart
 	if Cart.available():
 		cart.add_child(Cart.build())
+		awning = MeshInstance3D.new()
+		awning.name = "MaiMua"
+		awning.mesh = Cart.awning_mesh(0.0)[0]
+		awning.visible = false
+		cart.add_child(awning)
+		Furniture.dress(awning, Color.WHITE, 2.4)
 		item_nodes.basket.add_child(Cart.basket())
 		item_nodes.grill.add_child(Cart.grill())
 	else:
 		_box(cart, Vector3(2.4, 1.0, 0.9), Vector3(0, 0.6, 0), Color(0.75, 0.25, 0.2))  # thân xe
 		_box(cart, Vector3(2.8, 0.1, 1.4), Vector3(0, 2.5, 0), Color(0.95, 0.55, 0.2))  # mái bạt
+	item_nodes.stack.add_child(Stack.build())   # góc bừa bộn; dù chưa dùng cũng cất ở đây
+	_pickable(item_nodes.stack, Vector3(2.5, 1.3, 2.05), {"type": "corner"}, Vector3(0.12, 0.65, 0.35))
 	var pass_node: Node3D = item_nodes.pass
 	pass_node.add_child(Cart.pass_table())   # bàn gỗ thấp, để không che bảng hiệu trên xe
 	_pickable(pass_node, Vector3(1.8, 1.4, 0.9), {"type": "pass"}, Vector3(0, 0.7, 0))
@@ -262,7 +293,11 @@ func place_items() -> void:
 	for id in item_nodes:
 		var p := Floor.place_of(game, id)
 		item_nodes[id].position = Vector3(p.pos.x, 0, p.pos.y)
-		item_nodes[id].rotation.y = -PI / 2.0 * int(p.rot)
+		item_nodes[id].rotation.y = -deg_to_rad(p.rot)
+		var here: bool = not Floor.PROPS.has(id) or Floor.prop_ids(game).has(id)   # góc bừa bộn chỉ có ở Quán lề đường
+		item_nodes[id].visible = here
+		if not here:
+			item_nodes[id].position.y = -100.0
 
 
 ## Đồ vừa dời: đặt lại món, cho khách đang đi tính lại đường.
@@ -355,7 +390,8 @@ func _build_hud() -> void:
 	auto_btn = _button(row, "", func(): auto_serve = not auto_serve)
 	_button(row, "Sắp xếp", func(): arrange.enter())
 	_button(row, "Đi chợ nhanh", _quick_market)
-	_button(row, "Mua ghế đá", func(): _cmd({"type": "bench/buy"}, "Đã mua ghế đá: khách chờ bàn ngồi đây, kiên nhẫn lâu hơn"))
+	umbrella_btn = _button(row, "Mua dù", _buy_umbrella)
+	bench_btn = _button(row, "Mua ghế đá", func(): _cmd({"type": "bench/buy"}, "Đã mua ghế đá: khách chờ bàn ngồi đây, kiên nhẫn lâu hơn"))
 
 	hud_hint = Label.new()
 	hud_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -459,6 +495,17 @@ func _next_day() -> void:
 	paused = false
 
 
+## Báo trời vừa đổi và khách thấy sao.
+func _weather_news(id: String) -> String:
+	var patience := float(content.weathers[id].effects.get("patience", 1.0))
+	var mood := "Khách thấy dễ chịu, kiên nhẫn lâu hơn" if patience > 1.0 else ("Khách mau nản hơn, phục vụ nhanh nhé" if patience < 1.0 else "")
+	return tr(content.weathers[id].name) + (". " + mood if mood != "" else "")
+
+
+func _buy_umbrella() -> void:
+	_cmd({"type": "umbrella/buy"}, "Đã mua một cây dù (%d xu), cất ở góc bừa bộn" % int(content.umbrella_rules.price))
+
+
 ## Tạm thời (chưa có cảnh chợ): mua đủ nguyên liệu cho khoảng 1 ngày như bot.
 func _quick_market() -> void:
 	var before: int = game.state.money
@@ -486,16 +533,34 @@ func _process(delta: float) -> void:
 		game.tick(delta * speed)
 		if s.phase == "closed":
 			_show_day_end()
+	if s.weather.id != seen_weather:
+		if s.get("rain", {}).get("again", false) and Weather.raining(game) and s.minute < 400.0:
+			_toast(tr("umbrella.again"))
+		elif seen_weather != "" and s.phase == "open":
+			_toast(_weather_news(s.weather.id))
+		seen_weather = s.weather.id
 	street.moving = not paused
 	var minute := 600.0 if arrange.on and not arrange.preview else float(s.minute)   # bản vẽ luôn sáng như ban ngày
-	if absf(minute - lit_minute) >= 1.0:   # một phút game cập nhật một lần là đủ mượt
+	var plan: bool = arrange.on and not arrange.preview
+	var flow := 0.0 if paused else delta * minf(speed, 1.5)
+	weather_view.visible = not plan
+	_sync_awning(flow, plan)
+	var cart_node: Node3D = item_nodes.cart
+	var a := -cart_node.rotation.y
+	var over := Rect2(Cart.AWNING.position * awning_out, Cart.AWNING.size * awning_out)
+	var turning: bool = weather_view.step(s.weather.id, delta, flow, cam_target, umbrellas.covers(),
+			Vector4(cart_node.global_position.x, cart_node.global_position.z, cos(a), sin(a)), Vector4(over.position.x, over.position.y, over.end.x, over.end.y), street)
+	if absf(minute - lit_minute) >= 1.0 or turning:   # một phút game cập nhật một lần là đủ mượt
 		lit_minute = minute
 		street.set_lamp(Daylight.apply(lit_minute, sun, sky))
+		if not plan:
+			weather_view.tint(sun, sky)
 	_sync_tables()
 	_sync_places()
 	_sync_parties(delta)
 	_sync_chairs(delta)
 	_sync_workers(delta)
+	umbrellas.sync(delta * (0.0 if paused else 1.0))
 	_sync_kitchen()
 	_sync_dishes()
 	if arrange.on:
@@ -505,6 +570,22 @@ func _process(delta: float) -> void:
 		toast_left -= delta
 		if toast_left <= 0.0:
 			toast.text = ""
+
+
+## Mưa thì đầu bếp căng mái bạt xe rộng ra, tạnh thì thu lại.
+func _sync_awning(flow: float, plan: bool) -> void:
+	if awning == null:
+		return
+	var goal := 1.0 if Weather.needs_umbrella(game) else 0.0
+	var before := awning_out
+	awning_out = move_toward(awning_out, goal, flow / 1.6)
+	if awning_out != before:
+		var made: Array = Cart.awning_mesh(smoothstep(0.0, 1.0, awning_out))
+		awning.mesh = made[0]
+		awning.get_node("Vien").mesh = made[1]
+	awning.visible = awning_out > 0.0 and not plan
+	for c in chef_nodes:
+		c.set("reaching", awning_out != goal)
 
 
 func _show_day_end() -> void:
@@ -527,6 +608,10 @@ func _sync_hud() -> void:
 		speed_btns[i].toggle_mode = true
 		speed_btns[i].set_pressed_no_signal(absf(speed - float(i + 1)) < 0.01)
 	auto_btn.text = "Tự phục vụ: bật" if auto_serve else "Tự phục vụ: tắt"
+	var tables := Floor.tables(game).size()
+	umbrella_btn.visible = s.rank <= int(content.umbrella_rules.get("max_rank", 1)) and int(s.umbrellas.owned) < tables
+	umbrella_btn.text = "Dù %d xu (%d/%d)" % [int(content.umbrella_rules.price), int(s.umbrellas.owned), tables]
+	bench_btn.visible = int(s.get("bench", 0)) == 0
 	hud_hint.text = _hint()
 
 
@@ -550,7 +635,9 @@ func _hint() -> String:
 		"clean":
 			return "Có bàn dơ: chạm vào bàn để dọn."
 		"umbrella":
-			return "Trời mưa! Chạm vào bàn để dựng dù (cần mua dù - phần sau)."
+			return "Trời mưa! Chạm vào góc bừa bộn (hoặc bàn trống) để đi lấy dù ra che." if t.open else "Tạnh mưa rồi: chạm vào góc bừa bộn để cất dù."
+	if Weather.needs_umbrella(game) and int(s.umbrellas.owned) == 0:
+		return "Trời mưa mà chưa có dù: chỉ còn khách mua mang về. Bấm Dù 300 xu để mua."
 	return ""
 
 
@@ -784,7 +871,8 @@ func _sync_workers(delta: float) -> void:
 			node.rotation.y = atan2(move.x, move.z)
 		var before_w := node.position
 		node.position = node.position.lerp(target, minf(1.0, delta * 12.0))
-		node.set("carrying", not w.carrying.is_empty())
+		node.set("carrying", not w.carrying.is_empty() or w.get("umbrella", false))
+		node.set("reaching", w.task.get("kind", "") == "umbrella" and float(w.work) > 0.0)
 		node.call("step", delta * (0.0 if paused else speed), (node.position - before_w).length() > 0.004, false, false)
 		var cap: Label3D = node.get_meta("cap")
 		cap.text = "Bạn" if key == "player" else "Phục vụ"
@@ -1023,8 +1111,17 @@ func _on_pick(pick: Dictionary) -> void:
 					return
 			if s.restaurant.dirty.has(pick.id):
 				_cmd({"type": "service/clean", "table": pick.id}, "Đi dọn bàn")
-			elif Weather.needs_umbrella(game):
-				_cmd({"type": "service/umbrella", "table": pick.id, "open": not s.umbrellas.open.has(pick.id)}, "Đi dựng dù")
+			elif Weather.needs_umbrella(game) and not s.umbrellas.open.has(pick.id):
+				_cmd({"type": "service/umbrella", "table": pick.id, "open": true}, "Đi lấy dù ra che bàn này")
+			elif s.umbrellas.open.has(pick.id) and not Weather.raining(game):
+				_cmd({"type": "service/umbrella", "table": pick.id, "open": false}, "Đi cất dù")
+		"corner":
+			if Weather.needs_umbrella(game) or not s.umbrellas.open.is_empty():
+				_cmd({"type": "service/umbrella"}, "Đi lấy dù ra che bàn" if Weather.needs_umbrella(game) else "Đi cất dù")
+			elif int(s.umbrellas.owned) > 0:
+				_toast("Có %d cây dù cất ở đây, để dành khi trời mưa" % int(s.umbrellas.owned))
+			else:
+				_toast("Góc bừa bộn: chỗ cất dù che mưa. Hiện chưa có cây nào")
 		"pass":
 			_cmd({"type": "service/pickup"}, "Ra quầy lấy món")
 

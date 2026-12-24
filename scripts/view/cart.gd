@@ -67,6 +67,76 @@ static func build(goods: Array = GOODS) -> Node3D:
 	return root
 
 
+const AWNING := Rect2(-1.58, -1.75, 3.16, 2.55)   ## mái bạt lúc trời mưa (toạ độ theo xe): vươn nhiều ra sau cho đầu bếp, ra trước chỉ chút xíu để không che tủ bánh
+
+
+## Mái bạt kéo ra khi mưa, trả [lưới, lưới viền (chỉ mặt trên + cọc)]. t: 0 = còn nằm trên nóc xe, 1 = vươn hết cỡ, có hai cọc tre chống phía sau.
+static func awning_mesh(t: float) -> Array:
+	var k := Kit.new()
+	var half := lerpf(1.12, AWNING.end.x, t)
+	var back := lerpf(-0.62, AWNING.position.y, t)
+	var front := lerpf(0.62, AWNING.end.y, t)
+	var rows := [Vector2(back, lerpf(1.92, 1.66, t)), Vector2(back * 0.5, 2.17), Vector2(0.0, 2.44), Vector2(front * 0.5, 2.19), Vector2(front, lerpf(1.92, 2.00, t))]   # z, cao
+	const N := 8
+	var point := func(j: int, i: int) -> Vector3:
+		var u := float(i) / N
+		var sag := 0.05 * t * absf(sin(u * PI * 4.0)) * (1.0 if j != 2 else 0.35)   # vải võng giữa các chỗ buộc
+		return Vector3(lerpf(-half, half, u), rows[j].y - sag, rows[j].x)
+	for i in N:
+		var tone := CANVAS if i % 2 == 0 else CANVAS.darkened(0.035)
+		for j in 4:
+			var a: Vector3 = point.call(j, i)
+			var b: Vector3 = point.call(j, i + 1)
+			var c: Vector3 = point.call(j + 1, i + 1)
+			var d: Vector3 = point.call(j + 1, i)
+			var lit := tone.darkened(0.05) if j < 2 else tone
+			_sheet(k, d, c, b, a, lit, 0.7)
+			var low := Vector3(0, -0.015, 0)
+			_sheet(k, a + low, b + low, c + low, d + low, CANVAS.darkened(0.30), 0.0)
+		for edge in [0, 4]:   # diềm rủ trước và sau
+			var e: Vector3 = point.call(edge, i)
+			var f: Vector3 = point.call(edge, i + 1)
+			var drop := Vector3(0, -0.10, 0)
+			var belly := (e + f) / 2.0 + drop * 1.35
+			for side in 2:
+				var p := e if side == 0 else f
+				var q := f if side == 0 else e
+				_sheet(k, p + drop, belly, (e + f) / 2.0, p, tone.darkened(0.08), 0.0)
+				_sheet(k, belly, p + drop, p, (e + f) / 2.0, tone.darkened(0.08), 0.0)
+	if t > 0.05:
+		for x in [-1.0, 1.0]:
+			var top := Vector3(x * (half - 0.08), rows[0].y + 0.02, back + 0.06)
+			var pole := CylinderMesh.new()
+			pole.top_radius = 0.022
+			pole.bottom_radius = 0.028
+			pole.height = top.y
+			pole.radial_segments = 7
+			pole.rings = 0
+			k.add(pole, Transform3D(Basis(), Vector3(top.x, top.y / 2.0, top.z)), WOOD_LIGHT, 0.6)
+	var whole := k.build(false, true)
+	var kept := PackedInt32Array()
+	for i in range(0, k.indices.size(), 3):
+		if k.colors[k.indices[i]].a > 0.0:
+			kept.append_array(k.indices.slice(i, i + 3))
+	k.indices = kept
+	return [whole, k.build(false, true)]
+
+
+static func _sheet(k: RefCounted, a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color, outline: float) -> void:
+	var st := [a, b, c, d]
+	var n := (c - a).cross(b - a).normalized() * -1.0
+	var lin := color.srgb_to_linear()
+	lin.a = outline
+	var base: int = k.verts.size()
+	for p in st:
+		k.verts.append(p)
+		k.normals.append(n)
+		k.colors.append(lin)
+		k.bones.append_array([0, 0, 0, 0])
+		k.weights.append_array([1.0, 0.0, 0.0, 0.0])
+	k.indices.append_array([base, base + 2, base + 1, base, base + 3, base + 2])
+
+
 static func basket() -> Node3D:
 	var root := Node3D.new()
 	root.name = "GioBanhMi"

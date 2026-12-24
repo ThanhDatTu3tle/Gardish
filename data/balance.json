@@ -1,6 +1,6 @@
 {
   "_doc": "Mọi con số cân bằng chung. Thời lượng tính bằng phút game. Nguồn: docs/03-LUAT-CHOI.md bản 4.",
-  "save_version": 2,
+  "save_version": 3,
   "_time": "1 phút game = 1 giây thực: một ngày 05:00–23:00 = 18 phút thực ở tốc độ x1 (code cũ 30 phút). Tua nhanh x2, x3.",
   "time": { "open_minute": 300, "close_minute": 1380, "real_seconds_per_day": 1080, "speeds": [1, 2, 3] },
   "_shifts": "3 ca như code cũ; giữa ca là giờ nghỉ / ra chợ ăn. Giờ đông khách riêng từng mô hình ở business_lines.json (rush).",
@@ -31,7 +31,7 @@
     "eat": [[10, 15], [15, 30], [30, 45], [30, 45], [45, 60], [45, 60]],
     "mood_cut": [0.5, 0.25],
     "tip_rate": 0.2, "mood_tip": [1.0, 0.6, 0.25],
-    "carry_max": 2, "clean_time": 2, "guest_speed": 1.4,
+    "carry_max": 2, "clean_time": 2, "umbrella_time": 1.5, "guest_speed": 1.4,
     "player_speed": 2.0, "helper_speed_mul": 0.8,
     "cook_base": 5.0, "cook_per_difficulty": 0.25, "head_chef_speed": 1.1,
     "takeaway": { "max_rank": 1, "chance": 0.3, "pack": 1 }

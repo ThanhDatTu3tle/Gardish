@@ -1,6 +1,6 @@
 ## Phục vụ: người chơi là bồi bàn (nhận việc qua lệnh, làm lần lượt), nhân viên phục vụ thuê tự nhận việc.
 ## Ai cũng phải đi tới nơi (đi thẳng, mét / phút game) rồi mới làm: mang menu, ghi món, lấy món ở quầy line (tối đa 2 món),
-## bưng món, dọn bàn. state.restaurant.workers = [{ id: "player" | id nhân viên, pos: [x, y], task: {}, queue: [], carrying: [id món], work }]
+## bưng món, dọn bàn. state.restaurant.workers = [{ id: "player" | id nhân viên, pos: [x, y], task: {}, queue: [], carrying: [id món], work, umbrella: đang kéo dù }]
 extends RefCounted
 
 const Result := preload("res://scripts/sim/result.gd")
@@ -54,10 +54,32 @@ static func command(g, kind: String, cmd: Dictionary) -> Dictionary:
 			return Result.fail("service.table_clean")
 		task.table = table
 	elif kind == "umbrella":
-		if Floor.table_by_id(g, cmd.get("table", "")).is_empty():
+		# Không nói bàn nào = chạm vào góc bừa bộn: mưa thì che bàn cần nhất, tạnh thì cất một cây.
+		var mine: Array = ([player(g).task] + player(g).queue).filter(func(t): return t.get("kind", "") == "umbrella" and t.table != Weather.LINE)
+		var busy := {}
+		for t in mine:
+			busy[t.table] = true
+		task.open = bool(cmd.get("open", Weather.needs_umbrella(g)))
+		task.table = cmd.get("table", "")
+		if task.table == "":
+			var left: Array = g.state.umbrellas.open.filter(func(id): return not busy.has(id))
+			task.table = Weather.next_table(g, busy) if task.open else (left[0] if not left.is_empty() else "")
+			if task.table == "":
+				return Result.fail("umbrella.all_done")
+		if Floor.table_by_id(g, task.table).is_empty():
 			return Result.fail("service.no_table")
-		task.table = cmd.table
-		task.open = bool(cmd.get("open", true))
+		if busy.has(task.table):
+			return Result.fail("umbrella.queued")
+		if task.open:
+			if not Weather.needs_umbrella(g):
+				return Result.fail("umbrella.no_rain")
+			if g.state.umbrellas.open.has(task.table):
+				return Result.fail("umbrella.all_done")
+			var waiting: int = mine.filter(func(t): return t.open).size() - (1 if player(g).get("umbrella", false) and not player(g).get("line_umbrella", false) else 0)
+			if Weather.stored(g) - waiting <= 0:
+				return Result.fail("umbrella.none_left")
+		elif not g.state.umbrellas.open.has(task.table):
+			return Result.fail("umbrella.all_done")
 	elif kind != "pickup" or cmd.has("party"):
 		var pid := int(cmd.get("party", -1))
 		if Customers.find(g, pid).is_empty():
@@ -81,6 +103,10 @@ static func update(g, dt: float) -> void:
 	for w in g.state.restaurant.workers:
 		if str(w.id) == "player" and not Crew.player_ok(g):
 			continue
+		if w.task.is_empty() and w.get("umbrella", false) and not (not w.get("line_umbrella", false) and not w.queue.is_empty() and w.queue[0].kind == "umbrella" and w.queue[0].open):
+			w.task = {"kind": "umbrella", "table": "", "open": false}   # đang cầm dù mà hết việc với nó (vd vừa tạnh): đem về cất
+		if w.task.is_empty() and str(w.id) == "player" and not w.get("umbrella", false) and _line_umbrella_due(g):
+			w.task = {"kind": "umbrella", "table": Weather.LINE, "open": Weather.needs_umbrella(g)}   # người chơi tự lo cây dù của bàn ra món, trước mọi việc khác
 		if w.task.is_empty():
 			if str(w.id) == "player":
 				if not w.queue.is_empty():
@@ -92,7 +118,7 @@ static func update(g, dt: float) -> void:
 		if not _still_valid(g, w):
 			w.task = {}
 			continue
-		var target := _target(g, w.task)
+		var target := _target(g, w)
 		var pos := Floor.vec(w.pos)
 		# Đi theo đường vòng qua bàn ghế, xe, quầy (Floor.path); tính lại khi đích đổi
 		if w.get("path_to", []) != [target.x, target.y]:
@@ -117,6 +143,13 @@ static func update(g, dt: float) -> void:
 			if float(w.work) < float(s.clean_time):
 				continue
 			w.work = 0.0
+		elif w.task.kind == "umbrella":
+			w.work = float(w.work) + dt
+			if float(w.work) < float(s.umbrella_time):
+				continue
+			w.work = 0.0
+			if not _handle_umbrella(g, w):
+				continue   # mới xong nửa việc: còn kéo dù đi tiếp
 		_perform(g, w)
 		w.task = {}
 
@@ -137,11 +170,16 @@ static func _staff(g, id: int) -> Dictionary:
 	return {}
 
 
-static func _target(g, task: Dictionary) -> Vector2:
+static func _target(g, w: Dictionary) -> Vector2:
+	var task: Dictionary = w.task
 	match task.kind:
 		"pickup":
 			return Floor.pass_spot(g)
-		"clean", "umbrella":
+		"umbrella":   # bung: ra góc bừa bộn lấy dù rồi mới tới bàn; cất: tới bàn trước rồi đem về góc
+			if bool(task.open) != bool(w.get("umbrella", false)):
+				return Floor.umbrella_spot(g)
+			return Floor.pass_spot(g) if task.table == Weather.LINE else Floor.service_spot(g, task.table)
+		"clean":
 			return Floor.service_spot(g, task.table)
 	var p := Customers.find(g, int(task.party))
 	return Floor.service_spot(g, p.table) if not p.is_empty() else Floor.home_pos(g)
@@ -152,10 +190,34 @@ static func _still_valid(g, w: Dictionary) -> bool:
 	if t.kind == "clean":
 		return g.state.restaurant.dirty.has(t.table)
 	if t.kind == "umbrella":
-		return true
+		var held: bool = w.get("umbrella", false)
+		if t.table == Weather.LINE:
+			return held and bool(t.open) == Weather.needs_umbrella(g) or not held and _line_umbrella_due(g) and bool(t.open) == Weather.needs_umbrella(g)
+		if t.open:
+			return Weather.needs_umbrella(g) and not g.state.umbrellas.open.has(t.table) and (held or Weather.stored(g) > 0)
+		return held or g.state.umbrellas.open.has(t.table)
 	if t.has("party") and Customers.find(g, int(t.party)).is_empty():
 		return false
 	return true
+
+
+## Bàn ra món luôn có sẵn một cây dù (cất ở góc bừa bộn): mưa thì phải ra lấy về bung, tạnh thì đem cất.
+static func _line_umbrella_due(g) -> bool:
+	return bool(g.state.umbrellas.get("line", false)) != Weather.needs_umbrella(g)
+
+
+## Một chặng của việc lấy / cất dù. Trả true khi xong cả việc.
+static func _handle_umbrella(g, w: Dictionary) -> bool:
+	var held: bool = w.get("umbrella", false)
+	w.umbrella = not held
+	w.line_umbrella = not held and w.task.table == Weather.LINE
+	if w.task.open:
+		if held:
+			Weather.set_open(g, w.task.table, true)
+		return held
+	if not held:
+		Weather.set_open(g, w.task.table, false)
+	return held
 
 
 static func _perform(g, w: Dictionary) -> void:
@@ -167,8 +229,6 @@ static func _perform(g, w: Dictionary) -> void:
 		"order":
 			if Customers.take_order(g, Customers.find(g, int(t.party))):
 				_tire(g, w, "take_order")
-		"umbrella":
-			Weather.set_open(g, t.table, bool(t.get("open", true)))
 		"pickup":
 			var room: int = int(g.content.balance.service.carry_max) - int(w.carrying.size())
 			var ready: Array = rs.orders.filter(func(o): return o.state == "ready" and (not t.has("party") or int(o.party) == int(t.party)))
@@ -211,11 +271,18 @@ static func auto_task(g, w: Dictionary) -> Dictionary:
 	var taken := _claims(g, w)
 	# Trời mưa ở hạng lề đường: dựng dù trước (không có dù thì không có khách)
 	if Weather.needs_umbrella(g):
-		for t in Floor.tables(g):
-			if g.state.umbrellas.open.size() >= int(g.state.umbrellas.owned):
-				break
-			if not g.state.umbrellas.open.has(t.id) and not taken.has("t" + t.id):
-				return {"kind": "umbrella", "table": t.id, "open": true}
+		var busy := {}
+		var fetching := 0
+		for other in rs.workers:
+			for t in [other.task] + other.queue:
+				if other != w and t.get("kind", "") == "umbrella" and t.open and t.table != Weather.LINE:
+					busy[t.table] = true
+					fetching += 1
+			if other != w and other.get("umbrella", false) and not other.get("line_umbrella", false):
+				fetching -= 1
+		var bare := Weather.next_table(g, busy)
+		if bare != "" and Weather.stored(g) > fetching:
+			return {"kind": "umbrella", "table": bare, "open": true}
 	var room: int = int(g.content.balance.service.carry_max) - int(w.carrying.size())
 	if room > 0:
 		var ready: Array = rs.orders.filter(func(o): return o.state == "ready" and not taken.has("p%d" % int(o.party)))
@@ -233,6 +300,10 @@ static func auto_task(g, w: Dictionary) -> Dictionary:
 	for table in rs.dirty:
 		if not taken.has("t" + table):
 			return {"kind": "clean", "table": table}
+	if not Weather.needs_umbrella(g):   # tạnh rồi, hết việc khác thì cất dù
+		for table in g.state.umbrellas.open:
+			if not taken.has("t" + table):
+				return {"kind": "umbrella", "table": table, "open": false}
 	return {}
 
 

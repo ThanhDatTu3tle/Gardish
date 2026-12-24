@@ -289,17 +289,25 @@ meal.matcha,Matcha đá xay,Matcha frappé
 meal.xien_que,Xiên que chiên,Fried skewers
 meal.mi_y,Mì Ý sốt bò bằm,Spaghetti bolognese
 meal.ga_ran,Combo gà rán khoai,Fried chicken combo
-weather.sunny,Nắng đẹp,Sunny
+weather.sunny,Nắng ấm,Warm sun
+weather.breeze,Gió hiu hiu,Gentle breeze
 weather.cloudy,Nhiều mây,Cloudy
-weather.windy,Gió lớn,Windy
+weather.windy,Gió mạnh,Strong wind
 weather.rain,Mưa,Rain
 weather.drizzle,Mưa phùn,Drizzle
 weather.snow,Tuyết rơi,Snow
 weather.storm,Bão,Storm
-weather.heat,Nắng nóng,Heatwave
+weather.heat,Nắng gắt,Scorching sun
 arrange.unknown,Không có món này trong quán,No such item in the shop
 arrange.guests,Bàn đang có khách nên chưa dời được,Guests are using this table
 arrange.outside,Chỗ này nằm ngoài quán,Outside the shop area
 arrange.door,Chừa lối ra vào cho khách,Keep the entrance clear
 arrange.overlap,Chỗ này đang vướng món khác,Another item is in the way
 arrange.no_path,Đặt ở đây thì bồi bàn hết đường đi,This would block the way
+umbrella.all_done,Không còn dù nào cần lo,No umbrella work left
+umbrella.again,"Hôm qua chưa sắm đủ dù, hôm nay lại mưa nữa rồi!","Not enough umbrellas yesterday, and it is raining again!"
+umbrella.queued,Đang đi lo cây dù này rồi,Already on it
+umbrella.no_rain,Trời đang tạnh nên chưa cần dù,No rain right now
+umbrella.none_left,Hết dù rồi: mua thêm nhé,No umbrellas left: buy more
+umbrella.full,Đủ dù cho mọi bàn rồi,Every table has an umbrella
+umbrella.not_needed,Quán có mái che rồi nên không cần dù,The shop has a roof now

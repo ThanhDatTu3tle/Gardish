@@ -1,20 +1,23 @@
 shader_type spatial;
 render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 // Chế độ sắp xếp quán: phủ màn hình, vẽ lại cả cảnh thành bản vẽ xanh nét trắng + lưới ô trên sàn.
-// Riêng hình trong hộp `keep` (món đang chọn) để nguyên màu thật. Suy vị trí thật của từng điểm từ độ sâu nên không phải sửa chất liệu nào.
+// Riêng hình trong các hộp `keep` (món dời được) để nguyên màu thật. Suy vị trí thật của từng điểm từ độ sâu nên không phải sửa chất liệu nào.
 
 uniform sampler2D screen : hint_screen_texture, source_color, repeat_disable, filter_linear;
 uniform sampler2D depth_map : hint_depth_texture, repeat_disable, filter_nearest;
 
 uniform vec4 area;                 // vùng đặt đồ: trái, trên, phải, dưới (x, z)
 uniform vec4 no_go = vec4(1.0, 1.0, -1.0, -1.0);  // lối vào nằm trong vùng đặt đồ: không vẽ lưới
-uniform vec4 keep = vec4(1.0, 1.0, -1.0, -1.0);   // hộp món đang chọn, cùng cách ghi
-uniform float keep_low = 0.0;        // hình nằm thấp hơn mức này vẫn là bản vẽ (món khác nằm dưới món đang nhấc lên)
-uniform float keep_height = 1.0;
-uniform vec4 pad = vec4(1.0, 1.0, -1.0, -1.0);    // nền dưới món đang chọn
-uniform vec4 pad_color : source_color = vec4(1.0, 0.8, 0.3, 1.0);
-uniform vec4 foots[32];            // vùng chiếm chỗ của các món khác
+// mỗi hộp: _at = (tâm x, tâm z, cos góc xoay, sin góc xoay), _size = khung theo món lúc chưa xoay (trái, trên, phải, dưới)
+uniform vec4 keep_at[32];
+uniform vec4 keep_size[32];
+uniform vec2 keep_tall[32];         // thấp nhất, cao nhất
+uniform int keep_count = 0;
+uniform vec4 foot_at[32];          // vùng chiếm chỗ của mọi món
+uniform vec4 foot_size[32];
 uniform int foot_count = 0;
+uniform int picked = -1;           // món đang chọn trong danh sách foot
+uniform vec4 pad_color : source_color = vec4(1.0, 0.8, 0.3, 1.0);
 uniform float cell = 0.5;
 uniform float amount : hint_range(0.0, 1.0) = 1.0;
 
@@ -35,6 +38,11 @@ bool inside(vec2 p, vec4 r) {
 	return p.x > r.x && p.y > r.y && p.x < r.z && p.y < r.w;
 }
 
+bool in_box(vec2 p, vec4 at, vec4 size) {
+	vec2 d = p - at.xy;
+	return inside(vec2(at.z * d.x + at.w * d.y, at.z * d.y - at.w * d.x), size);
+}
+
 float grid(vec2 p, float step_size, float px) {   // nét lưới dày px điểm ảnh
 	vec2 g = p / step_size;
 	vec2 d = abs(fract(g - 0.5) - 0.5) / max(fwidth(g), vec2(0.0001));
@@ -49,8 +57,12 @@ void fragment() {
 	vec2 on_floor = p.xz - area.xy;
 	float lines = grid(on_floor, cell, 1.3);
 	float half_lines = grid(on_floor, cell * 0.5, 1.0);
-	if (!floor_here && p.y > keep_low && p.y < keep_height && inside(p.xz, keep)) {
-		discard;   // món đang chọn: giữ nguyên
+	if (!floor_here && p.y > 0.0 && p.y < 4.0 && inside(p.xz, area + vec4(-1.0, -1.0, 1.0, 1.0))) {   // ngoài quán thì khỏi dò
+		for (int i = 0; i < keep_count; i++) {
+			if (p.y > keep_tall[i].x && p.y < keep_tall[i].y && in_box(p.xz, keep_at[i], keep_size[i])) {
+				discard;   // món dời được: giữ nguyên màu
+			}
+		}
 	}
 	vec3 src = texture(screen, uv).rgb;
 	float lum = dot(src, vec3(0.299, 0.587, 0.114));
@@ -67,13 +79,9 @@ void fragment() {
 	if (floor_here && inside(p.xz, area) && !inside(p.xz, no_go)) {
 		col = mix(col, light.rgb, 0.16);
 		for (int i = 0; i < foot_count; i++) {
-			if (inside(p.xz, foots[i])) {
-				col = mix(col, ink.rgb, 0.22);
-				break;
+			if (in_box(p.xz, foot_at[i], foot_size[i])) {
+				col = i == picked ? mix(col, pad_color.rgb, 0.80) : mix(col, ink.rgb, 0.22);
 			}
-		}
-		if (inside(p.xz, pad)) {
-			col = mix(col, pad_color.rgb, 0.80);
 		}
 		col = mix(col, ink.rgb, max(lines * 0.75, half_lines * 0.20));
 	} else if (!inside(p.xz, area)) {

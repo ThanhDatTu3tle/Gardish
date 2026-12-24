@@ -116,9 +116,7 @@ static func _spawning(g, dt: float, m: float) -> void:
 	rs.spawn_in = float(rs.spawn_in) - dt
 	rs.since_spawn = float(rs.since_spawn) + dt
 	if float(rs.spawn_in) <= 0.0 or float(rs.since_spawn) >= float(svc(g).spawn_max_gap):
-		# Mưa mà không bàn nào dựng dù: không khách nào ghé (kể cả mua mang về)
-		if not Weather.needs_umbrella(g) or not g.state.umbrellas.open.is_empty():
-			spawn(g)
+		spawn(g)
 		var traffic := Modifiers.factor(g, "traffic") * Modifiers.rush(g, m) * float(rs.traffic)
 		rs.spawn_in = float(svc(g).spawn_interval) / maxf(0.05, traffic) * lerpf(0.6, 1.4, g.rng.randf())
 		rs.since_spawn = 0.0
@@ -132,6 +130,9 @@ static func spawn(g, force: String = "") -> Dictionary:
 	var takeaway := force == "takeaway"
 	if force == "" and g.state.rank <= int(ta.max_rank) and g.rng.chance(float(ta.chance)) and not _stand_taken(g):
 		takeaway = true
+	# Mưa mà không bàn nào có dù: khách ngồi lại quán không ghé, chỉ còn khách mua mang về
+	if force == "" and not takeaway and Weather.needs_umbrella(g) and g.state.umbrellas.open.is_empty():
+		return {}
 	var p := {"id": rs.next_party, "size": 1, "table": "", "phase": "queue", "patience": float(s.queue_patience),
 		"patience_max": float(s.queue_patience), "timer": 0.0, "orders": [], "takeaway": takeaway}
 	rs.next_party = int(rs.next_party) + 1
@@ -162,7 +163,8 @@ static func _roll_size(g) -> int:
 	var weights: Array = svc(g).party_size_weights
 	var biggest := 0
 	for t in Floor.tables(g):
-		biggest = maxi(biggest, int(t.seats))
+		if Weather.table_ok(g, t.id):   # đang mưa: nhóm khách không đông hơn bàn có dù
+			biggest = maxi(biggest, int(t.seats))
 	var total := 0.0
 	for i in range(1, mini(weights.size(), biggest + 1)):
 		total += float(weights[i])

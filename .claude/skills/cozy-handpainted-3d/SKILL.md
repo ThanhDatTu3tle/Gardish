@@ -88,3 +88,7 @@ Màu chính thay theo món / quán: Việt = vàng vôi, xanh cửa chớp, đ�
 3. Gắn vào `scripts/view/greybox.gd` thay khối hộp; **giữ nguyên vùng chạm và vật cản** theo kích thước lõi sim (`scripts/sim/floor.gd`). Chụp ảnh kiểm tra bằng `--write-movie`.
 4. Vượt ngân sách: giảm mặt (Decimate trong Blender hoặc dựng lại với Polycount thấp hơn).
 5. Hơi mập hoặc quá mềm: chỉnh `slim` (ghế, đang 0,012), `table_slim` (bàn, đang 0) và `facet` (đang 1,0) ở đầu `scripts/view/furniture.gd` trước, khỏi dựng lại GLB. Xem thử: `model_view.tscn -- --view=close --slim=... --facet=...`. Muốn góc vuông thật thì phải dựng lại GLB. Model mỏng sẵn thì để độ ốm 0: ép quá bề dày thật là mặt lộn trong ra ngoài. Thay GLB mới thì đo lại `CHAIR_SRC` / `TABLE_SRC`.
+
+## Ảnh lấy từ đâu (fen chốt 24/12)
+
+Gemini còn hạn mức thì fen gửi ảnh; hết hạn mức thì tự nặn ảnh bằng `tools/concept/`. Ảnh Gemini thường có đế đá dưới vật: xoá đế trước khi tải lên Tripo (tô lại màu nền `#2B2E33`), kẻo đế dính vào model. Ảnh fen gửi tức là đã duyệt.

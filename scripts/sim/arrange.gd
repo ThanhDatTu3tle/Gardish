@@ -1,5 +1,5 @@
 ## Sắp xếp quán: dời / xoay xe bánh mì, bếp nướng, rổ bánh, bàn ra món, bàn ghế. Luật: docs/03-LUAT-CHOI.md mục 6.1.
-## Vị trí lưu ở state.layout = { id món: { x, y, rot } } (mét, rot = số lần xoay 90°); món chưa dời thì theo data/layouts.json.
+## Vị trí lưu ở state.layout = { id món: { x, y, rot } } (mét, rot = góc xoay, độ); món chưa dời thì theo data/layouts.json.
 ## Hình học (chỗ mặc định, vùng chiếm chỗ, vật cản) nằm ở floor.gd.
 extends RefCounted
 
@@ -12,7 +12,7 @@ const STEP := 0.25    ## vật hít theo nửa ô
 
 ## Mọi món dời được: xe, bếp, rổ, bàn ra món rồi tới các bàn.
 static func ids(g) -> Array:
-	return Floor.PROPS.keys() + Floor.tables(g).map(func(t): return t.id)
+	return Floor.prop_ids(g) + Floor.tables(g).map(func(t): return t.id)
 
 
 ## Vùng được đặt đồ.
@@ -60,18 +60,18 @@ static func _bump(g, id: String, pos: Vector2, rot: int) -> String:
 		return "arrange.unknown"
 	if locked(g, id):
 		return "arrange.guests"
-	var r: Rect2 = Floor.footprint(g, id, pos, rot).grow(-0.01)
-	if not area(g).encloses(r):
+	if not area(g).grow(0.01).encloses(Floor.footprint(g, id, pos, rot)):
 		return "arrange.outside"
 	var door := door_zone(g)
-	if door.has_area() and door.intersects(r):
+	var mine := Floor.corners(Floor.foot(g, id).grow(-0.01), pos, rot)
+	if door.has_area() and Floor.overlap(mine, Floor.corners(door, Vector2.ZERO, 0)):
 		return "arrange.door"
-	if int(g.state.get("bench", 0)) > 0 and Floor.bench_rect(g).intersects(r):
+	if int(g.state.get("bench", 0)) > 0 and Floor.overlap(mine, Floor.corners(Floor.bench_rect(g), Vector2.ZERO, 0)):
 		return "arrange.overlap"
 	for other in ids(g):
 		if other != id:
 			var o := Floor.place_of(g, other)
-			if Floor.footprint(g, other, o.pos, o.rot).grow(-0.01).intersects(r):
+			if Floor.overlap(mine, Floor.corners(Floor.foot(g, other).grow(-0.01), o.pos, o.rot)):
 				return "arrange.overlap"
 	return ""
 
@@ -107,11 +107,11 @@ static func nearest(g, id: String, pos: Vector2, rot: int, radius: float) -> Vec
 
 ## Lệnh layout/move { item, x, y, rot }. Xoay tại chỗ bị vướng thì nhích sang chỗ trống gần nhất.
 static func move(g, id: String, pos: Vector2, rot: int) -> Dictionary:
-	rot = posmod(rot, 4)
+	rot = posmod(rot, 360)
 	if not ids(g).has(id):
 		return Result.fail("arrange.unknown")
 	var turned: bool = rot != Floor.place_of(g, id).rot
-	var at := snap(g, id, pos, rot)
+	var at := pos if turned and rot % 90 != 0 else snap(g, id, pos, rot)   # xoay xéo thì xoay quanh tâm, không hít lưới lại kẻo món nhích dần
 	var why := blocker(g, id, at, rot)
 	if why != "" and why != "arrange.guests" and turned:
 		var fit := nearest(g, id, pos, rot, CELL * 2.0)
@@ -141,7 +141,7 @@ static func settle(g, new_floor: bool) -> void:
 		return
 	var tables := Floor.tables(g)
 	for id in _layout(g).keys():
-		if not Floor.PROPS.has(id) and not tables.any(func(t): return t.id == id):
+		if not Floor.prop_ids(g).has(id) and not tables.any(func(t): return t.id == id):
 			g.state.layout.erase(id)
 	for t in tables:
 		if _bump(g, t.id, t.pos, t.rot) == "arrange.overlap":

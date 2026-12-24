@@ -7,7 +7,7 @@ Cách chia việc (đề xuất 23/12):
 |---|---|---|
 | Nhà, tường, vỉa hè, đường, rào, dây điện, đèn | code + chất liệu vẽ tay | mặt phẳng lớn, lặp lại, phải nhẹ; vẽ tay là đủ hợp |
 | Xe đạp, xích lô | **Tripo** ✅ (23/12) | đã gắn; khung xe đạp bị Tripo bít kín nên dựng lại bằng ống trong code |
-| **Xe hơi cổ** | **Tripo** (chưa có, đang dùng bản code) | thân cong, code ra khối hộp |
+| **Xe hơi cổ** (taxi) | **Tripo** ✅ (24/12, ảnh Gemini của fen) | thân cong, code ra khối hộp |
 | **Xe máy đời cũ** (Cub, Vespa) | **Tripo** ✅ | yếm, bình xăng, chắn bùn đều cong |
 | **Cây ven đường** (cả thân lẫn tán) | **Tripo** ✅ | tán lá bằng khối cầu là chỗ lệch phong cách rõ nhất |
 | Cột điện | code (chốt 23/12: giữ bản hiện tại) | bản code đã đủ đẹp |
@@ -21,10 +21,11 @@ Cách chia việc (đề xuất 23/12):
 | Vespa ✅ | `old-vespa.glb` | 2500 | 1,2 m |
 | Xe đạp ✅ | `bicycle.glb` | 2000 | 0,95 m |
 | Xích lô ✅ | `pedicab.glb` | 2500 | 1,8 m |
-| Xe hơi cổ (chưa có) | `old-car.glb` | 3000 | 1,4 m |
+| Taxi cổ ✅ | `old-car.glb` | 2500, giảm còn khoảng 1900 | 1,7 m kể cả hộp đèn |
+| Xe lam ✅ | `xe-lam.glb` | 2700 | 1,9 m |
 
 Tên viết thường, không dấu, nối bằng gạch ngang. Làm bản khác thì thêm số: `street-tree-2.glb`. Cỡ và hướng không cần chỉnh, code tự co giãn và xoay.
-Còn lại: xe hơi cổ. Cách tô màu, cỡ từng xe: `scripts/view/vehicles.gd`.
+Đủ hết đồ của phố hạng 1. Cách tô màu, cỡ từng xe: `scripts/view/vehicles.gd`.
 
 Cài đặt chung: Smart Mesh, Triangle, Number of Generation = 1, xuất GLB. Màu tô trong Godot nên không cần bước Texture.
 

@@ -141,6 +141,8 @@ func dispatch(cmd: Dictionary) -> Dictionary:
 			r = Result.fail("cmd.unknown")
 	if r.ok and ["table/buy", "tier/up", "rank/up", "site/choose"].has(type):
 		Arrange.settle(self, type == "rank/up" or type == "site/choose")
+		if type == "rank/up":
+			Weather.put_away(self)
 	sync_rng()
 	return r
 
@@ -214,8 +216,8 @@ func _start_day() -> void:
 	Inventory.expire(self)
 	Inventory.roll_prices(self)
 	Crew.day_start(self)
-	Weather.roll(self)
-	state.umbrellas.open = []
+	Weather.day_start(self)
+	Weather.put_away(self)
 	Customers.day_start(self)
 	Service.sync_workers(self)
 	state.day_started = true

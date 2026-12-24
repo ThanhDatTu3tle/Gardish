@@ -180,12 +180,13 @@ Bối cảnh chỉ là hình, không đổi luật chơi. Mỗi mô hình kinh d
 | Sau lưng quán | **tường vôi cũ màu vàng Hội An** (vôi loang, rêu, vài chỗ tróc lòi gạch, nóc lợp ngói); cây xanh và hoa giấy trong vườn vươn qua tường |
 | Cỡ quán | **ngắn, 10,8 m** (trước là 15,2 m), sâu 8,8 m. Đủ 3 bàn tối đa của hạng 1, xếp 2 cột. Chật để người chơi muốn mở rộng đất |
 | Nền quán | **chỉ một loại vỉa hè**: bê tông / gạch khổ lớn, cũ và nứt nhẹ. Không chia hai màu |
-| Bên trái | **bãi cỏ giữ xe** nhỏ (6,6 x 4,5 m): hai xe đạp, một xe Cub, một Vespa. Xe hơi thì leo lên vỉa hè đỗ |
+| Bên trái | **bãi cỏ giữ xe** nhỏ (6,6 x 4,5 m): hai xe đạp, một xe Cub, một Vespa. Một chiếc taxi cổ leo lên vỉa hè đỗ |
 | Bên phải | **khu đất trống bỏ hoang**, rào tôn cũ: chỗ để mở rộng quán sau này |
-| Phía trước | bó vỉa đá, **miệng cống** có tấm đan, **lòng đường thấp hơn vỉa hè**, lâu lâu có xe đạp, xích lô, xe Cub, Vespa chạy qua (tối đa 2 xe cùng lúc) |
+| Phía trước | bó vỉa đá, **miệng cống** có tấm đan, **lòng đường thấp hơn vỉa hè**, lâu lâu có xe đạp, xích lô, xe Cub, Vespa, taxi cổ, xe lam chở khách chạy qua (tối đa 3 xe trên cả đoạn đường) |
+| Đầu phố bên trái | ✅ (fen thêm 24/12) **con kênh nước trong xanh** cắt ngang, **cầu sắt vòm** sơn trắng bạc kiểu cầu Trường Tiền (fen chọn mẫu) cho xe chạy qua, có lối đi bộ và lan can ống tròn; bờ bên kia có dừa, nhà sàn, đồi xa; xuồng ba lá chở trái cây, lục bình, vịt mẹ dẫn vịt con. Chỉ vẽ khi camera nhìn tới |
 | Sát lề đường | dãy **cột điện bê tông vuông có lỗ kiểu Việt Nam**: cuộn dây thừa, hộp công tơ, ống sắt khoanh đỏ trắng, dây văng ngang |
 | Cây ven đường | 1–2 cây to đứng ngoài hai mép quán, **gốc quét vôi trắng**, có số cây; tán bắt đầu từ khoảng 6,5 m để không che quán |
-| Nhà xung quanh | 11 căn cũ: 3 căn bên trái (có tiệm Hớt tóc), 3 căn bên phải (có tiệm Tạp hóa), 5 căn ló tầng trên sau tường. Dựng bằng code + lớp vôi vẽ tay, không dùng Tripo |
+| Nhà xung quanh | 10 căn cũ: 2 căn bên trái (có tiệm Hớt tóc), 3 căn bên phải (có tiệm Tạp hóa), 5 căn ló tầng trên sau tường. Dựng bằng code + lớp vôi vẽ tay, không dùng Tripo |
 | Ban đêm | **đèn cao áp gắn trên cột điện trước quán** (không có cột đèn riêng), chỉ sáng quanh xe bánh mì. Phần còn lại của quán vẫn tối, để người chơi có lý do nâng cấp đèn. Vài cửa sổ nhà sáng đèn |
 
 Luật dựng:
@@ -193,9 +194,22 @@ Luật dựng:
 - Trước quán chỉ có cột điện và cây ven đường, đứng ngoài hai mép quán. Dây treo cao để góc nhìn mặc định không bị dây cắt ngang.
 - Ánh sáng đổi theo giờ trong game: sáng, trưa, chiều mật ong, chạng vạng, tối.
 - Chữ trên bảng chỉ ghi tên chung, không dùng thương hiệu thật.
-- Mức tải 🟡: phần đứng yên tối đa 48.000 tam giác kể viền và 30 lần vẽ; mỗi xe chạy qua (kể người) tối đa 12.500.
+- Mức tải 🟡: phần đứng yên tối đa 48.000 tam giác kể viền và 30 lần vẽ; cảnh kênh tính riêng, tối đa 16.000; mỗi xe chạy qua (kể người) tối đa 12.500.
 
 Để sau: 🟡 nâng cấp đèn cho quán (chưa có luật, giá), số xe trong bãi theo số khách, mưa, mùa, trang trí ngày lễ, người đi bộ. Cảnh 12 mặt bằng (mục 4.1) làm khi dựng hạng 2, hạng 3.
+
+### 4.3 Trang trí lề đường đối diện quán 🟡 (fen nêu 24/12, **ghi trước, làm sau**)
+
+Lề đường bên kia đường đang trống. Đây là chỗ để người chơi tự trang trí đường phố. Có ba kiểu nền:
+
+| Kiểu | Giá | Có gì |
+|---|---|---|
+| **Lề đường** | mặc định, miễn phí | vỉa hè như hiện tại |
+| **Bờ kè / bờ đê** | khoảng 5.000 xu 🟡 | đổi thành bờ nước có kè, vẫn chừa một dải lề đường để trang trí |
+| **Công viên** | khoảng 5.000 xu 🟡 | đổi thành bãi cỏ, cây, vẫn chừa một dải lề đường để trang trí |
+
+- Dải lề đường chừa lại dùng chung cách đặt đồ với mục 6.1 (lưới ô, xoay 30°, 45°, 90°).
+- Chưa chốt: mua rồi có đổi qua lại miễn phí không; mở từ cấp hay hạng nào; món trang trí gồm những gì, giá bao nhiêu, có thêm khách hay chỉ để đẹp; lên hạng thì giữ hay mất.
 
 ## 5. Tier quán, buff và mở khoá
 
@@ -231,12 +245,14 @@ Luật dựng:
 
 ### 6.1 Sắp xếp quán 🟡 (23/12, mình làm theo ý fen, chờ fen chơi thử)
 
-- Nút **Sắp xếp** trên thanh trên cùng. Bật lên thì **giờ trong game dừng**, cảnh đổi thành **bản vẽ xanh có lưới ô**; chỉ món đang chọn giữ màu thật.
-- Dời được: xe bánh mì, bếp nướng, giỏ bánh mì, bàn ra món, từng bộ bàn ghế. Mỗi món **xoay từng 90°**.
+- Nút **Sắp xếp** trên thanh trên cùng. Bật lên thì **giờ trong game dừng**, có lưới ô. **Món dời được giữ nguyên màu thật; thứ không dời được (cảnh, bàn đang có khách) thành bản vẽ xanh** ✅ (24/12).
+- Dời được: xe bánh mì, bếp nướng, giỏ bánh mì, bàn ra món, góc bừa bộn (hai chồng ghế cao thấp, chồng bàn, bình gas, ba cái thau, thùng thức ăn thừa: một món chung, chỗ cất dù; **chỉ có ở Quán lề đường** ✅ 24/12), từng bộ bàn ghế. Mỗi món **xoay 30°, 45° hoặc 90°** mỗi lần bấm, cộng dồn được ✅ (24/12); va chạm tính theo hình đã xoay.
 - Một ô lưới = 0,5 m, món hít theo nửa ô. Nền xanh = đặt được, đỏ = vướng. Thả chỗ vướng thì món về chỗ cũ, có báo lý do.
 - Không đặt được khi: đè lên món khác, ra ngoài lưới, hoặc làm bồi bàn hết đường tới một bàn hay bàn ra món.
 - **Lưới chỉ vẽ phần đặt được**: thấy ô trống là đặt được. Dải sát lề đường (khoảng 1,4 m) nằm ngoài lưới vì khách đi và xếp hàng ở đó.
 - **Bàn đang có khách thì chưa dời được**, món khác vẫn dời bình thường. (Code cũ khoá hết bàn ghế trong giờ bán; bản này nới ra vì giờ đã dừng.)
+- Bàn ra món: bồi bàn đứng **phía nào còn trống** cũng lấy được món (ưu tiên mặt trước).
+- Chỗ mặc định của xe bánh mì ✅ (fen xếp mẫu 24/12): xe sát góc trái phía đường, bếp nướng bên trái xe, rổ bánh rồi bàn ra món dọc bên phải, ba bàn khách ở nửa phải, góc bừa bộn ở góc trong bên trái. Số liệu: `data/layouts.json`, khoá `vn_banhmi@1`.
 - Đầu bếp và chỗ khách mua mang về đi theo xe; bồi bàn đứng chờ và lấy món đi theo bàn ra món.
 - **Về mặc định**: mọi món về chỗ ban đầu. Lên hạng hoặc đổi mặt bằng thì xếp lại từ đầu; mua thêm bàn mà chỗ mặc định bị vướng thì bàn tự tìm chỗ trống gần nhất.
 - Dời đồ không tốn tiền.
@@ -418,7 +434,22 @@ Luật dựng:
 - **Thực đơn** 🧱: xe bánh mì 7 món; hạng 2 thêm 27 món, hạng 3 thêm 26 món, lấy từ thực đơn Quán Việt của bản cũ (bỏ 7 món của xe hủ tiếu cho đúng chất tiệm bánh mì). Cấp mở đổi theo mốc mới: quán ăn cấp 12–29, nhà hàng cấp 30–40; món nào chỉ học được khi đúng hạng. Lên hạng thì món 0 xu của hạng mới tự có. Món hợp mùa bán đắt hơn ×1,2. Giá vốn khoảng 45–55% giá bán, cân bằng sau.
 - **Chợ** 🧱: người chơi tự đi chợ như code cũ. **Kho không giới hạn.** Chợ cóc chỉ bày hàng mà xe đang chơi cần; chợ bình dân, đầu mối bày đủ hàng tới hạng đó. Giá = giá gốc × mùa (rau đúng mùa ×0,85, trái mùa ×1,3, Đông luôn đắt) × dao động mỗi ngày. 15 phần thịt chỉ treo trưng bày.
 - **Năng lượng đội** 🧱: đầu bếp 30, còn lại 50. Nấu một món −2, ghi món −1, bưng −1. Hết sức thì xỉu, bồi dưỡng 50 xu (mỗi lần sau +25), hồi nửa sức. Hết ca sáng và ca tối cả đội ra chợ ăn (✅ như bản cũ: mở bảng gọi món 30 phút game, người chơi gọi cho từng người, quá giờ thì game tự chọn món rẻ mà no; tổng không vượt tiền đang có). Tối không có ăn thì sáng chỉ còn 60% sức.
-- **Thời tiết** 🧱: 8 kiểu như bản cũ, theo mùa; 2 ngày đầu không mưa; mưa xong thì tạnh. Hạng lề đường mưa mà không dựng dù thì không khách nào ghé; dù 50 xu một cây, tối đa bằng số bàn; người phục vụ đi dựng dù.
+- **Thời tiết** ✅ (fen chốt 24/12; con số do mình đề xuất 🟡). Đổi ngẫu nhiên theo mùa. **Tuần đầu không mưa**, từ tuần 2 mới có; mưa xong thì tạnh. Trời đẹp thì thanh kiên nhẫn tụt chậm, trời xấu thì tụt nhanh:
+
+| Trời | Thanh kiên nhẫn tụt | Khách tới |
+|---|---|---|
+| Gió hiu hiu | chậm hơn 20% | +5% |
+| Nắng ấm | chậm hơn 13% | +10% |
+| Nhiều mây | bình thường | bình thường |
+| Mưa phùn, tuyết | nhanh hơn 11% | −10%, −15% |
+| Gió mạnh | nhanh hơn 18% | −5% |
+| Mưa, nắng gắt | nhanh hơn 25% | −20%, −10% |
+| Bão | nhanh hơn 54% | −45% |
+
+- **Dù che mưa** ✅ (24/12), chỉ ở Quán lề đường: **300 xu một cây**, tối đa bằng số bàn. Dù mua về nằm gấp ở **góc bừa bộn**. Trời mưa: người chơi chạm vào góc bừa bộn (tự chọn bàn, ưu tiên bàn có khách) hoặc chạm bàn trống, nhân vật đi lấy dù, kéo ra bàn rồi bung. Đang mưa thì chỉ bàn có dù mới có khách ngồi; **không bàn nào có dù thì chỉ còn khách mua mang về**, mất hẳn doanh thu khách ngồi lại ✅ (24/12). Tạnh thì chạm lại để cất; sáng hôm sau dù tự về góc. Đang kéo mà tạnh thì nhân vật tự đem về.
+- **Mưa nối ngày** ✅ (24/12): ngày có mưa mà hết ngày vẫn chưa đủ dù cho mọi bàn thì **hôm sau mưa tiếp** (từ sáng, 7 giờ trong game 🟡). Chỉ nối thêm một ngày, không nối mãi 🟡.
+- **Dù của bàn ra món** ✅ (24/12): luôn có sẵn một cây màu be (cùng màu bạt xe), **cất chung ở góc bừa bộn**, không tính vào số dù phải mua. Mưa thì nhân vật người chơi **tự chạy vào lấy ra che bàn ra món trước**, rồi mới làm việc khác; tạnh thì tự đem về cất. Các cây dù còn lại người chơi tự bấm để lấy và cất.
+- **Mái xe bánh mì** ✅ (24/12): mưa thì đầu bếp tự căng bạt vươn ra sau và hai bên, che chỗ nấu. Nền gạch, mặt đường sẫm màu vì ướt; dưới dù và dưới mái xe thì khô.
 - **Nguyên liệu hư theo ngày** 🟡 (fen giao mình đề xuất):
 
 | Nhóm | Hạn dùng |

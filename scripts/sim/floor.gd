@@ -12,7 +12,13 @@ const PROPS := {
 	"grill": {"from_pass": Vector2(-1.85, -1.0), "foot": Rect2(-0.5, -0.45, 1.0, 0.9), "solid": Rect2(-0.5, -0.45, 1.0, 0.9)},
 	"basket": {"from_pass": Vector2(1.37, -0.98), "foot": Rect2(-0.46, -0.46, 0.92, 0.92), "solid": Rect2(-0.5, -0.45, 1.0, 0.9)},
 	"pass": {"from_pass": Vector2.ZERO, "foot": Rect2(-0.8, -0.25, 1.6, 0.5), "solid": Rect2(-0.8, -0.25, 1.6, 0.5)},
+	"stack": {"from_pass": Vector2(3.2, -2.3), "foot": Rect2(-1.16, -0.69, 2.56, 2.09), "solid": Rect2(-1.14, -0.67, 2.52, 2.05), "max_rank": 1},   # góc bừa bộn: chỉ có ở Quán lề đường
 }
+
+
+## Các món rời đang có ở hạng hiện tại.
+static func prop_ids(g) -> Array:
+	return PROPS.keys().filter(func(id): return int(g.state.rank) <= int(PROPS[id].get("max_rank", 99)))
 
 
 static func layout(g) -> Dictionary:
@@ -29,15 +35,21 @@ static func tables(g) -> Array:
 	var grid: Dictionary = lay.grid
 	var origin := vec(grid.origin)
 	var out: Array = []
+	var fixed: Array = lay.get("table_spots", [])   # chỗ bày sẵn cho các bàn đầu tiên: [x, y, góc]
 	var i := 0
 	for kind in KIND_ORDER:
 		for n in int(g.state.tables.get(kind, 0)):
 			var pos := origin + Vector2(float(i % int(grid.cols)) * float(grid.dx), float(i / int(grid.cols)) * float(grid.dy))
+			var rot := 0
+			if i < fixed.size():
+				pos = vec(fixed[i])
+				rot = int(fixed[i][2])
 			var id := "%s_%d" % [kind, n + 1]
 			var moved := _moved(g, id)
 			if not moved.is_empty():
 				pos = Vector2(float(moved.x), float(moved.y))
-			out.append({"id": id, "kind": kind, "seats": int(g.content.table_kinds[kind].seats), "pos": pos, "rot": int(moved.get("rot", 0))})
+				rot = int(moved.rot)
+			out.append({"id": id, "kind": kind, "seats": int(g.content.table_kinds[kind].seats), "pos": pos, "rot": rot})
 			i += 1
 	return out
 
@@ -46,7 +58,7 @@ static func _moved(g, id: String) -> Dictionary:
 	return g.state.get("layout", {}).get(id, {})
 
 
-## Chỗ hiện tại của một món bất kỳ: { pos: Vector2, rot: số lần xoay 90° }.
+## Chỗ hiện tại của một món bất kỳ: { pos: Vector2, rot: góc xoay, độ }.
 static func place_of(g, id: String) -> Dictionary:
 	if not PROPS.has(id):
 		var t := table_by_id(g, id)
@@ -54,28 +66,65 @@ static func place_of(g, id: String) -> Dictionary:
 	var moved := _moved(g, id)
 	if not moved.is_empty():
 		return {"pos": Vector2(float(moved.x), float(moved.y)), "rot": int(moved.rot)}
+	return default_place(g, id)
+
+
+## Chỗ mặc định của món rời: khoá "places" trong data/layouts.json ([x, y, góc]), không có thì tính từ bàn ra món.
+static func default_place(g, id: String) -> Dictionary:
+	var spot: Array = layout(g).get("places", {}).get(id, [])
+	if not spot.is_empty():
+		return {"pos": vec(spot), "rot": int(spot[2])}
 	return {"pos": vec(layout(g).pass) + PROPS[id].from_pass, "rot": 0}
 
 
-## Xoay một điểm `rot` lần 90° (từ +x sang +y).
+## Xoay một điểm `rot` độ (từ +x sang +y). Góc vuông thì tính chẵn, không lẻ số.
 static func turn(v: Vector2, rot: int) -> Vector2:
-	match posmod(rot, 4):
-		1: return Vector2(-v.y, v.x)
-		2: return -v
-		3: return Vector2(v.y, -v.x)
-	return v
+	match posmod(rot, 360):
+		0: return v
+		90: return Vector2(-v.y, v.x)
+		180: return -v
+		270: return Vector2(v.y, -v.x)
+	return v.rotated(deg_to_rad(rot))
+
+
+## Bốn góc của hình chữ nhật r (toạ độ món) sau khi đặt ở `at`, xoay `rot` độ.
+static func corners(r: Rect2, at: Vector2, rot: int) -> PackedVector2Array:
+	return PackedVector2Array([at + turn(r.position, rot), at + turn(Vector2(r.end.x, r.position.y), rot), at + turn(r.end, rot), at + turn(Vector2(r.position.x, r.end.y), rot)])
+
+
+## Hai tứ giác lồi có đè nhau không (tìm một cạnh tách được hai hình).
+static func overlap(a: PackedVector2Array, b: PackedVector2Array) -> bool:
+	for poly in [a, b]:
+		for i in 4:
+			var edge: Vector2 = poly[(i + 1) % 4] - poly[i]
+			var axis := Vector2(-edge.y, edge.x).normalized()
+			var lo_a := INF
+			var hi_a := -INF
+			var lo_b := INF
+			var hi_b := -INF
+			for k in 4:
+				lo_a = minf(lo_a, axis.dot(a[k]))
+				hi_a = maxf(hi_a, axis.dot(a[k]))
+				lo_b = minf(lo_b, axis.dot(b[k]))
+				hi_b = maxf(hi_b, axis.dot(b[k]))
+			if hi_a <= lo_b or hi_b <= lo_a:
+				return false
+	return true
 
 
 static func _turn_rect(r: Rect2, at: Vector2, rot: int) -> Rect2:
-	var a := turn(r.position, rot)
-	return Rect2(at + a, Vector2.ZERO).expand(at + turn(r.end, rot))
+	var c := corners(r, at, rot)
+	return Rect2(c[0], Vector2.ZERO).expand(c[1]).expand(c[2]).expand(c[3])
 
 
-## Vùng chiếm chỗ của một món nếu đặt ở `pos` (dùng khi sắp xếp).
+## Vùng chiếm chỗ của một món, toạ độ theo món lúc chưa xoay.
+static func foot(g, id: String) -> Rect2:
+	return PROPS[id].foot if PROPS.has(id) else _table_rect(table_by_id(g, id).seats)
+
+
+## Khung thẳng bao vùng chiếm chỗ nếu đặt ở `pos` (để hít lưới, giữ trong quán).
 static func footprint(g, id: String, pos: Vector2, rot: int) -> Rect2:
-	if PROPS.has(id):
-		return _turn_rect(PROPS[id].foot, pos, rot)
-	return _turn_rect(_table_rect(table_by_id(g, id).seats), pos, rot)
+	return _turn_rect(foot(g, id), pos, rot)
 
 
 static func _table_rect(seats: int) -> Rect2:
@@ -107,16 +156,18 @@ static func pass_pos(g) -> Vector2:
 	return place_of(g, "pass").pos
 
 
-## Chỗ bồi bàn đứng chờ: trước bàn ra món.
+## Chỗ bồi bàn đứng chờ: cạnh chỗ lấy món, lùi ra một chút.
 static func home_pos(g) -> Vector2:
 	var p := place_of(g, "pass")
-	return _standable(g, p.pos + turn(vec(layout(g).waiter_home) - vec(layout(g).pass), p.rot))
+	var side := _pass_side(g)
+	return _standable(g, p.pos + turn(side + side.normalized() * 0.15, p.rot))
 
 
 ## Chỗ khách mua mang về đứng: đi theo xe.
 static func takeaway_pos(g) -> Vector2:
 	var c := place_of(g, "cart")
-	return _standable(g, c.pos + turn(vec(layout(g).takeaway) - vec(layout(g).pass) - PROPS.cart.from_pass, c.rot))
+	var base := default_place(g, "cart")
+	return _standable(g, c.pos + turn(vec(layout(g).takeaway) - base.pos, c.rot - base.rot))
 
 
 static func _standable(g, v: Vector2) -> Vector2:
@@ -145,6 +196,7 @@ const AREA := Rect2(-4.0, -2.8, 19.0, 14.0) ## vùng đi lại (x, y, rộng, s�
 
 static var _grid_key := ""
 static var _grid: AStarGrid2D = null
+static var _open := {}     ## các ô đi tới được từ cửa
 
 
 const SEAT_GAP := 0.84     ## bề ngang một bàn đôi = khoảng cách hai ghế cạnh nhau (đầu nhân vật rộng ~0,56-0,65 m)
@@ -184,12 +236,14 @@ static func service_spot(g, table_id: String) -> Vector2:
 	if t.is_empty():
 		return home_pos(g)
 	var side := turn(Vector2(table_half_x(t.seats) + 0.45, 0), t.rot)
-	return t.pos - side if _gap(g, t.pos + side) > 0.4 and _gap(g, t.pos - side) < 0.4 else t.pos + side
+	return t.pos - side if not _reachable(g, t.pos + side) and _reachable(g, t.pos - side) else t.pos + side
 
 
-## Khoảng cách từ một điểm tới chỗ đứng được gần nhất.
-static func _gap(g, v: Vector2) -> float:
-	return 0.0 if walkable(g, v) else _world(_nearest_free(grid(g), v)).distance_to(v)
+## Từ cửa có đi tới được chỗ này (hoặc ô trống sát bên) không.
+static func _reachable(g, v: Vector2) -> bool:
+	var a := grid(g)
+	var c := _nearest_free(a, v)
+	return _world(c).distance_to(v) <= 0.4 and _open.has(c)
 
 
 ## Nửa bề ngang của bàn kể cả ghế.
@@ -203,34 +257,51 @@ static func table_half_x(seats: int) -> float:
 ## Chỗ đứng lấy món ở quầy line.
 static func pass_spot(g) -> Vector2:
 	var p := place_of(g, "pass")
-	return p.pos + turn(Vector2(0, 0.85), p.rot)
+	return p.pos + turn(_pass_side(g), p.rot)
 
 
-## Vật cản (đã nới thêm bán kính người): [Rect2].
+## Đứng phía nào của bàn ra món cũng lấy được món: ưu tiên mặt trước, vướng thì mặt sau, rồi hai đầu bàn.
+static func _pass_side(g) -> Vector2:
+	var p := place_of(g, "pass")
+	for side in [Vector2(0, 0.85), Vector2(0, -0.85), Vector2(1.4, 0), Vector2(-1.4, 0)]:
+		if _reachable(g, p.pos + turn(side, p.rot)):
+			return side
+	return Vector2(0, 0.85)
+
+
+## Chỗ đứng lấy / cất dù: cạnh góc bừa bộn, phía nào còn trống thì đứng (ưu tiên bên để dù).
+static func umbrella_spot(g) -> Vector2:
+	var p := place_of(g, "stack")
+	var r: Rect2 = PROPS.stack.foot
+	for side in [Vector2(r.end.x + 0.40, 0.1), Vector2(0.9, r.end.y + 0.40), Vector2(r.position.x - 0.40, 0.4), Vector2(0.9, r.position.y - 0.40)]:
+		if _reachable(g, p.pos + turn(side, p.rot)):
+			return p.pos + turn(side, p.rot)
+	return _standable(g, p.pos + turn(Vector2(r.end.x + 0.40, 0.1), p.rot))
+
+
+## Vật cản (đã nới thêm bán kính người): [{ rect: hình chữ nhật theo món, pos, rot }].
 static func obstacles(g) -> Array:
 	var out: Array = []
 	for w in layout(g).get("walls", []):
-		out.append(Rect2(w[0], w[1], w[2] - w[0], w[3] - w[1]).grow(BODY))
+		out.append({"rect": Rect2(w[0], w[1], w[2] - w[0], w[3] - w[1]).grow(BODY), "pos": Vector2.ZERO, "rot": 0})
 	for t in tables(g):
-		out.append(_turn_rect(_table_rect(t.seats), t.pos, t.rot).grow(BODY))
-	for id in PROPS:
+		out.append({"rect": _table_rect(t.seats).grow(BODY), "pos": t.pos, "rot": t.rot})
+	for id in prop_ids(g):
 		var p := place_of(g, id)
-		out.append(_turn_rect(PROPS[id].solid, p.pos, p.rot).grow(BODY))
+		out.append({"rect": PROPS[id].solid.grow(BODY), "pos": p.pos, "rot": p.rot})
 	return out
 
 
 ## Số chỗ cần tới (bàn, chỗ lấy món, chỗ mua mang về) mà từ cửa không có đường đi.
 static func unreachable(g) -> int:
-	var a := grid(g)
-	var door := _nearest_free(a, vec(layout(g).door))
 	var spots: Array = [pass_spot(g), takeaway_pos(g)]
 	for t in tables(g):
 		spots.append(service_spot(g, t.id))
+	if prop_ids(g).has("stack"):
+		spots.append(umbrella_spot(g))
 	var bad := 0
 	for v in spots:
-		var c := _nearest_free(a, v)
-		if _world(c).distance_to(v) > 0.6 or a.get_id_path(door, c).is_empty():
-			bad += 1
+		bad += 0 if _reachable(g, v) else 1
 	return bad
 
 
@@ -252,15 +323,28 @@ static func grid(g) -> AStarGrid2D:
 	a.cell_size = Vector2.ONE
 	a.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	a.update()
-	for r in obstacles(g):
+	for o in obstacles(g):
+		var r := _turn_rect(o.rect, o.pos, o.rot)
 		var c0 := _cell(r.position)
 		var c1 := _cell(r.end)
 		for x in range(c0.x, c1.x + 1):
 			for y in range(c0.y, c1.y + 1):
+				if int(o.rot) % 90 != 0 and not o.rect.grow(CELL / 2.0).has_point(turn(_world(Vector2i(x, y)) - o.pos, -int(o.rot))):
+					continue   # món xoay xéo: chỉ chặn những ô nó thật sự chạm tới
 				if a.is_in_boundsv(Vector2i(x, y)):
 					a.set_point_solid(Vector2i(x, y), true)
 	_grid = a
 	_grid_key = key
+	_open = {}
+	var todo: Array[Vector2i] = [_nearest_free(a, vec(layout(g).door))]   # loang từ cửa
+	_open[todo[0]] = true
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		for step in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + step
+			if a.is_in_boundsv(n) and not a.is_point_solid(n) and not _open.has(n):
+				_open[n] = true
+				todo.append(n)
 	return a
 
 
