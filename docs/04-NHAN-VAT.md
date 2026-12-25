@@ -89,6 +89,30 @@ Người chơi chọn nam hoặc nữ trước khi bắt đầu ván (chốt 22/
 The young Vietnamese owner of a banh mi cart, early twenties, average friendly body, short tousled dark brown hair, warm confident look. Wears a cream T-shirt, a brown apron tied at the waist as one thick solid shape, dark blue trousers, brown shoes, and a small red bandana tied on the head.
 ```
 
+## Dàn nhân vật đợt 2: ba người bán ở chợ sớm (chờ fen tạo ảnh)
+
+Trong game đang mượn tạm thím Ba, anh Bảy, bà Sáu (bảng `KEEPERS` ở `scripts/view/market.gd`). Dán từng đoạn vào khung prompt ở trên, mỗi lần một người.
+
+### 8. Cô Bủm bán thịt
+Dáng mập tròn, tay to, đứng sau bàn thịt. Màu nhận ra: tạp dề đỏ gạch + khăn rằn quấn đầu. File: `npc-co-bum.glb`.
+```
+Auntie Bum, a big jolly Vietnamese butcher lady in her forties, round chubby body, thick strong arms, rosy cheeks, wide closed-mouth grin, a black-and-white checkered scarf wrapped tightly around her head as one solid shape. She wears a pale yellow short-sleeved blouse, a brick-red apron covering chest and belly as one thick solid shape, dark brown loose trousers rolled to the calf, and blue plastic slippers.
+```
+
+### 9. Cậu Ba bán rau
+Dáng cao gầy, da rám nắng, ngồi ghế đẩu. Màu nhận ra: nón lá + áo bà ba nâu. File: `npc-cau-ba.glb`.
+```
+Uncle Ba, a gentle slim Vietnamese vegetable farmer in his late forties, tanned skin, long face, thin drooping moustache, kind half-smile, small eyes. He wears a wide conical straw hat sitting flat on his head, a plain earth-brown long-sleeved farmer shirt with the sleeves rolled to the elbow, a faded green cloth towel around his neck as one solid shape, black trousers rolled to the knee, and bare feet in black rubber sandals.
+```
+
+### 10. Bà Hai đồ khô
+Dáng thấp, lưng còng, đeo kính. Khác bà Sáu: tóc hoa râm vấn khăn nhung, áo bà ba xanh ngọc. File: `npc-ba-hai.glb`.
+```
+Granny Hai, a small plump Vietnamese grocery lady in her late sixties, slightly hunched, round soft face, small round thin-framed glasses low on her nose, gentle closed smile, grey hair rolled into a dark velvet headband wrapped around her head as one solid ring. She wears a jade-green traditional southern Vietnamese button blouse with loose long sleeves, black satin trousers, a small brown cloth money pouch at the waist, and wooden clogs.
+```
+
+Có ảnh ưng thì gửi thẳng, mình dựng Tripo (mỗi người dưới 70 credit), phủ màu, gắn xương rồi thay vào chợ.
+
 ## Tạo model trên Tripo
 
 1. Ảnh ưng rồi mới bấm tạo model (mỗi lần tốn credit).

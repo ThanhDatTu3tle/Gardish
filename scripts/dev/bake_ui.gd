@@ -9,6 +9,7 @@ const Npc := preload("res://scripts/view/npc.gd")
 const Steam := preload("res://scripts/view/steam.gd")
 const Cart := preload("res://scripts/view/cart.gd")
 const Umbrella := preload("res://scripts/view/umbrella.gd")
+const Bench := preload("res://scripts/view/bench.gd")
 
 const SVG := "res://tools/ui/svg/"
 const WIDTH := 2048
@@ -52,6 +53,10 @@ func _initialize() -> void:
 	var shade := _toon(Umbrella.top_mesh(), 2.4)
 	shade.add_child(_toon(Umbrella.stand_mesh(), 2.4))
 	await _shoot("do_du", shade, 220, Vector3(0, 1.22, 0), 2.75, 12.0, 20.0)
+	var seat: Node3D = Bench.build()
+	seat.get_child(1).free()   # chụp một cái ghế thôi
+	seat.get_child(0).transform = Transform3D.IDENTITY
+	await _shoot("bench", seat, 220, Vector3(0, 0.40, 0), 1.25, 22.0, 28.0)
 	for id in ["main_nam", "main_nu"]:
 		var who := Npc.new()
 		who.setup_person(id)

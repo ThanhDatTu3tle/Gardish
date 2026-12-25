@@ -12,6 +12,7 @@ const Calendar := preload("res://scripts/sim/calendar.gd")
 const Customers := preload("res://scripts/sim/customers.gd")
 const Kitchen := preload("res://scripts/sim/kitchen.gd")
 const Inventory := preload("res://scripts/sim/inventory.gd")
+const Market := preload("res://scripts/sim/market.gd")
 const Menu := preload("res://scripts/sim/menu.gd")
 const Staff := preload("res://scripts/sim/staff.gd")
 const Crew := preload("res://scripts/sim/crew.gd")
@@ -520,10 +521,10 @@ func _page_market(page: VBoxContainer) -> void:
 	var ids: Array = content.items.keys()
 	ids.sort()
 	for item in ids:
-		if not Inventory.on_sale(game, item):
+		if not Market.on_sale(game, item):
 			continue
 		var f := _flow(mc)
-		_label(f, "%s - %d xu  " % [tr(content.items[item].name), Inventory.price_of(game, item)])
+		_label(f, "%s - %d xu  " % [tr(content.items[item].name), roundi(Market.unit(game, item))])
 		for q in [1, 5, 10]:
 			_btn(f, "Mua %d" % q, func(): _do({"type": "market/buy", "item": item, "qty": q}))
 

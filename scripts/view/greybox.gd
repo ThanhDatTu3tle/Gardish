@@ -25,7 +25,11 @@ const Shop := preload("res://scripts/sim/shop.gd")
 const Stack := preload("res://scripts/view/stack.gd")
 const Steam := preload("res://scripts/view/steam.gd")
 const Umbrella := preload("res://scripts/view/umbrella.gd")
+const Bench := preload("res://scripts/view/bench.gd")
 const WeatherView := preload("res://scripts/view/weather_view.gd")
+const MarketView := preload("res://scripts/view/market.gd")
+const Market := preload("res://scripts/sim/market.gd")
+const MarketTalk := preload("res://scripts/ui/market_talk.gd")
 const Npc := preload("res://scripts/view/npc.gd")
 const Dishes := preload("res://scripts/view/dishes.gd")
 const ArrangeView := preload("res://scripts/view/arrange_view.gd")
@@ -34,6 +38,7 @@ const Menu := preload("res://scripts/sim/menu.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Panels := preload("res://scripts/ui/panels.gd")
 const Bubbles := preload("res://scripts/ui/bubbles.gd")
+const Photo := preload("res://scripts/ui/photo.gd")
 const HAIR_COLORS := [Color(0.22, 0.16, 0.13), Color(0.35, 0.22, 0.12), Color(0.12, 0.1, 0.1), Color(0.55, 0.4, 0.2), Color(0.62, 0.62, 0.62)]
 
 const CARRY_AT := Vector3(0, 0.50, 0.33)   ## đĩa trên tay so với người bưng
@@ -49,7 +54,6 @@ var game
 var speed := 1.0
 var paused := true
 var auto_serve := false
-var memo := {"dishes": 30}
 
 var camera: Camera3D
 var static_root: Node3D
@@ -65,6 +69,7 @@ var chair_nodes := {} ## id bàn -> Array[{node, sp: Vector2, face: float, shift
 
 # HUD
 var hud: Control              ## HUD (scripts/ui/hud.gd): ví, lịch, đồng hồ, dây phiếu, kệ nút
+var photo: CanvasLayer        ## chụp hình game (scripts/ui/photo.gd)
 var panels: Control           ## các bảng giữa màn hình (scripts/ui/panels.gd)
 var bubbles: Control          ## bong bóng khách, thẻ tên, xu bay (scripts/ui/bubbles.gd)
 var takings := 0              ## tiền vừa thu, chờ sự kiện khách rời bàn để cho xu bay từ bàn đó
@@ -80,6 +85,7 @@ var item_nodes := {}          ## id món dời được (cart, grill, steam, bas
 var place_sig := ""
 var umbrellas: Node3D         ## dù gấp / đang kéo / bung
 var weather_view: Node3D      ## mưa, gió, nắng
+var market: Node3D             ## chợ sớm cạnh quán + Tạp hóa bà Hai
 var seen_weather := ""
 var cart_model: Node3D        ## xe đang hiện (theo state.cart_skin)
 var cart_kit: GDScript = CartInox
@@ -115,6 +121,9 @@ func _ready() -> void:
 	arrange = ArrangeView.new()
 	add_child(arrange)
 	arrange.setup(self)
+	market = MarketView.new()
+	add_child(market)
+	market.setup(self)
 	_new_game()
 	if OS.get_cmdline_user_args().has("--gan"):   # chụp gần xe
 		cam_target = Vector3(1.6, 0.5, 0.4)
@@ -152,10 +161,15 @@ func _ready() -> void:
 		_start()
 		auto_serve = true
 		speed = 3.0
+	for a in OS.get_cmdline_user_args():   # đi chợ luôn: --cho (sạp đầu), --cho=ba, --cho=hai; kèm --gio=600 thì ra Tạp hóa
+		if a.begins_with("--cho"):
+			_start()
+			market.enter.call_deferred(a.trim_prefix("--cho").trim_prefix("="))
 
 
 func _new_game() -> void:
 	arrange.leave()
+	market.leave()
 	game = Game.new(content, State.create(content, LINE, int(Time.get_unix_time_from_system()) % 100000))
 	game.event.connect(_on_event)
 	for id in party_nodes:
@@ -267,6 +281,7 @@ func _build_world() -> void:
 		_box(cart, Vector3(2.4, 1.0, 0.9), Vector3(0, 0.6, 0), Color(0.75, 0.25, 0.2))  # thân xe
 		_box(cart, Vector3(2.8, 0.1, 1.4), Vector3(0, 2.5, 0), Color(0.95, 0.55, 0.2))  # mái bạt
 	item_nodes.steam.add_child(Steam.build())   # nồi hấp, xửng hấp: hiện theo món đã học, xem place_items()
+	item_nodes.bench.add_child(Bench.build())   # hiện khi đã mua
 	item_nodes.stack.add_child(Stack.build())   # góc bừa bộn; dù chưa dùng cũng cất ở đây
 	_pickable(item_nodes.stack, Vector3(2.5, 1.3, 2.05), {"type": "corner"}, Vector3(0.12, 0.65, 0.35))
 	var pass_node: Node3D = item_nodes.pass
@@ -292,7 +307,7 @@ func place_items() -> void:
 
 ## Đồ vừa dời: đặt lại món, cho khách đang đi tính lại đường.
 func _sync_places() -> void:
-	var sig := str(game.state.layout) + table_sig + str(game.state.menu.unlocked)
+	var sig := str(game.state.layout) + table_sig + str(game.state.menu.unlocked) + str(game.state.get("bench", 0))
 	if sig == place_sig:
 		return
 	place_sig = sig
@@ -305,7 +320,7 @@ func _sync_places() -> void:
 ## Dựng lại bàn khi số bàn đổi (mua thêm, lên hạng).
 func _sync_tables() -> void:
 	var tables := Floor.tables(game)
-	var sig := str(game.state.tables) + str(game.state.get("bench", 0))
+	var sig := str(game.state.tables)
 	if sig == table_sig:
 		return
 	table_sig = sig
@@ -342,10 +357,6 @@ func _sync_tables() -> void:
 		_pickable(n, Vector3(w + 0.8, 1.2, 2.0), {"type": "table", "id": t.id}, Vector3(0, 0.6, 0))
 		var room: Rect2 = Floor._table_rect(t.seats)
 		ArrangeView.add_handle(n, t.id, Vector3(room.size.x, 1.0, room.size.y), Vector3(0, 0.5, 0))
-	if int(game.state.get("bench", 0)) > 0:
-		var door := Floor.vec(content.layout_for(LINE).door)
-		var bench := _box(static_root, Vector3(2.4, 0.45, 0.5), Vector3(door.x - 1.8, 0.22, door.y - 0.6), Color(0.62, 0.62, 0.6))
-		bench.name = "GheDa"
 
 
 func _build_hud() -> void:
@@ -363,6 +374,9 @@ func _build_hud() -> void:
 	add_child(over)
 	over.add_child(panels)
 	panels.setup(self)
+	photo = Photo.new()
+	add_child(photo)
+	photo.setup(self)
 	if OS.get_cmdline_user_args().has("--nu"):
 		pick_hero("main_nu")
 
@@ -408,13 +422,6 @@ func _weather_news(id: String) -> String:
 	return tr(content.weathers[id].name) + (". " + mood if mood != "" else "")
 
 
-## Tạm thời (chưa có cảnh chợ): mua đủ nguyên liệu cho khoảng 1 ngày như bot.
-func _quick_market() -> void:
-	var before: int = game.state.money
-	Bot._restock(game, memo)
-	_toast("Đã mua nguyên liệu hết %d xu" % (before - game.state.money) if before > game.state.money else "Kho còn đủ, chưa cần mua")
-
-
 ## Món của hạng này chưa học, xếp theo cấp rồi giá.
 func to_learn() -> Array:
 	var s: Dictionary = game.state
@@ -437,7 +444,7 @@ func low_stock() -> bool:
 func shelf_pressed(id: String) -> void:
 	match id:
 		"market":
-			_quick_market()
+			market.enter()
 		"arrange":
 			arrange.enter()
 		_:
@@ -483,20 +490,22 @@ func _process(delta: float) -> void:
 		elif seen_weather != "" and s.phase == "open":
 			_toast(_weather_news(s.weather.id))
 		seen_weather = s.weather.id
-	street.moving = not paused
+	street.moving = not paused or market.on
 	var minute := 600.0 if arrange.on and not arrange.preview else float(s.minute)   # bản vẽ luôn sáng như ban ngày
 	var plan: bool = arrange.on and not arrange.preview
-	var flow := 0.0 if paused else delta * minf(speed, 1.5)
+	var flow := delta if market.on else (0.0 if paused else delta * minf(speed, 1.5))
 	weather_view.visible = not plan
 	_sync_awning(flow, plan)
 	var cart_node: Node3D = item_nodes.cart
 	var a := -cart_node.rotation.y
 	var over := Rect2(cart_kit.AWNING.position * awning_out, cart_kit.AWNING.size * awning_out)
-	var turning: bool = weather_view.step(s.weather.id, delta, flow, cam_target, umbrellas.covers(),
+	var turning: bool = weather_view.step(s.weather.id, delta, flow, cam_target, umbrellas.covers() + market.covers(),
 			Vector4(cart_node.global_position.x, cart_node.global_position.z, cos(a), sin(a)), Vector4(over.position.x, over.position.y, over.end.x, over.end.y), street)
 	if absf(minute - lit_minute) >= 1.0 or turning:   # một phút game cập nhật một lần là đủ mượt
 		lit_minute = minute
-		street.set_lamp(Daylight.apply(lit_minute, sun, sky))
+		var dark := Daylight.apply(lit_minute, sun, sky)
+		street.set_lamp(dark)
+		market.set_lamp(dark)
 		if not plan:
 			weather_view.tint(sun, sky)
 	_sync_cart()
@@ -506,11 +515,12 @@ func _process(delta: float) -> void:
 	_sync_chairs(delta)
 	_sync_workers(delta)
 	umbrellas.sync(delta * (0.0 if paused else 1.0))
+	market.sync(delta, 0.0 if paused else delta * speed)
 	_sync_kitchen()
 	_sync_dishes()
 	if arrange.on:
 		arrange.update()
-	bubbles.visible = not arrange.on
+	bubbles.visible = not arrange.on and not market.on
 	if bubbles.visible:
 		bubbles.sync(delta)
 	hud.sync(delta)
@@ -552,7 +562,6 @@ func _sync_awning(flow: float, plan: bool) -> void:
 
 
 func _show_day_end() -> void:
-	memo.dishes = int(game.state.restaurant.stats.get("dishes", 0))
 	panels.open("day")
 
 
@@ -568,6 +577,9 @@ func _on_event(name: String, data: Dictionary) -> void:
 			if data.ate and takings > 0 and party_nodes.has(data.id):
 				bubbles.fly_coins(party_nodes[data.id].get_meta("bubble"), takings, hud.purse_spot())
 			takings = 0
+		"market/heart":
+			var who: String = tr(content.market.vendors.filter(func(v): return v.id == data.vendor)[0].name)
+			_toast("%s quý bạn hơn rồi, %s" % [who, MarketTalk.perk(content.market.hearts, int(data.hearts))], 4.0)
 		"level/up":
 			_toast("Lên cấp %d!" % int(data.level), 3.5)
 		"star/up":
@@ -581,6 +593,8 @@ func hint() -> Array:
 		return ["warn", "Bạn kiệt sức rồi, chờ tới giờ ăn cho lại sức nhé."]
 	if Weather.needs_umbrella(game) and int(s.umbrellas.owned) == 0:
 		return ["umbrella", "Mưa rồi mà chưa có dù, chỉ còn khách mua mang về. Mua dù ở Mua sắm."]
+	if Market.is_open(game) and not Market.missing(game, Market.suggested(game)).is_empty():
+		return ["market", "Chợ sớm đang họp cạnh quán, %d giờ là tan. Đi chợ thôi!" % (int(Market.rules(game).close) / 60)]
 	if not Floor.accepting(game, float(s.minute)) and s.restaurant.parties.is_empty():
 		return ["wait", "Quán đang nghỉ. Tranh thủ đi chợ, xếp lại quán, hoặc tua nhanh."]
 	var job := next_job()
@@ -605,6 +619,9 @@ func next_job() -> Dictionary:
 
 ## Bấm giấy nhắc việc: đưa camera tới chỗ cần làm, bong bóng khách đó nhảy lên cho dễ thấy.
 func show_job() -> void:
+	if hint().front() == "market":
+		market.enter()
+		return
 	var job := next_job()
 	if job.has("party") and party_nodes.has(job.party):
 		_look_at_party(int(job.party))
@@ -655,12 +672,20 @@ func ticket_pressed(id: int) -> void:
 
 # ---------- khách ----------
 
-## Chỗ đứng chờ (không có bàn): ghế đá cạnh cửa nếu đã mua, không thì đứng thành hàng trên vỉa hè.
+## Chỗ chờ bàn của người thứ index: có ghế đá thì ngồi ghế đá, hết chỗ (hoặc chưa mua) thì đứng thành hàng trên vỉa hè.
 func _queue_spot(index: int) -> Vector3:
 	var door := Floor.vec(content.layout_for(LINE).door)
-	if int(game.state.get("bench", 0)) > 0 and index < 4:
-		return Vector3(door.x - 2.6 + 0.55 * index, 0, door.y - 0.6)
-	return Vector3(door.x + 1.4 - 0.6 * index, 0, door.y + 0.3)
+	if _on_bench(index):
+		var p := Floor.place_of(game, "bench")
+		var v: Vector2 = p.pos + Floor.turn(Floor.bench_seat(index), p.rot)
+		return Vector3(v.x, 0, v.y)
+	var bought: bool = int(game.state.get("bench", 0)) > 0
+	var i := index - (Floor.BENCH_SEATS.size() if bought else 0)
+	return Vector3(door.x + (2.0 if bought else 1.4) - 0.6 * i, 0, door.y + 0.3)   # có ghế đá thì hàng đứng lùi sang phải, không che người ngồi
+
+
+func _on_bench(index: int) -> bool:
+	return int(game.state.get("bench", 0)) > 0 and index < Floor.BENCH_SEATS.size()
 
 
 ## Điểm đích của từng người trong nhóm (ghế, chỗ đứng mang về, chỗ chờ).
@@ -719,6 +744,7 @@ func _sync_parties(delta: float) -> void:
 			node = _make_party(p)
 			party_nodes[p.id] = node
 		var targets := _person_targets(p, queue_i)
+		var first := queue_i
 		if p.table == "":
 			queue_i += int(p.size)
 		node.set_meta("table", p.table)
@@ -737,6 +763,9 @@ func _sync_parties(delta: float) -> void:
 				var seat_at: Vector3 = (ch.node as Node3D).global_position
 				person.position = person.position.lerp(seat_at, minf(1.0, delta * 10.0))
 				person.rotation.y = ch.face + (ch.table as Node3D).rotation.y
+			elif arrived and p.table == "" and _on_bench(first + i):   # chờ bàn: ngồi ghế đá, quay mặt theo ghế
+				seated = true
+				person.rotation.y = -deg_to_rad(Floor.place_of(game, "bench").rot)
 			var moving: bool = (person.position - before).length() > 0.001 and not seated
 			person.step(vis_dt, moving, seated, seated and p.phase == "eating")
 			center += person.position
@@ -845,6 +874,7 @@ func _sync_workers(delta: float) -> void:
 			node.rotation.y = atan2(move.x, move.z)
 		var before_w := node.position
 		node.position = node.position.lerp(target, minf(1.0, delta * 12.0))
+		node.visible = not (key == "player" and market.on)   # chủ quán đang ở ngoài chợ
 		node.set("carrying", not w.carrying.is_empty() or w.get("umbrella", false))
 		node.set("reaching", w.task.get("kind", "") == "umbrella" and float(w.work) > 0.0)
 		node.call("step", delta * (0.0 if paused else speed), (node.position - before_w).length() > 0.004, false, false)
@@ -969,6 +999,8 @@ func _rotate_cam(rel: Vector2) -> void:
 
 
 func _pan_cam(rel: Vector2) -> void:
+	if market.on:   # trong chợ camera đi theo người
+		return
 	var right := camera.global_transform.basis.x
 	var fwd := Vector3(-right.z, 0, right.x)
 	var k := cam_dist * 0.0016
@@ -979,7 +1011,7 @@ func _pan_cam(rel: Vector2) -> void:
 
 
 func _zoom_cam(factor: float) -> void:
-	cam_dist = clampf(cam_dist * factor, 5.0, 24.0)
+	cam_dist = clampf(cam_dist * factor, 3.4 if market.on else 5.0, MarketView.MAX_DIST if market.on else 24.0)
 	_update_camera()
 
 
@@ -988,6 +1020,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# Điện thoại phát cả sự kiện chuột giả từ ngón tay: bỏ qua, chỉ dùng sự kiện chạm
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if market.on and market.input(event):   # đang giữ ngón tay để đi trong chợ
 		return
 	var held: bool = arrange.on and arrange.input(event)   # đang giữ một món: camera đứng yên
 	if event is InputEventMouseButton:
@@ -1049,6 +1083,9 @@ func _pick_at(pos: Vector2) -> void:
 	if arrange.on:   # chạm ra ngoài: bỏ chọn
 		arrange.select("")
 		return
+	if market.on:
+		market.tap(pos)
+		return
 	var party: int = bubbles.hit(pos)   # bong bóng nằm trên cùng nên xét trước
 	if party >= 0:
 		_on_pick({"type": "party", "id": party})
@@ -1058,6 +1095,11 @@ func _pick_at(pos: Vector2) -> void:
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or not hit.collider.has_meta("pick"):
+		if market.is_corner(market._ground(pos)):   # góc đường bên phải: qua chợ
+			if Market.is_open(game):
+				market.enter()
+			elif game.state.phase == "open":
+				_toast("Chợ cóc tan rồi, mai họp tiếp. Chạm tấm biển để ra Tạp hóa bà Hai")
 		return
 	_on_pick(hit.collider.get_meta("pick"))
 
@@ -1090,6 +1132,17 @@ func _on_pick(pick: Dictionary) -> void:
 				_toast("Góc bừa bộn: chỗ cất dù che mưa. Hiện chưa có cây nào")
 		"pass":
 			_cmd({"type": "service/pickup"}, "Ra quầy lấy món")
+		"market":   # chạm sạp chợ, hoặc kệ hàng Tạp hóa
+			if pick.id != MarketView.SHOP and not Market.is_open(game):
+				return
+			if pick.id == MarketView.SHOP and Market.is_open(game):
+				_toast("Bà Hai đang bán ngoài chợ, chợ tan bà mới về mở Tạp hóa")
+				return
+			market.enter()
+		"to_market":   # biển Chợ cóc trên cột điện
+			if not Market.is_open(game):
+				_toast("Chợ cóc tan rồi, mình ra Tạp hóa bà Hai")
+			market.enter()
 
 
 func _act_on_party(p: Dictionary) -> void:

@@ -1,0 +1,36 @@
+{
+  "_doc": "Chợ sớm cạnh quán (luật: docs/03-LUAT-CHOI.md mục 8, chốt 25/12). Phút tính trong ngày. Giá một phần = giá hôm nay (state.prices) × các hệ số dưới đây.",
+  "_hours": "Chợ họp lúc quán chưa mở, quán mở cửa là tan. Ngoài giờ đó mua ở Tạp hóa bà Hai (đủ mọi mặt hàng, giá ×shop_mul).",
+  "open": 300,
+  "close": 360,
+  "shop_mul": 1.2,
+  "_vendors": "stall = sạp trong items.json. rank = hạng quán tối thiểu mới có mặt. Không ai trùng sạp.",
+  "vendors": [
+    { "id": "bum", "stall": "meat", "name": "vendor.bum", "rank": 1 },
+    { "id": "ba", "stall": "produce", "name": "vendor.ba", "rank": 1 },
+    { "id": "hai", "stall": "dry", "name": "vendor.hai", "rank": 1 },
+    { "id": "nhung", "stall": "seafood", "name": "vendor.nhung", "rank": 2 }
+  ],
+  "_peak": "Hàng đang rộ: mỗi ngày một loại, chọn trong nguyên liệu của các món đã học.",
+  "peak_mul": 0.65,
+  "_rain": "Mưa thì rau củ đắt hơn.",
+  "rain_produce_mul": 1.1,
+  "_errand": "Nhờ người đi chợ giùm: chỉ trong giờ chợ, cộng thêm phần này, không được bớt, không thêm thân.",
+  "errand_fee": 0.1,
+  "_portions": "Số phần món dự kiến bán trên Giấy đi chợ: hôm qua bán × portions_mul, làm tròn lên theo portion_step. Ngày đầu dùng first_portions.",
+  "first_portions": 30,
+  "portions_mul": 1.2,
+  "portion_step": 5,
+  "tap_qty": 5,
+  "_hearts": "Mối quen: tổng số phần đã mua ở sạp đó (Tạp hóa tính cho bà Hai) đạt `bought` thì lên một tim, không bao giờ tụt. gift = số phần tặng thêm mỗi ngày (khi mua từ gift_min phần trong ngày); off = tự bớt giá; tip = mách hàng rộ ngày mai. 🟡",
+  "gift_min": 10,
+  "hearts": [
+    { "bought": 60, "gift": 2, "off": 0.0, "tip": false },
+    { "bought": 250, "gift": 2, "off": 0.0, "tip": true },
+    { "bought": 700, "gift": 3, "off": 0.03, "tip": true },
+    { "bought": 1500, "gift": 4, "off": 0.03, "tip": true },
+    { "bought": 3000, "gift": 5, "off": 0.06, "tip": true }
+  ],
+  "_haggle": "Xin bớt: mỗi sạp một lần mỗi ngày. chance theo số tim (0..5); được thì hôm đó sạp này bớt thêm `off`. 🟡",
+  "haggle": { "off": 0.1, "chance": [0.4, 0.5, 0.6, 0.7, 0.8, 0.9] }
+}

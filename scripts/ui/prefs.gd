@@ -16,11 +16,11 @@ static func _open() -> ConfigFile:
 
 ## Cỡ HUD: 1 = cỡ vẽ gốc. Điện thoại không cho nhỏ quá để ngón tay còn bấm trúng.
 static func hud_range() -> Vector2:
-	return Vector2(0.65 if _phone() else 0.5, 1.2)
+	return Vector2(0.65 if phone() else 0.5, 1.2)
 
 
 static func hud_default() -> float:
-	return 0.8 if _phone() else 0.7
+	return 0.8 if phone() else 0.7
 
 
 static func hud_scale() -> float:
@@ -37,5 +37,6 @@ static func save_hud_scale(v: float) -> void:
 	_open().save(FILE)
 
 
-static func _phone() -> bool:
+## Điện thoại, máy tính bảng (hoặc giả làm điện thoại khi thử: --taitho).
+static func phone() -> bool:
 	return OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--taitho")

@@ -38,6 +38,7 @@ var crew: Dictionary = {}
 var weathers: Dictionary = {} ## id -> def
 var weather_rules: Dictionary = {}
 var umbrella_rules: Dictionary = {}
+var market: Dictionary = {} ## market.json: giờ chợ, sạp, mối quen, xin bớt
 
 var _errors: Array[String] = []
 
@@ -86,6 +87,7 @@ func load_from(dir: String = DEFAULT_DIR) -> Array[String]:
 	weathers = _index(wf.get("weathers", []), "weathers")
 	weather_rules = {"no_rain_days": wf.get("no_rain_days", 0)}
 	umbrella_rules = wf.get("umbrella", {})
+	market = _read(dir, "market.json")
 	if _errors.is_empty():
 		_validate()
 	return _errors.duplicate()
@@ -244,6 +246,12 @@ func _validate() -> void:
 		var it: Dictionary = items[id]
 		if not it.get("infinite", false) and not shelf_days.has(it.get("category", "")):
 			_errors.append("items %s: nhóm hàng lạ %s" % [id, it.get("category")])
+	var stalls: Array = market.get("vendors", []).map(func(v): return v.stall)
+	for id in items:
+		if not items[id].get("infinite", false) and not stalls.has(items[id].get("stall", "")):
+			_errors.append("items %s: không có người bán cho sạp %s" % [id, items[id].get("stall")])
+	if market.get("haggle", {}).get("chance", []).size() != market.get("hearts", []).size() + 1:
+		_errors.append("market: haggle.chance phải có đủ cho 0..%d tim" % market.get("hearts", []).size())
 	for id in recipes:
 		var r: Dictionary = recipes[id]
 		if not lines.has(r.get("line", "")):

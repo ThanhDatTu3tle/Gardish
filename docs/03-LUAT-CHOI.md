@@ -181,11 +181,12 @@ Bối cảnh chỉ là hình, không đổi luật chơi. Mỗi mô hình kinh d
 | Cỡ quán | **ngắn, 10,8 m** (trước là 15,2 m), sâu 8,8 m. Đủ 3 bàn tối đa của hạng 1, xếp 2 cột. Chật để người chơi muốn mở rộng đất |
 | Nền quán | **chỉ một loại vỉa hè**: bê tông / gạch khổ lớn, cũ và nứt nhẹ. Không chia hai màu |
 | Bên trái | **bãi cỏ giữ xe** nhỏ (6,6 x 4,5 m): hai xe đạp, một xe Cub, một Vespa. Một chiếc taxi cổ leo lên vỉa hè đỗ |
-| Bên phải | **khu đất trống bỏ hoang**, rào tôn cũ: chỗ để mở rộng quán sau này |
+| Bên phải | **khu đất trống bỏ hoang**, rào tôn cũ: chỗ để mở rộng quán sau này. Vỉa hè trước rào là chỗ họp **chợ sớm** (mục 8.4) |
 | Phía trước | bó vỉa đá, **miệng cống** có tấm đan, **lòng đường thấp hơn vỉa hè**, lâu lâu có xe đạp, xích lô, xe Cub, Vespa, taxi cổ, xe lam chở khách chạy qua (tối đa 3 xe trên cả đoạn đường) |
 | Đầu phố bên trái | ✅ (fen thêm 24/12) **con kênh nước trong xanh** cắt ngang, **cầu sắt vòm** sơn trắng bạc kiểu cầu Trường Tiền (fen chọn mẫu) cho xe chạy qua, có lối đi bộ và lan can ống tròn; bờ bên kia có dừa, nhà sàn, đồi xa; xuồng ba lá chở trái cây, lục bình, vịt mẹ dẫn vịt con. Chỉ vẽ khi camera nhìn tới |
 | Sát lề đường | dãy **cột điện bê tông vuông có lỗ kiểu Việt Nam**: cuộn dây thừa, hộp công tơ, ống sắt khoanh đỏ trắng, dây văng ngang |
 | Cây ven đường | 1–2 cây to đứng ngoài hai mép quán, **gốc quét vôi trắng**, có số cây; tán bắt đầu từ khoảng 6,5 m để không che quán |
+| Cuối phố bên phải | ✅ (fen thêm 26/12) **công trường tạm** đào vỉa hè lắp cống, chắn hết lối đi sau Tạp hóa: rào sọc đỏ trắng, biển "Công trường", hố đào, máy trộn, giàn giáo tre. Sau này mở thêm phố thì dọn đi |
 | Nhà xung quanh | 10 căn cũ: 2 căn bên trái (có tiệm Hớt tóc), 3 căn bên phải (có tiệm Tạp hóa), 5 căn ló tầng trên sau tường. Dựng bằng code + lớp vôi vẽ tay, không dùng Tripo |
 | Ban đêm | **đèn cao áp gắn trên cột điện trước quán** (không có cột đèn riêng), chỉ sáng quanh xe bánh mì. Phần còn lại của quán vẫn tối, để người chơi có lý do nâng cấp đèn. Vài cửa sổ nhà sáng đèn |
 
@@ -246,7 +247,7 @@ Lề đường bên kia đường đang trống. Đây là chỗ để người 
 ### 6.1 Sắp xếp quán 🟡 (23/12, mình làm theo ý fen, chờ fen chơi thử)
 
 - Nút **Sắp xếp** trên thanh trên cùng. Bật lên thì **giờ trong game dừng**, có lưới ô. **Món dời được giữ nguyên màu thật; thứ không dời được (cảnh, bàn đang có khách) thành bản vẽ xanh** ✅ (24/12).
-- Dời được: xe bánh mì, bếp nướng, bàn hấp (hai món này phải học món mới có, xem mục 6.3), giỏ bánh mì, bàn ra món, góc bừa bộn (hai chồng ghế cao thấp, chồng bàn, bình gas, ba cái thau, thùng thức ăn thừa: một món chung, chỗ cất dù; **chỉ có ở Quán lề đường** ✅ 24/12), từng bộ bàn ghế. Mỗi món **xoay 30°, 45° hoặc 90°** mỗi lần bấm, cộng dồn được ✅ (24/12); va chạm tính theo hình đã xoay.
+- Dời được: xe bánh mì, bếp nướng, bàn hấp (hai món này phải học món mới có, xem mục 6.3), giỏ bánh mì, **ghế đá** (hai cái kê cạnh nhau, 4 chỗ, mua 300 xu mới có; hình theo mẫu fen gửi 25/12, khách chờ bàn ngồi hẳn lên ghế), bàn ra món, góc bừa bộn (hai chồng ghế cao thấp, chồng bàn, bình gas, ba cái thau, thùng thức ăn thừa: một món chung, chỗ cất dù; **chỉ có ở Quán lề đường** ✅ 24/12), từng bộ bàn ghế. Mỗi món **xoay 30°, 45° hoặc 90°** mỗi lần bấm, cộng dồn được ✅ (24/12); va chạm tính theo hình đã xoay.
 - Một ô lưới = 0,5 m, món hít theo nửa ô. Nền xanh = đặt được, đỏ = vướng. Thả chỗ vướng thì món về chỗ cũ, có báo lý do.
 - Không đặt được khi: đè lên món khác, ra ngoài lưới, hoặc làm bồi bàn hết đường tới một bàn hay bàn ra món.
 - **Lưới chỉ vẽ phần đặt được**: thấy ô trống là đặt được. Dải sát lề đường (khoảng 1,4 m) nằm ngoài lưới vì khách đi và xếp hàng ở đó.
@@ -304,7 +305,7 @@ Lề đường bên kia đường đang trống. Đây là chỗ để người 
   - Đồ khô tạp hoá bà Hai. Code cũ tên "Chuyên đồ khô, mì, bún, phở", cần đổi.
 - Tên chợ và tên người bán của Nhật, Hàn tạm thời giống Việt Nam.
 - Chợ cóc chỉ bày đúng hàng mà mô hình đang chơi cần.
-- Giá giữ như code cũ: giá gốc × hệ số mùa (đúng mùa ×0,85, trái mùa ×1,3) × dao động mỗi ngày (×0,8–1,25).
+- Giá giữ như code cũ: giá gốc × hệ số mùa (đúng mùa ×0,85, trái mùa ×1,3) × dao động mỗi ngày (×0,8–1,25). Từ 25/12 nhân thêm các hệ số ở mục 8.4.
 
 ### 8.2 Gợi ý hình ảnh chợ Nhật, Hàn cho bản 1.0 🟡
 
@@ -321,6 +322,38 @@ Lề đường bên kia đường đang trống. Đây là chỗ để người 
 - Giữ lúa mì và lúa thóc (hàng trung gian của nông trại).
 - Xếp lại cấp mở món theo mốc mới (quán ăn từ cấp 12, nhà hàng từ cấp 30).
 - Hạ cà phê và sữa đặc xuống hạng 1 cho xe cà phê.
+
+### 8.4 Chợ sớm cạnh quán ✅ (fen chốt 25/12 theo bản phác, thay cảnh chợ riêng của bản web)
+
+Chợ cóc **họp ngay trên vỉa hè trước rào đất trống, sát bên phải quán**. Không chuyển cảnh: camera lướt sang, chủ quán xách giỏ nhựa đỏ ra mua.
+
+| Luật | Nội dung |
+|---|---|
+| Giờ họp | **5:00–6:00**, trước giờ bán. Quán mở cửa là dọn: thu dù, gánh hàng đi ngang trước quán về đầu phố bên trái |
+| Đồng hồ | **dừng** suốt lúc đi chợ |
+| Người bán ở hạng 1 | cô Bủm (thịt), cậu Ba (rau), bà Hai (đồ khô). **Tuyết Nhung chưa có**, lên Quán ăn mới ra |
+| Hết đồ giữa ngày | ra **Tạp hóa bà Hai** ở đầu phố bên phải: đủ mọi thứ kể cả thịt, rau, **đắt hơn 20%**. Mở từ lúc chợ tan (6:00) tới hết ngày, lúc chợ họp thì đóng. **Không xin bớt**, quen bà Hai mấy tim cũng đúng giá đó (✅ fen xác nhận 26/12) |
+| Giấy đi chợ | game tự tính cần gì theo các món đang bán, trừ phần còn trong kho. Số phần gợi ý = hôm qua bán × 1,2 (ngày đầu 30), làm tròn lên theo 5, ngày lễ thì thêm; tiền ít thì gợi ý ít lại. Người chơi bấm − / + để đổi |
+| Lối qua chợ | ✅ (fen chốt 26/12) biển gỗ mũi tên **"Chợ cóc"** cột trên cột điện bên phải quán. Chạm biển, chạm khoảng vỉa hè / lòng đường ngay góc đó, hoặc nút Đi chợ. Chủ quán đi bộ từ chỗ đang đứng ra, **camera lùi ra thấy cả dãy chợ**; chạm sạp nào mới lại gần sạp đó. Hết giờ chợ thì chạm biển là ra Tạp hóa |
+| Đi lại | ✅ (fen góp ý 25/12) **đi tự do** trên vỉa hè và mép lòng đường, từ quán tới hết Tạp hóa. Ghé sạp nào cũng được, kể cả sạp giấy không ghi cần gì; tới gần là mua được. Đi ngược về phía quán là về quán. Máy tính: WASD / mũi tên; điện thoại: cần joystick (✅ 26/12); chạm đất thì máy nào cũng được |
+| Mua | "Mua đủ theo giấy" ở từng sạp, hoặc chạm một rổ = 5 phần (món không có trong giấy vẫn mua được) |
+| Hàng rộ | mỗi ngày **một loại rẻ 35%**, chọn trong nguyên liệu của các món đã học. Biết trước một ngày (để người bán mách) |
+| Mưa | chợ vẫn họp, rau củ đắt hơn 10% |
+| Mối quen | mỗi người bán 5 tim, tính theo tổng số phần đã mua ở sạp đó, **không bao giờ tụt** (bảng dưới) |
+| Xin bớt | mỗi sạp một lần mỗi ngày, được thì bớt 10% hết hôm đó. Càng thân càng dễ: 40% lúc chưa có tim, tới 90% lúc đủ 5 tim 🟡 |
+| Nhờ mua giùm | mua hết giấy một lần, **thêm 10%**, không được bớt, không thêm thân. Chỉ trong giờ chợ |
+
+| Tim | Tổng số phần đã mua 🟡 | Được gì 🟡 |
+|---|---|---|
+| 1 | 60 | mỗi sáng cho thêm 2 phần (khi mua từ 10 phần) |
+| 2 | 250 | mách trước hàng rộ ngày mai (nếu là hàng của họ) |
+| 3 | 700 | cho thêm 3 phần, bớt sẵn 3% |
+| 4 | 1.500 | cho thêm 4 phần |
+| 5 | 3.000 | cho thêm 5 phần, bớt sẵn 6% |
+
+- 🧱 Số liệu: `data/market.json`; luật: `scripts/sim/market.gd`; test: `tests/test_market.gd`. Mặt bằng "Gần chợ" (nguyên liệu rẻ hơn 8%) giờ mới thật sự có tác dụng, trước đây khai mà chưa dùng.
+- **Để sau:** đội ăn trưa, ăn tối bằng gánh hàng rong ghé trước quán; chợ bình dân (nhà lồng) và chợ đầu mối làm cùng lúc với cảnh Quán ăn, Nhà hàng. Trước lúc đó hạng 2, 3 vẫn dùng chung giờ và luật ở đây.
+- Người bán đang **mượn tạm** thím Ba, anh Bảy, bà Sáu. Prompt ba người thật: `docs/04-NHAN-VAT.md`.
 
 ## 9. Chỉ số và nâng cấp ✅
 
@@ -456,7 +489,7 @@ Lề đường bên kia đường đang trống. Đây là chỗ để người 
 
 - **Giữ cho Early Access:** năng lượng của đội, ra chợ ăn trưa và tối, xỉu thì bồi dưỡng; khách mua mang về ở hạng lề đường (30%); dù che mưa ở hạng lề đường.
 - **Thực đơn** 🧱: xe bánh mì 7 món; hạng 2 thêm 27 món, hạng 3 thêm 26 món, lấy từ thực đơn Quán Việt của bản cũ (bỏ 7 món của xe hủ tiếu cho đúng chất tiệm bánh mì). Cấp mở đổi theo mốc mới: quán ăn cấp 12–29, nhà hàng cấp 30–40; món nào chỉ học được khi đúng hạng. Lên hạng thì món 0 xu của hạng mới tự có. Món hợp mùa bán đắt hơn ×1,2. Giá vốn khoảng 45–55% giá bán, cân bằng sau.
-- **Chợ** 🧱: người chơi tự đi chợ như code cũ. **Kho không giới hạn.** Chợ cóc chỉ bày hàng mà xe đang chơi cần; chợ bình dân, đầu mối bày đủ hàng tới hạng đó. Giá = giá gốc × mùa (rau đúng mùa ×0,85, trái mùa ×1,3, Đông luôn đắt) × dao động mỗi ngày. 15 phần thịt chỉ treo trưng bày.
+- **Chợ** 🧱: người chơi tự đi chợ (chợ sớm cạnh quán, mục 8.4). **Kho không giới hạn.** Chợ cóc chỉ bày hàng mà xe đang chơi cần; chợ bình dân, đầu mối bày đủ hàng tới hạng đó. Giá = giá gốc × mùa (rau đúng mùa ×0,85, trái mùa ×1,3, Đông luôn đắt) × dao động mỗi ngày. 15 phần thịt chỉ treo trưng bày.
 - **Năng lượng đội** 🧱: đầu bếp 30, còn lại 50. Nấu một món −2, ghi món −1, bưng −1. Hết sức thì xỉu, bồi dưỡng 50 xu (mỗi lần sau +25), hồi nửa sức. Hết ca sáng và ca tối cả đội ra chợ ăn (✅ như bản cũ: mở bảng gọi món 30 phút game, người chơi gọi cho từng người, quá giờ thì game tự chọn món rẻ mà no; tổng không vượt tiền đang có). Tối không có ăn thì sáng chỉ còn 60% sức.
 - **Thời tiết** ✅ (fen chốt 24/12; con số do mình đề xuất 🟡). Đổi ngẫu nhiên theo mùa. **Tuần đầu không mưa**, từ tuần 2 mới có; mưa xong thì tạnh. Trời đẹp thì thanh kiên nhẫn tụt chậm, trời xấu thì tụt nhanh:
 

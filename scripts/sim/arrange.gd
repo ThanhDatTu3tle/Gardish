@@ -66,8 +66,6 @@ static func _bump(g, id: String, pos: Vector2, rot: int) -> String:
 	var mine := Floor.corners(Floor.foot(g, id).grow(-0.01), pos, rot)
 	if door.has_area() and Floor.overlap(mine, Floor.corners(door, Vector2.ZERO, 0)):
 		return "arrange.door"
-	if int(g.state.get("bench", 0)) > 0 and Floor.overlap(mine, Floor.corners(Floor.bench_rect(g), Vector2.ZERO, 0)):
-		return "arrange.overlap"
 	for other in ids(g):
 		if other != id:
 			var o := Floor.place_of(g, other)
@@ -152,13 +150,22 @@ static func settle(g, new_floor: bool) -> void:
 
 ## Vừa học món mở bếp nướng / bàn hấp: chỗ mặc định đang bị món khác chiếm thì đặt vào chỗ trống gần nhất.
 static func welcome(g, recipe: String) -> void:
-	for id in Floor.prop_ids(g):
-		if Floor.PROPS[id].get("dishes", []).has(recipe):
-			var p := Floor.place_of(g, id)
-			if _bump(g, id, p.pos, p.rot) != "":
-				var fit := nearest(g, id, p.pos, p.rot, 8.0)
-				if fit != Vector2.INF:
-					_layout(g)[id] = _entry(fit, p.rot)
+	_find_room(g, Floor.prop_ids(g).filter(func(id): return Floor.PROPS[id].get("dishes", []).has(recipe)))
+
+
+## Vừa mua ghế đá: chỗ mặc định vướng đồ đã dời tới thì tìm chỗ trống.
+static func welcome_bench(g) -> void:
+	_find_room(g, ["bench"])
+
+
+## Món nào vướng ở chỗ mặc định thì đặt vào chỗ trống gần nhất.
+static func _find_room(g, list: Array) -> void:
+	for id in list:
+		var p := Floor.place_of(g, id)
+		if _bump(g, id, p.pos, p.rot) != "":
+			var fit := nearest(g, id, p.pos, p.rot, 8.0)
+			if fit != Vector2.INF:
+				_layout(g)[id] = _entry(fit, p.rot)
 
 
 static func _layout(g) -> Dictionary:

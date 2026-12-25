@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 const Crew := preload("res://scripts/sim/crew.gd")
 const Customers := preload("res://scripts/sim/customers.gd")
 const Inventory := preload("res://scripts/sim/inventory.gd")
+const Market := preload("res://scripts/sim/market.gd")
 const Kitchen := preload("res://scripts/sim/kitchen.gd")
 const Menu := preload("res://scripts/sim/menu.gd")
 const Weather := preload("res://scripts/sim/weather.gd")
@@ -235,11 +236,11 @@ func test_market_by_rank_and_season() -> void:
 	fails(g.dispatch({"type": "market/buy", "item": "lemongrass", "qty": 1}), "market.not_for_sale", "sả là hàng chợ đầu mối")
 	var cabbage: Dictionary = g.content.items.cabbage
 	eq(cabbage.seasons, [0, 2])
-	check(is_equal_approx(Inventory.season_factor(g, cabbage), 0.85), "rau cải mùa Xuân rẻ")
+	check(is_equal_approx(Market.season_factor(g, cabbage), 0.85), "rau cải mùa Xuân rẻ")
 	g.state.day = 22
-	check(is_equal_approx(Inventory.season_factor(g, cabbage), 1.3), "mùa Hạ đắt")
+	check(is_equal_approx(Market.season_factor(g, cabbage), 1.3), "mùa Hạ đắt")
 	g.state.day = 64
-	check(is_equal_approx(Inventory.season_factor(g, cabbage), 1.3), "mùa Đông luôn đắt")
+	check(is_equal_approx(Market.season_factor(g, cabbage), 1.3), "mùa Đông luôn đắt")
 
 
 # ---------- thực đơn quán ăn + món ngày lễ ----------

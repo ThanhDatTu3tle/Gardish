@@ -1,6 +1,7 @@
 extends SceneTree
 ## Vẽ chất liệu cho bối cảnh phố (assets/textures/pho/*.png): tường vôi cũ, bê tông vỉa hè, nhựa đường, cỏ, đất.
 ## Chạy lại khi muốn đổi màu / độ cũ: godot --headless --path . --script res://scripts/dev/bake_street.gd  rồi --import
+## Chỉ vẽ một ảnh: thêm `-- da-mai` (hiện chỉ có đá mài của ghế đá).
 ## Mỗi ảnh lặp được theo cả hai chiều (trừ bai-xe.png: vẽ trọn một bãi).
 
 const OUT := "res://assets/textures/pho/"
@@ -9,12 +10,17 @@ var _seed := 0
 
 
 func _initialize() -> void:
+	if OS.get_cmdline_user_args().has("da-mai"):
+		_terrazzo()
+		quit()
+		return
 	_wall()
 	_pavement()
 	_road()
 	_dirt()
 	_lot()
 	_house()
+	_terrazzo()
 	quit()
 
 
@@ -179,3 +185,29 @@ func _house() -> void:
 			c = c.lerp(Color(0.66, 0.68, 0.58), smoothstep(0.70, 0.82, f + (0.5 - b) * 0.25) * 0.28)
 			img.set_pixel(x, y, c)
 	img.save_png(OUT + "nha.png")
+
+
+## Đá mài của ghế đá, 0,6 x 0,6 m: nền kem, hạt đá góc cạnh trắng, nâu, xám lẫn nhau, to nhỏ không đều.
+func _terrazzo() -> void:
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	var broad := _noise(n, n, 0.012)
+	for y in n:
+		for x in n:
+			img.set_pixel(x, y, Color(0.93, 0.90, 0.83).lerp(Color(0.87, 0.83, 0.75), smoothstep(0.35, 0.65, _v(broad, x, y))))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var tones := [Color(0.99, 0.98, 0.94), Color(0.72, 0.62, 0.50), Color(0.70, 0.66, 0.61), Color(0.80, 0.72, 0.60), Color(0.98, 0.96, 0.91), Color(0.62, 0.54, 0.47)]
+	for i in 240:
+		var at := Vector2(rng.randf_range(0, n), rng.randf_range(0, n))
+		var r := rng.randf_range(1.0, 2.6) if i % 9 != 0 else rng.randf_range(3.0, 5.2)
+		var turn := rng.randf_range(0, TAU)
+		var sides := rng.randi_range(4, 6)
+		var chip := PackedVector2Array()
+		for k in sides:
+			chip.append(at + Vector2.from_angle(turn + TAU * k / sides) * r * rng.randf_range(0.65, 1.25))
+		for y in range(int(at.y - r * 1.4) - 1, int(at.y + r * 1.4) + 2):
+			for x in range(int(at.x - r * 1.4) - 1, int(at.x + r * 1.4) + 2):
+				if Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), chip):
+					img.set_pixel(posmod(x, n), posmod(y, n), tones[i % tones.size()])
+	img.save_png(OUT + "da-mai.png")

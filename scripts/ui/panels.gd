@@ -416,14 +416,16 @@ func _settings() -> void:
 			host._set_speed(s)
 			refresh(), "", 36)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
-	_setting(v, "Để thử game")
+	_setting(v, "Tiện ích")
 	var t := _row(v, 14)
 	var auto := Kit.button(t, "Tự phục vụ: %s" % ("bật" if host.auto_serve else "tắt"), "good" if host.auto_serve else "plain", func():
 		host.auto_serve = not host.auto_serve
 		refresh())
 	auto.size_flags_horizontal = SIZE_EXPAND_FILL
-	var load_test := Kit.button(t, "FPS", "plain", func(): get_tree().change_scene_to_file("res://scenes/stress_test.tscn"))
-	load_test.size_flags_horizontal = SIZE_EXPAND_FILL
+	var snap := Kit.button(t, "Chụp hình", "plain", func():
+		close()
+		host.photo.shoot(), "camera")
+	snap.size_flags_horizontal = SIZE_EXPAND_FILL
 	Kit.gap(v).size_flags_vertical = SIZE_EXPAND_FILL
 	var foot := _row(v, 20)
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -472,7 +474,7 @@ func _guide() -> void:
 	var v := _sheet("Hướng dẫn", Vector2(1560, 900))
 	var book := _row(v, 28)
 	book.size_flags_vertical = SIZE_EXPAND_FILL
-	var list := _col(book, 10)
+	var list := _col(book, 4)
 	var page: Dictionary
 	for p in Guide.pages(host.game):
 		var on: bool = p.id == guide_page
@@ -481,7 +483,7 @@ func _guide() -> void:
 		var b := Kit.button(list, p.title, "gold" if on else "plain", func():
 			guide_page = p.id
 			refresh(), p.icon, 29)
-		b.custom_minimum_size = Vector2(400, 108)
+		b.custom_minimum_size = Vector2(400, 104)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var right := _page_of(book, page.title)
 	right.add_theme_constant_override("separation", 14)

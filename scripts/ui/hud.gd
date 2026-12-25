@@ -134,6 +134,12 @@ func _safe_area() -> Vector4:
 	return Vector4(maxf(0, a.position.x), maxf(0, a.position.y), maxf(0, win.x - a.end.x), maxf(0, win.y - a.end.y)) * k
 
 
+## Đang đi chợ: chỉ giữ nhãn tiền, cất mọi thứ khác.
+func shopping(on: bool) -> void:
+	for c in [clock, page, rail, shelf, note, play_btn, speed_btn, slots.gear]:
+		c.visible = not on
+
+
 # ---------- mỗi khung hình ----------
 
 func sync(delta: float) -> void:
@@ -165,7 +171,8 @@ func sync(delta: float) -> void:
 	var learnable: int = host.learnable().size()
 	_badge(slots.menu, str(learnable) if learnable > 0 else "")
 	_badge(slots.market, "!" if host.low_stock() else "")
-	_sync_note(delta)
+	if shelf.visible:
+		_sync_note(delta)
 
 
 func _redraw(c: Control, sig: String) -> void:

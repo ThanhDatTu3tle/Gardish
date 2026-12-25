@@ -28,11 +28,31 @@ Mỗi khối trên màn hình là **một món đồ thật của quán lề đ�
 
 Tờ giấy kem, biển gỗ cam đóng đinh, nút ✕ tròn ở góc, thẻ giấy dán băng keo tên, mác giá có xu. Mở bảng thì game dừng.
 Bảng hiện có: Mở hàng (chọn chủ quán, đặt tên, bảng trên xe đổi theo ngay), Thực đơn (Món đang có / Món chưa học), Mua sắm (dù, ghế đá),
-Cài đặt (cỡ HUD, tốc độ), Hướng dẫn, Hết ngày. "Đi chợ" vẫn là mua nhanh tạm thời, chờ cảnh chợ.
+Cài đặt (cỡ HUD, tốc độ, tự phục vụ, chụp hình), Hướng dẫn, Hết ngày.
 
-**Hướng dẫn** ✅ (fen yêu cầu 25/12): sổ 6 mục đọc lướt (Phục vụ khách, Kiên nhẫn và sao, Giờ bán, Món ăn, Mưa nắng, Thao tác). Mở từ Cài đặt hoặc bảng Mở hàng,
+**Chụp hình** ✅ (fen chốt 26/12, thay nút FPS): cất hết giao diện, chụp đúng góc đang nhìn, thả tấm hình in viền trắng ở đáy màn hình. Máy tính lưu vào `Hình ảnh/Gardish`, chạm tấm hình là mở thư mục. iPhone tạm lưu trong ứng dụng; muốn vào thẳng Ảnh thì cần plugin, làm lúc xuất bản iOS.
+
+**Đi chợ** (25/12) không phải bảng: camera lướt sang chợ cạnh quán, HUD cất hết, chỉ giữ nhãn tiền. Luật: `03-LUAT-CHOI.md` mục 8.4; code: `scripts/ui/market_ui.gd`.
+
+| Chỗ | Là món gì | Làm gì |
+|---|---|---|
+| Trái | **Giấy đi chợ** | bán mấy phần (− / +), từng món có / cần, chữ "rộ". Chạm tên người bán = qua sạp đó. Cuối giấy: Nhờ mua giùm |
+| Trên từng rổ | **Nhãn giá** | giá của đúng một lần chạm (5 phần). Xanh = rẻ hơn thường, đỏ = đắt, dấu RỘ. Đủ rồi thì nhãn mờ đi |
+| Cạnh đầu người bán | **Bong bóng chat** (✅ fen chốt 26/12) | lời chào, cảm ơn, xin bớt... Chữ hiện dần, người bán gật gù theo, đọc xong tự tắt. Chạm sạp lần nữa thì nói câu khác. Code: `scripts/ui/speech.gd` |
+| Dưới | **Thẻ người bán** | tim thân thiết, nút chính (Mua đủ theo giấy → Qua sạp kế → Đủ đồ rồi, về quán), Xin bớt |
+| Trên phải | **Về quán** | lúc nào cũng về được; Esc / nút lùi cũng vậy |
+
+- **Đi lại tự do** (fen góp ý 25/12): chạm đất = đi tới đó (có vòng tròn đánh dấu), **giữ** = đi hoài theo ngón tay, phím mũi tên / WASD trên máy tính, chạm sạp hoặc tên trong giấy = ghé sạp. Camera đi theo người; kéo = xoay, chụm / lăn = phóng to như trong quán.
+- **Cần joystick trên điện thoại** (✅ fen chốt 26/12): góc dưới bên trái, chỉ có lúc đi chợ. Đẩy hờ đi chậm, đẩy mạnh chạy nhanh; tay kia vẫn xoay camera, bấm nút được; vẫn chạm / giữ xuống đất để đi như cũ. Giấy đi chợ chừa chỗ cho cần: dài quá thì chỉ mở phần của sạp đang ghé. Thử trên máy tính: thêm cờ `--taitho`, kéo cần bằng chuột. Code: `scripts/ui/stick.gd`.
+- Thẻ người bán và nhãn giá chỉ hiện khi đứng gần sạp; đang đi giữa chừng thì chỗ đó là miếng giấy chỉ cách đi. **Không tự kéo người chơi qua sạp khác**: mua đủ xong nút chính mời "Qua sạp ...", bấm hay không tuỳ người chơi.
+- Đường đi, vật cản, vùng của từng sạp: `scripts/view/market_walk.gd`.
+- Lời người bán ở `scripts/ui/market_talk.gd`, mỗi người một giọng.
+- Mới qua chợ thì nhìn bao quát (✅ fen chốt 26/12): chưa hiện nhãn giá, miếng giấy dưới chỉ cách đi + nút "Qua sạp ...". Lại gần dưới 8 m thì nhãn giá mới hiện. Tự thu nhỏ lại là thấy cả chợ.
+- Từ 5 tới 6 giờ mà còn thiếu đồ thì giấy nhắc việc rủ đi chợ, chạm vào là đi luôn.
+
+**Hướng dẫn** ✅ (fen yêu cầu 25/12): sổ 7 mục đọc lướt (Phục vụ khách, Kiên nhẫn và sao, Giờ bán, Món ăn, Đi chợ, Mưa nắng, Thao tác). Mở từ Cài đặt hoặc bảng Mở hàng,
 đóng thì quay lại bảng đó. Chữ ở `scripts/ui/guide.gd`: chỉ viết luật đang chạy thật, con số đọc từ `data/*.json`. Thêm luật mới cho người chơi thấy thì thêm dòng ở đây.
-**Tutorial** (cầm tay chỉ việc ngày đầu): để sau, làm khi xong cảnh Chợ.
+**Tutorial** (cầm tay chỉ việc ngày đầu): chưa làm. Cảnh Chợ đã xong (25/12) nên tới lượt nó.
 
 ## 3. Luật khi làm thêm giao diện
 

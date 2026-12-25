@@ -4,6 +4,7 @@ extends RefCounted
 
 const Content := preload("res://scripts/core/content.gd")
 const Game := preload("res://scripts/sim/game.gd")
+const Market := preload("res://scripts/sim/market.gd")
 
 const SLOTS := 3
 
@@ -62,6 +63,9 @@ static func _migrate(data: Dictionary, target: int) -> Dictionary:
 				for id in data.layout:
 					data.layout[id].rot = int(data.layout[id].rot) * 90
 				data.version = 3
+			3:   # v4: chợ sớm (hàng rộ, mối quen)
+				data["market"] = Market.blank()
+				data.version = 4
 			_:
 				push_error("Không có bước chuyển save từ v%d" % data.version)
 				return data

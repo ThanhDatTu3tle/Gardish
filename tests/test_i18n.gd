@@ -24,6 +24,7 @@ func test_every_name_key_translated() -> void:
 	for s in c.calendar.seasons:
 		names.append(s.name)
 	names.append_array(c.calendar.weekdays)
+	names.append_array(c.market.vendors.map(func(v): return v.name))
 	for fest in c.festivals:
 		names.append(fest.name)
 	for d in c.festival_dishes.dishes:

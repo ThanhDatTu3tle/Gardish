@@ -18,6 +18,7 @@ const Staff := preload("res://scripts/sim/staff.gd")
 const Sites := preload("res://scripts/sim/sites.gd")
 const Events := preload("res://scripts/sim/events.gd")
 const Inventory := preload("res://scripts/sim/inventory.gd")
+const Market := preload("res://scripts/sim/market.gd")
 const Menu := preload("res://scripts/sim/menu.gd")
 const Customers := preload("res://scripts/sim/customers.gd")
 const Kitchen := preload("res://scripts/sim/kitchen.gd")
@@ -105,7 +106,13 @@ func dispatch(cmd: Dictionary) -> Dictionary:
 		"staff/pay_back":
 			r = Staff.pay_back(self)
 		"market/buy":
-			r = Inventory.buy(self, cmd.get("item", ""), int(cmd.get("qty", 0)))
+			r = Market.buy(self, cmd.get("item", ""), int(cmd.get("qty", 0)))
+		"market/list":
+			r = Market.buy_list(self, str(cmd.get("vendor", "")), int(cmd.get("portions", 0)))
+		"market/haggle":
+			r = Market.haggle(self, str(cmd.get("vendor", "")))
+		"market/errand":
+			r = Market.errand(self, int(cmd.get("portions", 0)))
 		"menu/learn":
 			r = Menu.learn(self, cmd.get("recipe", ""))
 		"menu/toggle":
@@ -148,6 +155,8 @@ func dispatch(cmd: Dictionary) -> Dictionary:
 		Arrange.settle(self, type == "rank/up" or type == "site/choose")
 		if type == "rank/up":
 			Weather.put_away(self)
+	if r.ok and type == "bench/buy":
+		Arrange.welcome_bench(self)
 	if r.ok and type == "menu/learn":
 		Arrange.welcome(self, cmd.get("recipe", ""))
 	sync_rng()
@@ -221,7 +230,7 @@ func _start_day() -> void:
 	var fest := Calendar.festival_of(content, state.country, state.day, state.festival_starts)
 	state.today_festival = fest.get("id", "")
 	Inventory.expire(self)
-	Inventory.roll_prices(self)
+	Market.day_start(self)
 	Crew.day_start(self)
 	Weather.day_start(self)
 	Weather.put_away(self)

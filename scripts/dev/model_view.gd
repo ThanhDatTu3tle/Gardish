@@ -88,6 +88,48 @@ func _ready() -> void:
 	if view.begins_with("cart"):
 		_cart_view(view)
 		return
+	if view.begins_with("cho_"):   # sạp chợ: cho_bum | cho_ba | cho_hai | cho_tap_hoa | cho_gio | cho_ganh
+		var Stalls := load("res://scripts/view/stalls.gd")
+		add_child(Stalls.build(view.trim_prefix("cho_")))
+		var eye := Camera3D.new()
+		add_child(eye)
+		var far := 0.45 if view == "cho_gio" else 1.0
+		eye.position = Vector3(0.25, 1.95, 2.9) * far
+		eye.look_at(Vector3(0, 0.30, 0) if far < 1.0 else Vector3(0, 0.34, 0.06))
+		eye.fov = 42.0
+		return
+	if view.begins_with("cong_truong"):   # công trường cuối phố (cong_truong_gan: nhìn từ chỗ người chơi đứng)
+		ground.queue_free()
+		var s := load("res://scripts/view/street.gd").new() as Node3D
+		add_child(s)
+		var w: Node3D = s.get_node("CongTruong")
+		for mi in w.get_children():
+			if mi is MeshInstance3D:
+				print("công trường %s: %d tam giác" % [mi.name, mi.mesh.get_faces().size() / 3])
+		var eye := Camera3D.new()
+		add_child(eye)
+		eye.position = Vector3(27.6, 5.6, 12.6) if view == "cong_truong" else Vector3(25.6, 3.4, 9.3)
+		eye.look_at(Vector3(28.4, 0.5, 3.9) if view == "cong_truong" else Vector3(27.2, 0.5, 4.0))
+		eye.fov = 42.0
+		return
+	if view == "ghe_da":   # ghế đá chờ, hai người ngồi thử
+		var Bench := load("res://scripts/view/bench.gd")
+		add_child(Bench.build())
+		print("ghế đá: %d tam giác một cái" % (Bench.mesh().get_faces().size() / 3))
+		for i in 2:
+			var n = Npc.new()
+			add_child(n)
+			n.setup_person(["ba_sau", "teo"][i])
+			var sp: Vector2 = Floor.bench_seat(i)
+			n.position = Vector3(sp.x, 0, sp.y)
+			n.sit_blend = 1.0
+			n.pose(0.0, false, true, false)
+		var eye := Camera3D.new()
+		add_child(eye)
+		eye.position = Vector3(1.9, 1.55, 2.9)
+		eye.look_at(Vector3(0.1, 0.42, 0))
+		eye.fov = 34.0
+		return
 	if view == "du":   # dù gấp, dù bung + bàn 4 có khách để so cỡ
 		var U := load("res://scripts/view/umbrella.gd")
 		for part in [[U.stand_mesh(), -2.0], [U.fold_mesh(), -2.0], [U.stand_mesh(), 0.6], [U.top_mesh(), 0.6]]:

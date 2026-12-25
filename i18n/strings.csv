@@ -120,6 +120,18 @@ fdish.samgyetang,Samgyetang,Samgyetang (ginseng chicken soup)
 fdish.songpyeon,Songpyeon,Songpyeon
 fdish.bossam,Bossam,Bossam
 fdish.patjuk,Patjuk (cháo đậu đỏ),Patjuk (red bean porridge)
+vendor.bum,Cô Bủm,Auntie Bủm
+vendor.ba,Cậu Ba,Uncle Ba
+vendor.hai,Bà Hai,Granny Hai
+vendor.nhung,Tuyết Nhung,Tuyết Nhung
+market.shop,Tạp hóa bà Hai,Granny Hai's grocery
+market.unknown_item,không có mặt hàng này,no such item
+market.bad_qty,số lượng sai,bad quantity
+market.not_for_sale,chợ hôm nay không bán món này,not sold today
+market.closed,chợ sớm tan rồi,the morning market is over
+market.no_vendor,người bán này chưa có mặt,this seller is not here yet
+market.haggled,hôm nay xin bớt rồi,already asked for a discount today
+market.enough,đủ đồ rồi,you have enough
 item.bread,Bánh mì (ổ),Baguette
 item.pork,Thịt heo,Pork
 item.cha_lua,Chả lụa,Pork roll (chả lụa)

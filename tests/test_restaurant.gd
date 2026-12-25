@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 
 const Customers := preload("res://scripts/sim/customers.gd")
 const Inventory := preload("res://scripts/sim/inventory.gd")
+const Market := preload("res://scripts/sim/market.gd")
 const Kitchen := preload("res://scripts/sim/kitchen.gd")
 const Bot := preload("res://scripts/sim/bot.gd")
 const Floor := preload("res://scripts/sim/floor.gd")
@@ -139,9 +140,9 @@ func test_spoilage_fifo() -> void:
 func test_market_and_learning() -> void:
 	var g = new_game()
 	g.state.money = 1000
-	var price: int = Inventory.price_of(g, "pork")
+	var price: int = Market.total(g, {"pork": 10})
 	ok(g.dispatch({"type": "market/buy", "item": "pork", "qty": 10}))
-	eq(g.state.money, 1000 - price * 10)
+	eq(g.state.money, 1000 - price)
 	fails(g.dispatch({"type": "market/buy", "item": "glutinous_rice", "qty": 1}), "market.not_for_sale")
 	var r: Dictionary = g.dispatch({"type": "menu/learn", "recipe": "ha_cao"})
 	fails(r, "req.missing", "há cảo cần cấp 2")

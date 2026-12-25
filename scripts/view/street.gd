@@ -9,6 +9,7 @@ const Kit := preload("res://scripts/view/mesh_kit.gd")
 const Npc := preload("res://scripts/view/npc.gd")
 const Vehicles := preload("res://scripts/view/vehicles.gd")
 const Canal := preload("res://scripts/view/canal.gd")
+const Works := preload("res://scripts/view/works.gd")
 const TEX := "res://assets/textures/pho/"
 const TREE := "res://assets/models/street-tree.glb"
 
@@ -22,21 +23,21 @@ const SHOP_RIGHT := 7.4       ## quán hạng 1 dài 10,8 m; bàn xếp 2 cột 
 const LOT_LEFT := -10.0       ## bãi xe: rộng 6,6 m, sâu 4,5 m
 const LOT_FRONT := 1.6
 const WASTE_RIGHT := 19.4
-const WASTE_FRONT := 4.3      ## mặt trước rào tôn
+const WASTE_FRONT := 3.6      ## mặt trước rào tôn; vỉa hè trước rào là chỗ họp chợ sớm (market.gd)
 const LEFT := -21.0           ## hết phố bên trái: mép con kênh (canal.gd)
 const RIGHT := 34.0           ## hết phần có chi tiết bên phải; mặt đất và tường kéo dài thêm FAR
 const FAR := 22.0
 const RIDE_LEFT := -60.0      ## xe ra vào từ bờ kênh bên kia, chạy qua cầu sắt
 const POLES := [-15.4, -3.7, 7.8, 19.4, 31.0]   ## cột điện sát lề đường
 const POLE_Z := CURB - 0.30
-const DRAINS := [-12.0, 3.4, 15.0]          ## miệng cống ở bó vỉa
+const DRAINS := [-12.0, 3.4, 15.4]          ## miệng cống ở bó vỉa
 const DRAIN_W := 1.5
 const LAMP_POLE := 1                       ## đèn gắn trên cột điện thứ mấy (cột ngay trước quán)
 const LAMP_AIM := Vector3(0.9, 0.3, 0.3)   ## điểm đèn chiếu tới: trước xe bánh mì
 ## Dây điện: [cao, lệch z so với cột, độ võng]. Treo cao, võng ít: ở góc nhìn mặc định dây nằm trên nóc tường, không cắt ngang quán
 const WIRES := [[8.05, -0.42, 0.24], [7.75, 0.40, 0.30], [7.45, -0.42, 0.34], [7.15, 0.40, 0.22], [6.85, -0.30, 0.40]]
 ## Cây ven đường: [x, z, hướng nghiêng]. Đứng ngoài hai mép quán
-const STREET_TREES := [[-7.0, 4.75, 1.0], [11.0, 5.0, -1.0]]
+const STREET_TREES := [[-7.0, 4.75, 1.0], [11.45, 5.0, -1.0]]
 ## Nhà cũ quanh quán. Dãy trước hai bên quay ra đường; "back" = ló tầng trên sau tường. sign + board = tiệm nhỏ
 const HOUSES := [
 	{"x": -12.3, "z": 1.5, "w": 4.4, "wall": Color(0.70, 0.78, 0.72), "door": Color(0.45, 0.33, 0.25), "floors": 2, "roof": "tile", "side": 1.0, "sign": "HỚT TÓC", "barber": true, "board": Color(0.24, 0.40, 0.50)},
@@ -76,6 +77,7 @@ var _riders: Array = []        ## [{ node, dir, speed, wait, z }]
 var _grounds: Array = []       ## các tấm nền trời mưa thì ướt
 var _rng := RandomNumberGenerator.new()
 var _lamp: SpotLight3D
+var works: Node3D              ## công trường cuối phố (works.gd)
 var _bulb: StandardMaterial3D
 
 
@@ -112,6 +114,9 @@ func _ready() -> void:
 	canal.name = "Kenh"
 	canal.position.x = LEFT - Canal.EAST
 	add_child(canal)
+	works = Works.new()   # công trường tạm chắn cuối đoạn phố chợ
+	works.name = "CongTruong"
+	add_child(works)
 	for i in 6:
 		_add_rider(i)
 	set_lamp(0.0)
@@ -123,6 +128,8 @@ func set_lamp(on: float) -> void:
 	_lamp.light_energy = 9.0 * on
 	_bulb.albedo_color = Color(0.80, 0.77, 0.68).lerp(Color(1.0, 0.90, 0.62), on)
 	_pane_mat.albedo_color = GLASS.lerp(Color(0.98, 0.78, 0.44), on)
+	if works.is_node_ready():
+		works.set_lamp(on)
 
 
 ## Lớp nước phủ lên nền (weather_view.gd); null = khô.
@@ -181,7 +188,7 @@ func _on_road() -> int:
 # ---------- mặt đất, tường ----------
 
 func _ground() -> void:
-	_plane("ViaHe", Rect2(LEFT, WALL, RIGHT - LEFT + FAR, CURB - 0.2 - WALL), 0.0, "via-he", 5.0)
+	_plane("ViaHe", Rect2(LEFT, WALL, RIGHT - LEFT + FAR, CURB - 0.2 - WALL), 0.0, "via-he", 5.0, Color.WHITE, Works.HOLE)
 	_plane("BaiXe", Rect2(LOT_LEFT, WALL, SHOP_LEFT - LOT_LEFT, LOT_FRONT - WALL), 0.012, "bai-xe", 0.0)
 	_plane("DatTrong", Rect2(SHOP_RIGHT, WALL, WASTE_RIGHT - SHOP_RIGHT, WASTE_FRONT - WALL), 0.012, "dat-hoang", 6.0)
 	_plane("Duong", Rect2(LEFT, CURB - 0.1, RIGHT - LEFT + FAR, ROAD_END - CURB + 0.2), ROAD_Y, "duong", 8.0)
@@ -194,13 +201,34 @@ func _ground() -> void:
 	mi.position = Vector3((LEFT + RIGHT + FAR) / 2.0, WALL_H / 2.0, WALL)
 
 
-func _plane(label: String, r: Rect2, y: float, tex: String, tile: float, color := Color.WHITE) -> void:
-	var pm := PlaneMesh.new()
-	pm.size = r.size
+## hole = khoét một lỗ chữ nhật (toạ độ phố).
+func _plane(label: String, r: Rect2, y: float, tex: String, tile: float, color := Color.WHITE, hole := Rect2()) -> void:
+	var pm: Mesh = _holed(r, hole)
+	if not hole.has_area():
+		pm = PlaneMesh.new()
+		pm.size = r.size
 	var uv := Vector3.ONE if tile <= 0.0 else Vector3(r.size.x / tile, r.size.y / tile, 1.0)
 	var mi := _textured(label, pm, tex, uv, color)
 	mi.position = Vector3(r.get_center().x, y, r.get_center().y)
 	_grounds.append(mi)
+
+
+## Tấm phẳng có lỗ: lưới 3 x 3 ô bỏ ô giữa; gốc ở tâm và UV 0..1 y như PlaneMesh.
+func _holed(r: Rect2, hole: Rect2) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var xs := [r.position.x, hole.position.x, hole.end.x, r.end.x]
+	var zs := [r.position.y, hole.position.y, hole.end.y, r.end.y]
+	for i in 3:
+		for j in 3:
+			if i == 1 and j == 1:
+				continue
+			for c in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				var v := Vector2(xs[i + c[0]], zs[j + c[1]])
+				st.set_uv((v - r.position) / r.size)
+				st.add_vertex(Vector3(v.x - r.get_center().x, 0, v.y - r.get_center().y))
+	return st.commit()
 
 
 func _textured(label: String, mesh: Mesh, tex: String, uv: Vector3, color: Color) -> MeshInstance3D:
@@ -264,21 +292,32 @@ func _street_tree(k: RefCounted, at: Vector3, lean: float) -> void:
 	var mesh: Mesh = Vehicles.load_mesh(TREE)
 	var turn := Basis(Vector3.UP, 0.4 if lean > 0.0 else 2.6)
 	var trunk := Transform3D(turn.scaled(Vector3(5.8, 11.6, 5.8)), at)
-	var base: int = k.verts.size()
+	var base: int = k.indices.size()
 	k.add_model(mesh, trunk, func(part: AABB, _t: int, mid: Vector3, _n: Vector3) -> Color:
 		if part.position.y > 0.3 or part.size.y < 0.05:
 			return Color(0, 0, 0, -1)
 		return Color(lime, 0.8) if mid.y < 0.105 else Color(bark, 0.8), [Plane(Vector3.UP, 0.105)])
-	var skin := 0.3   # mặt thân cây phía đường, chỗ sơn số
-	for i in range(base, k.verts.size()):
-		var p: Vector3 = k.verts[i] - at
-		if p.y > 1.0 and p.y < 3.4 and absf(p.x) < 0.3:
-			skin = maxf(skin, p.z)
+	var number := _bark_at(k, base, at, 1.75)
 	var from: int = k.verts.size()
 	k.add_model(mesh, Transform3D(turn.scaled(Vector3(7.6, 7.4, 7.6)), at + Vector3(0, 5.9 - 0.495 * 7.4, 0)), func(part: AABB, _t: int, _m: Vector3, _n: Vector3) -> Color:
 		return Color(LEAF[1], 1.4) if part.position.y > 0.3 else Color(0, 0, 0, -1))
 	_leafy(k, from, at.y + 5.9, 3.8)
-	_sign(str(230 + int(absf(at.x))), at + Vector3(0.0, 1.75, skin + 0.01), 0.20, Color(0.93, 0.76, 0.25))
+	_sign(str(230 + int(absf(at.x))), number + Vector3(0, 0, 0.012), 0.20, Color(0.93, 0.76, 0.25))
+
+
+## Điểm giữa mặt thân cây phía đường, ở độ cao `h` (thân cong nên phải dò): chỗ sơn số.
+func _bark_at(k: RefCounted, from: int, at: Vector3, h: float) -> Vector3:
+	var hits: Array = []
+	for s in 31:
+		var eye := at + Vector3(-0.9 + s * 0.06, h, 3.0)
+		var best := -INF
+		for i in range(from, k.indices.size(), 3):
+			var p = Geometry3D.ray_intersects_triangle(eye, Vector3.FORWARD, k.verts[k.indices[i]], k.verts[k.indices[i + 1]], k.verts[k.indices[i + 2]])
+			if p != null:
+				best = maxf(best, (p as Vector3).z)
+		if best > -INF:
+			hits.append(Vector3(eye.x, eye.y, best))
+	return hits[hits.size() / 2] if not hits.is_empty() else at + Vector3(0, h, 0.35)
 
 
 ## Tô tán lá: đậm ở dưới và kẽ, sáng dần lên ngọn; rải lá nhọn sáng màu trên mặt tán.
@@ -425,7 +464,7 @@ func _parking(k: RefCounted) -> void:
 func _wasteland(k: RefCounted) -> void:
 	_fence(k, Vector3(SHOP_RIGHT, 0, WASTE_FRONT), Vector3(WASTE_RIGHT, 0, WASTE_FRONT), 3)
 	_fence(k, Vector3(SHOP_RIGHT, 0, WALL + 0.15), Vector3(SHOP_RIGHT, 0, WASTE_FRONT), -1)
-	var at := Vector3(13.3, 1.05, WASTE_FRONT + 0.10)
+	var at := Vector3(15.4, 1.05, WASTE_FRONT + 0.10)
 	_box(k, at, Vector3(1.75, 0.62, 0.06), WOOD.lightened(0.32), 0.7, Basis(Vector3.BACK, -0.05))
 	_sign("ĐẤT TRỐNG", at + Vector3(0, 0, 0.05), 0.27, Color(0.36, 0.22, 0.16), -0.05)
 	# xà bần, thùng phi, lốp xe, ván gỗ

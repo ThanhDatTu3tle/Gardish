@@ -3,6 +3,7 @@
 extends RefCounted
 
 const Menu := preload("res://scripts/sim/menu.gd")
+const Market := preload("res://scripts/sim/market.gd")
 
 
 static func create(content, line_id: String, seed_value: int) -> Dictionary:
@@ -59,6 +60,7 @@ static func create(content, line_id: String, seed_value: int) -> Dictionary:
 		# kho, chợ, thực đơn
 		"inventory": {},
 		"prices": {},
+		"market": Market.blank(),   # hàng rộ, mối quen, xin bớt (market.gd)
 		"menu": {"unlocked": Menu.starting(content, line_id), "active": Menu.starting(content, line_id), "festival": []},
 		# quán đang chạy (khách, món, người phục vụ)
 		"restaurant": {"parties": [], "next_party": 1, "orders": [], "next_order": 1, "dirty": [], "workers": [],

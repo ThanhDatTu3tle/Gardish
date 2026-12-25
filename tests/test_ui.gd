@@ -6,6 +6,10 @@ const Hud := preload("res://scripts/ui/hud.gd")
 const Rail := preload("res://scripts/ui/ticket_rail.gd")
 const Prefs := preload("res://scripts/ui/prefs.gd")
 const Guide := preload("res://scripts/ui/guide.gd")
+const Speech := preload("res://scripts/ui/speech.gd")
+const Stick := preload("res://scripts/ui/stick.gd")
+const Talk := preload("res://scripts/ui/market_talk.gd")
+const Photo := preload("res://scripts/ui/photo.gd")
 const Dishes := preload("res://scripts/view/dishes.gd")
 
 
@@ -74,3 +78,74 @@ func test_ticket_tells_what_the_guest_needs() -> void:
 	check(t.ready and t.todo, "có món xong thì phải bưng")
 	p.phase = "eating"
 	check(Rail.look(g, p).quiet, "đang ăn thì không cần gì")
+
+
+## Câu nào của người bán cũng vừa bong bóng: tối đa 3 dòng, đủ giờ để đọc, nói xong tự tắt.
+func test_speech_bubble_fits_every_line() -> void:
+	var lines: Array = Talk.SHOP.duplicate()
+	for who in Talk.LINES.values():
+		for v in who.values():
+			for l in (v if v is Array else [v]):
+				lines.append(l.replace("%s", "3 phần bánh mì (ổ)"))
+	var s = Speech.new()
+	for l in lines:
+		s.say(l)
+		check(s._label.get_line_count() <= 3 and s._box.x <= Speech.WIDE + Speech.PAD.x * 2.0 + 1.0, "tràn bong bóng: " + l)
+		check(s.talking(), "vừa mở miệng")
+		var room := Rect2(0, 0, 900, 600)
+		s.sync(0.5, Vector2(860, 40), 60.0, 1.0, room)   # đầu nằm sát góc trên phải: bong bóng vẫn nằm trong màn hình
+		check(room.encloses(Rect2(s.position, s._box)), "bong bóng lòi ra ngoài: " + l)
+		s.sync(1.9, Vector2(400, 300), 60.0, 1.0, room)
+		check(s.visible, "chưa kịp đọc đã tắt: " + l)
+		s.sync(12.0, Vector2(400, 300), 60.0, 1.0, room)
+		check(not s.visible and not s.talking(), "nói xong mà không tắt")
+	s.free()
+
+
+func test_photos_never_overwrite() -> void:
+	var dir := OS.get_user_data_dir().path_join("thu-chup-hinh")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var a := Photo._free_name(dir)
+	for i in 3:   # chụp liền tay trong cùng một giây
+		var f := FileAccess.open(a, FileAccess.WRITE)
+		f.store_string("x")
+		f.close()
+		var b := Photo._free_name(dir)
+		check(b != a and not FileAccess.file_exists(b), "đè lên hình cũ")
+		a = b
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
+
+
+## Cần joystick: đẩy nhẹ đi chậm, đẩy mạnh chạy hết tốc độ, chỉ nghe đúng ngón đang giữ, buông là đứng.
+func test_stick_follows_one_finger() -> void:
+	var s = Stick.new()
+	var c: Vector2 = s._rest()
+	var touch := func(i: int, at: Vector2, down: bool):
+		var e := InputEventScreenTouch.new()
+		e.index = i
+		e.position = at
+		e.pressed = down
+		s._gui_input(e)
+	var drag := func(i: int, at: Vector2):
+		var e := InputEventScreenDrag.new()
+		e.index = i
+		e.position = at
+		s._gui_input(e)
+	check(Rect2(Vector2.ZERO, Stick.ZONE).encloses(Rect2(c - Vector2.ONE * Stick.BASE, Vector2.ONE * Stick.BASE * 2.0)), "đế nằm gọn trong vùng chạm")
+	touch.call(2, c, true)
+	eq(s.value, Vector2.ZERO, "mới đặt tay thì chưa đi")
+	drag.call(2, c + Vector2(30, 0))
+	check(s.value.x > 0.3 and s.value.x < 0.8 and is_zero_approx(s.value.y), "đẩy hờ thì đi chậm: %s" % s.value)
+	drag.call(2, c + Vector2(0, -300))
+	check(s.value.is_equal_approx(Vector2.UP), "đẩy hết cỡ: %s" % s.value)
+	check(s._knob.length() <= Stick.TRAVEL + 0.01, "núm không văng khỏi đế")
+	drag.call(0, c + Vector2(300, 0))
+	touch.call(0, c, false)
+	check(s.held and s.value.is_equal_approx(Vector2.UP), "ngón khác không làm lệch cần")
+	touch.call(2, c, false)
+	check(not s.held and s.value == Vector2.ZERO, "buông là đứng")
+	touch.call(1, Vector2(Stick.ZONE.x - 5.0, 5.0), true)
+	check(s.value.length() <= 1.0 and s._base.x > c.x and s._base.y < c.y, "chạm ngoài rìa thì đế dời tới gần ngón tay")
+	s.free()

@@ -266,3 +266,34 @@ func test_steam_table_fits_its_footprint() -> void:
 		check(room.encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)), "thò ra ngoài mặt bàn: %s" % box)
 		tris += part[0].surface_get_array_index_len(0) / 3
 	check(tris <= 9000, "đồ hấp quá nặng: %d" % tris)
+
+
+## Ghế đá: mua rồi mới có, chỗ mặc định hợp lệ, không chặn lối, dời được, đủ chỗ ngồi đúng số trong dữ liệu.
+func test_bench_is_a_movable_prop() -> void:
+	var g = new_game()
+	check(not Arrange.ids(g).has("bench"), "chưa mua thì chưa có")
+	g.state.money = 1000
+	for t in content().tiers.values() if content().tiers is Dictionary else content().tiers:
+		if int(t.rank) == 1:
+			g.state.tables = t.tables.duplicate()
+	ok(g.dispatch({"type": "bench/buy"}))
+	var p := Floor.place_of(g, "bench")
+	eq(Arrange._bump(g, "bench", p.pos, p.rot), "", "chỗ mặc định của ghế đá")
+	check(g.state.layout.is_empty(), "không vướng ai thì để đúng chỗ mặc định")
+	eq(Floor.unreachable(g), 0, "ghế đá không chặn lối")
+	eq(Floor.BENCH_SEATS.size(), int(content().balance.bench.seats), "đủ chỗ ngồi")
+	for i in Floor.BENCH_SEATS.size():
+		check(Floor.PROPS.bench.foot.has_point(Floor.bench_seat(i)), "ngồi trong ghế")
+	ok(_move(g, "bench", 2.3, -2.1, 0), "dời ra sau xe")
+
+
+## Mua ghế đá lúc chỗ mặc định đang có đồ khác: tự tìm chỗ trống.
+func test_bench_finds_room() -> void:
+	var g = new_game()
+	g.state.money = 1000
+	var spot := Floor.default_place(g, "bench")
+	ok(_move(g, "pass", spot.pos.x, spot.pos.y, 0), "kê bàn ra món vào chỗ của ghế đá")
+	ok(g.dispatch({"type": "bench/buy"}))
+	var p := Floor.place_of(g, "bench")
+	check(p.pos.distance_to(spot.pos) > 0.2, "né sang chỗ khác")
+	eq(Arrange._bump(g, "bench", p.pos, p.rot), "")

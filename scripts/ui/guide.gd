@@ -5,12 +5,14 @@ extends RefCounted
 ## icon "@green / @yellow / @red" = vòng kiên nhẫn màu đó.
 
 const Kit := preload("res://scripts/ui/kit.gd")
+const Prefs := preload("res://scripts/ui/prefs.gd")
 
 
 static func pages(g) -> Array:
 	var c = g.content
 	var b: Dictionary = c.balance
 	var rules: Dictionary = c.umbrella_rules
+	var m: Dictionary = c.market
 	return [
 		{"id": "serve", "icon": "plate", "title": "Phục vụ khách", "art": "", "rows": [
 			["menu", "Mang menu", "Khách vừa ngồi xuống thì chạm vào khách để mang menu."],
@@ -36,6 +38,14 @@ static func pages(g) -> Array:
 			["market", "Đi chợ", "Dấu ! là sắp hết đồ. Khách gọi mà hết đồ nấu thì bỏ về."],
 			["box", "Đồ tươi mau hư", "Bánh mì để được %d ngày, thịt %d ngày, rau %d ngày. Đừng mua dư." % [int(c.shelf_days.bakery), int(c.shelf_days.meat), int(c.shelf_days.produce)]],
 		]},
+		{"id": "market", "icon": "market", "title": "Đi chợ", "art": "", "rows": [
+			["sun", "Chợ sớm cạnh quán", "Họp từ %s tới %s. Chạm tấm biển Chợ cóc trên cột điện là qua chợ, đồng hồ dừng lại chờ." % [clock(m.open), clock(m.close)]],
+			["walk", "Đi lại tự do", "%s hoặc chạm xuống đất để đi. Chạm sạp nào thì lại gần sạp đó, thu nhỏ để thấy cả chợ." % ("Đẩy cần ở góc trái" if Prefs.phone() else "Bấm WASD")],
+			["note", "Giấy đi chợ", "Ghi sẵn hôm nay cần mua gì. Mỗi sạp bấm Mua đủ là xong, hoặc chạm một rổ để mua %d phần." % int(m.tap_qty)],
+			["market", "Hàng rộ", "Mỗi ngày có một loại rẻ hơn %s, mua nhiều hôm đó cho lời." % percent(1.0 - float(m.peak_mul))],
+			["heart", "Mối quen", "Mua nhiều thì người bán quý: cho thêm hàng, mách hàng rộ ngày mai, bớt giá. Mỗi sạp một ngày xin bớt được một lần."],
+			["shop", "Tạp hóa bà Hai", "Hết đồ giữa ngày thì ra đây, thứ gì cũng có nhưng đắt hơn %s. Lười đi chợ thì Nhờ mua giùm, thêm %s." % [percent(float(m.shop_mul) - 1.0), percent(float(m.errand_fee))]],
+		]},
 		{"id": "sky", "icon": "umbrella", "title": "Mưa nắng", "art": "weather", "rows": [
 			["umbrella", "Mưa thì cần dù", "Bàn có dù mới có khách ngồi. Mua dù ở Mua sắm, %d xu một cây." % int(rules.price)],
 			["rain", "Trời đổ mưa", "Chạm góc bừa bộn để lấy dù ra che, tạnh thì chạm lần nữa để cất. Khách mua mang về vẫn ghé."],
@@ -49,6 +59,10 @@ static func pages(g) -> Array:
 			["gear", "Cài đặt", "Chỉnh cỡ nút trên màn hình và tốc độ game."],
 		]},
 	]
+
+
+static func percent(k: float) -> String:
+	return "%d%%" % roundi(k * 100.0)
 
 
 ## "6:00–12:00"

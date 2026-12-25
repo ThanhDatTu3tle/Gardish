@@ -49,6 +49,7 @@ var eat_time := 0.0
 var wobble := 0.0
 var reaching := false         ## hai tay với lên cao (căng mái, bung dù)
 var carrying := false         ## đang bưng món: hai tay đưa ra trước
+var talking := false          ## đang nói: đầu gật gù
 
 ## Nhân vật có model riêng (People.LIST); rỗng = người khối cơ bản dựng bằng _build_mesh.
 var who := ""
@@ -139,7 +140,8 @@ func pose(ph: float, _moving: bool, _sitting: bool, eating: bool) -> void:
 	var bob := absf(sin(ph)) * 0.03 * w
 	skel.set_bone_pose_position(bone["Pelvis"], Vector3(0, lerpf(hip_y + bob, seat_y, sb), -SIT_BACK * sb))
 	_turn("Spine", Vector3(lerpf(0.1 * w, -0.05, sb), 0, 0))
-	_turn("Head", Vector3(sin(wobble * 1.3) * 0.03, 0, sin(wobble * 0.9) * 0.05 + sin(ph) * 0.05 * w))
+	var nod := 1.0 if talking else 0.0
+	_turn("Head", Vector3(sin(wobble * 1.3) * 0.03 + nod * (0.05 + 0.09 * sin(wobble * 11.0)), 0, sin(wobble * 0.9) * 0.05 + sin(ph) * 0.05 * w + nod * 0.07 * sin(wobble * 4.3)))
 	var bite := 0.5 + 0.5 * sin(eat_time * 5.0)
 	var biting := eating and sb > 0.9
 	for s in 2:

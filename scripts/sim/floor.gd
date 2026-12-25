@@ -9,7 +9,7 @@ const TAKEAWAY := "take"
 ## solid: phần không đi xuyên được. Toạ độ theo món lúc chưa xoay, mặt trước nhìn +y (ra đường).
 const PASS_LENGTH := 1.30   ## bàn ra món dài chừng này mét (hình: Cart.pass_table)
 const STEAM_SIZE := Vector2(1.55, 0.80)   ## bàn hấp: dài, sâu (hình: view/steam.gd)
-## dishes: chỉ có khi đã học một trong các món này (bếp nướng, bàn hấp).
+## dishes: chỉ có khi đã học một trong các món này (bếp nướng, bàn hấp). bought: chỉ có khi đã mua (khoá trong state).
 const PROPS := {
 	"cart": {"from_pass": Vector2(-0.2, -1.1), "foot": Rect2(-1.1, -1.1, 2.2, 1.55), "solid": Rect2(-1.2, -0.45, 2.4, 0.9)},
 	"grill": {"from_pass": Vector2(-1.85, -1.0), "foot": Rect2(-0.5, -0.45, 1.0, 0.9), "solid": Rect2(-0.5, -0.45, 1.0, 0.9), "dishes": ["banh_mi_nuong", "banh_mi_thit_nuong"]},
@@ -17,13 +17,15 @@ const PROPS := {
 	"basket": {"from_pass": Vector2(1.37, -0.98), "foot": Rect2(-0.46, -0.46, 0.92, 0.92), "solid": Rect2(-0.5, -0.45, 1.0, 0.9)},
 	"pass": {"from_pass": Vector2.ZERO, "foot": Rect2(-PASS_LENGTH / 2.0, -0.25, PASS_LENGTH, 0.5), "solid": Rect2(-PASS_LENGTH / 2.0, -0.25, PASS_LENGTH, 0.5)},
 	"stack": {"from_pass": Vector2(3.2, -2.3), "foot": Rect2(-1.16, -0.69, 2.56, 2.09), "solid": Rect2(-1.14, -0.67, 2.52, 2.05), "max_rank": 1},   # góc bừa bộn: chỉ có ở Quán lề đường
+	"bench": {"from_pass": Vector2(-2.8, 3.5), "foot": Rect2(-1.24, -0.32, 2.48, 0.60), "solid": Rect2(-1.22, -0.30, 2.44, 0.52), "bought": "bench"},   # ghế đá chờ: mua mới có
 }
+const BENCH_SEATS := [-0.90, -0.37, 0.37, 0.90]   ## bốn chỗ ngồi trên hai ghế đá, lệch so với giữa (hình: view/bench.gd)
 
 
 ## Các món rời đang có: đúng hạng quán, và đã học món cần tới nó.
 static func prop_ids(g) -> Array:
 	var learned: Array = g.state.menu.unlocked
-	return PROPS.keys().filter(func(id): return int(g.state.rank) <= int(PROPS[id].get("max_rank", 99)) and (not PROPS[id].has("dishes") or PROPS[id].dishes.any(func(d): return learned.has(d))))
+	return PROPS.keys().filter(func(id): return int(g.state.rank) <= int(PROPS[id].get("max_rank", 99)) and (not PROPS[id].has("dishes") or PROPS[id].dishes.any(func(d): return learned.has(d))) and (not PROPS[id].has("bought") or int(g.state.get(PROPS[id].bought, 0)) > 0))
 
 
 static func layout(g) -> Dictionary:
@@ -137,9 +139,9 @@ static func _table_rect(seats: int) -> Rect2:
 	return Rect2(-half, half * 2.0)
 
 
-static func bench_rect(g) -> Rect2:
-	var door := vec(layout(g).door)
-	return Rect2(door.x - 3.0, door.y - 0.85, 2.4, 0.5)
+## Chỗ ngồi thứ i trên ghế đá, toạ độ theo ghế.
+static func bench_seat(i: int) -> Vector2:
+	return Vector2(BENCH_SEATS[i], 0.11)
 
 
 static func table_by_id(g, id: String) -> Dictionary:

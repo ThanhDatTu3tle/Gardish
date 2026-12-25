@@ -1,6 +1,6 @@
 {
   "_doc": "Mọi con số cân bằng chung. Thời lượng tính bằng phút game. Nguồn: docs/03-LUAT-CHOI.md bản 4.",
-  "save_version": 3,
+  "save_version": 4,
   "_time": "1 phút game = 1 giây thực: một ngày 05:00–23:00 = 18 phút thực ở tốc độ x1 (code cũ 30 phút). Tua nhanh x2, x3.",
   "time": { "open_minute": 300, "close_minute": 1380, "real_seconds_per_day": 1080, "speeds": [1, 2, 3] },
   "_shifts": "3 ca như code cũ; giữa ca là giờ nghỉ / ra chợ ăn. Giờ đông khách riêng từng mô hình ở business_lines.json (rush).",

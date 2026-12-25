@@ -5,6 +5,7 @@ extends RefCounted
 
 const Service := preload("res://scripts/sim/service.gd")
 const Inventory := preload("res://scripts/sim/inventory.gd")
+const Market := preload("res://scripts/sim/market.gd")
 const Staff := preload("res://scripts/sim/staff.gd")
 const Events := preload("res://scripts/sim/events.gd")
 const Req := preload("res://scripts/sim/requirements.gd")
@@ -115,13 +116,12 @@ static func _restock(g, memo: Dictionary) -> void:
 	var items: Array = need.keys()
 	items.sort()
 	for item in items:
-		var def: Dictionary = g.content.items[item]
-		if not Inventory.on_sale(g, item):
+		if not Market.on_sale(g, item):
 			continue
 		var short := int(need[item]) - Inventory.count(g, item)
 		if short <= 0:
 			continue
-		var afford := int(g.state.money / maxi(1, Inventory.price_of(g, item)))
+		var afford := int(g.state.money / maxf(0.1, Market.unit(g, item)))
 		var qty := mini(short, afford)
 		if qty > 0:
 			g.dispatch({"type": "market/buy", "item": item, "qty": qty})

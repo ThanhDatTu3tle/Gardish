@@ -160,6 +160,72 @@ func lathe(profile: Array, colors_by_part: Array, seg: int, xf := Transform3D.ID
 				indices.append_array([b + 2, b + 1, b + 3])
 
 
+## Khối đùn theo x từ hình cắt ngang (các điểm Vector2(z, y) đi vòng quanh, lõm cũng được), dày `width`, vát mép hai đầu `bevel` mét.
+## Đoạn cong (gãy dưới 40°) thì bo mềm, góc gắt thì rõ cạnh.
+func extrude(profile: Array, width: float, color: Color, xf := Transform3D.IDENTITY, outline := 1.0, bevel := 0.0) -> void:
+	var pts := PackedVector2Array(profile)
+	if not Geometry2D.is_polygon_clockwise(pts):
+		pts.reverse()
+	var n := pts.size()
+	var out: Array[Vector2] = []   # pháp tuyến ngoài của từng cạnh i -> i + 1
+	for i in n:
+		var d := pts[(i + 1) % n] - pts[i]
+		out.append(Vector2(-d.y, d.x).normalized())
+	if Geometry2D.is_point_in_polygon((pts[0] + pts[1]) / 2.0 + out[0] * 0.0005, pts):
+		for i in n:
+			out[i] = -out[i]
+	var c := color.srgb_to_linear()
+	c.a = outline
+	var half := width / 2.0
+	var inner := PackedVector2Array()
+	for i in n:
+		var a := out[(i + n - 1) % n]
+		var m := (a + out[i]).normalized()
+		inner.append(pts[i] - m * bevel / maxf(0.5, m.dot(out[i])))
+	for i in n:
+		var j := (i + 1) % n
+		var na := (out[(i + n - 1) % n] + out[i]).normalized() if out[(i + n - 1) % n].dot(out[i]) > 0.76 else out[i]
+		var nb := (out[j] + out[i]).normalized() if out[j].dot(out[i]) > 0.76 else out[i]
+		_quad(xf, [_at(-half + bevel, pts[i]), _at(half - bevel, pts[i]), _at(half - bevel, pts[j]), _at(-half + bevel, pts[j])], [_at(0, na), _at(0, na), _at(0, nb), _at(0, nb)], c)
+		if bevel > 0.0:
+			for s in [-1.0, 1.0]:
+				_quad(xf, [_at(s * (half - bevel), pts[i]), _at(s * half, inner[i]), _at(s * half, inner[j]), _at(s * (half - bevel), pts[j])],
+					[_at(s, na), _at(s, na), _at(s, nb), _at(s, nb)], c)
+	var tri := Geometry2D.triangulate_polygon(inner)
+	for s in [-1.0, 1.0]:
+		var base := verts.size()
+		for p in inner:
+			_vertex(xf, _at(s * half, p), Vector3(s, 0, 0), c)
+		for t in range(0, tri.size(), 3):
+			_corner(base + tri[t], base + tri[t + 1], base + tri[t + 2])
+
+
+static func _at(x: float, p: Vector2) -> Vector3:
+	return Vector3(x, p.y, p.x)
+
+
+func _vertex(xf: Transform3D, p: Vector3, nrm: Vector3, linear: Color) -> void:
+	verts.append(xf * p)
+	normals.append((xf.basis * nrm).normalized())
+	colors.append(linear)
+	bones.append_array([0, 0, 0, 0])
+	weights.append_array([1.0, 0.0, 0.0, 0.0])
+
+
+func _quad(xf: Transform3D, p: Array, nrm: Array, linear: Color) -> void:
+	var base := verts.size()
+	for i in 4:
+		_vertex(xf, p[i], nrm[i], linear)
+	_corner(base, base + 1, base + 2)
+	_corner(base, base + 2, base + 3)
+
+
+## Thêm một tam giác, tự xếp thứ tự đỉnh cho mặt quay theo pháp tuyến.
+func _corner(a: int, b: int, c: int) -> void:
+	var face := (verts[c] - verts[a]).cross(verts[b] - verts[a])
+	indices.append_array([a, b, c] if face.dot(normals[a] + normals[b] + normals[c]) >= 0.0 else [a, c, b])
+
+
 func triangles() -> int:
 	return indices.size() / 3
 

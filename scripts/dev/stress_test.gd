@@ -1,6 +1,6 @@
 extends Node3D
 ## Cảnh thử tải: 6 bàn, 24 ghế, 12+ NPC, 20 món, đồ trang trí; hiện số hình/giây, thời gian GPU, tam giác, số lần vẽ.
-## Trong game: bảng "Mở hàng" -> "Thử tải". Dòng lệnh:
+## Chỉ mở bằng dòng lệnh (nút trong game đã đổi thành Chụp hình, 26/12):
 ##   godot --path . res://scenes/stress_test.tscn -- --report [--near] [--no-outline] [--no-street] [--night] [--npc=24]   (in số đo rồi thoát)
 
 const Furniture := preload("res://scripts/view/furniture.gd")
