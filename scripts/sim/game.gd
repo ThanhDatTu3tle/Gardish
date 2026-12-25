@@ -24,6 +24,7 @@ const Kitchen := preload("res://scripts/sim/kitchen.gd")
 const Service := preload("res://scripts/sim/service.gd")
 const Crew := preload("res://scripts/sim/crew.gd")
 const Weather := preload("res://scripts/sim/weather.gd")
+const Shop := preload("res://scripts/sim/shop.gd")
 const Arrange := preload("res://scripts/sim/arrange.gd")
 
 var content
@@ -113,6 +114,10 @@ func dispatch(cmd: Dictionary) -> Dictionary:
 			r = Service.command(self, type.get_slice("/", 1), cmd)
 		"service/umbrella":
 			r = Service.command(self, "umbrella", cmd)
+		"shop/rename":
+			r = Shop.rename(self, str(cmd.get("name", "")))
+		"shop/skin":
+			r = Shop.set_skin(self, str(cmd.get("skin", "")))
 		"bench/buy":
 			r = Customers.buy_bench(self)
 		"umbrella/buy":

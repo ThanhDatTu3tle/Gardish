@@ -304,3 +304,22 @@ func test_player_orders_meals() -> void:
 	eq(g.state.money, 58, "trả 42 xu gà rán")
 	eq(float(g.state.crew.player), 42.0, "20 + 22 sức")
 	check(g.state.crew.meal.is_empty())
+
+
+# ---------- tên quán, kiểu xe ----------
+
+func test_shop_name_on_cart_sign() -> void:
+	var g = new_game()
+	var Shop := load("res://scripts/sim/shop.gd")
+	eq(Shop.sign_text(g), "Bánh mì", "chưa đặt tên thì vẫn có chữ Bánh mì")
+	ok(g.dispatch({"type": "shop/rename", "name": "  Tu3tle "}))
+	eq(Shop.sign_text(g), "Bánh mì Tu3tle")
+	ok(g.dispatch({"type": "shop/rename", "name": "bánh mì Cô Ba"}))
+	eq(Shop.sign_text(g), "Bánh mì Cô Ba", "gõ dư chữ Bánh mì thì không lặp")
+	ok(g.dispatch({"type": "shop/rename", "name": "Một cái tên dài ơi là dài"}))
+	check(g.state.shop_name.length() <= Shop.NAME_MAX, "cắt cho vừa bảng")
+	ok(g.dispatch({"type": "shop/rename", "name": ""}))
+	eq(Shop.sign_text(g), "Bánh mì")
+	eq(g.state.cart_skin, "inox")
+	ok(g.dispatch({"type": "shop/skin", "skin": "go"}))
+	fails(g.dispatch({"type": "shop/skin", "skin": "vàng"}), "cmd.unknown")

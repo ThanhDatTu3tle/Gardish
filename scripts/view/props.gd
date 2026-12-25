@@ -33,6 +33,16 @@ static func tray_x(seats: int) -> float:
 	return -Floor.SEAT_GAP / 2.0 + side if Floor.table_modules(seats) == 2 else -side
 
 
+## Khay ở góc bàn ra món: đầu bàn phía trong, chừa phần còn lại để món.
+static func pass_tray_peg(batch: Node3D, top: float) -> Node3D:
+	var peg := Node3D.new()
+	peg.name = "KhayGiaVi"
+	peg.position = Vector3(Floor.PASS_LENGTH / 2.0 - 0.17, top, -0.07)
+	peg.scale = Vector3.ONE * TRAY_SIZE
+	batch.call("add", peg)
+	return peg
+
+
 static func tray_peg(batch: Node3D, seats: int) -> Node3D:
 	var peg := Node3D.new()
 	peg.name = "KhayGiaVi"

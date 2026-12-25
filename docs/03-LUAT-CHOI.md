@@ -252,10 +252,16 @@ Lề đường bên kia đường đang trống. Đây là chỗ để người 
 - **Lưới chỉ vẽ phần đặt được**: thấy ô trống là đặt được. Dải sát lề đường (khoảng 1,4 m) nằm ngoài lưới vì khách đi và xếp hàng ở đó.
 - **Bàn đang có khách thì chưa dời được**, món khác vẫn dời bình thường. (Code cũ khoá hết bàn ghế trong giờ bán; bản này nới ra vì giờ đã dừng.)
 - Bàn ra món: bồi bàn đứng **phía nào còn trống** cũng lấy được món (ưu tiên mặt trước).
-- Chỗ mặc định của xe bánh mì ✅ (fen xếp mẫu 24/12): xe sát góc trái phía đường, bếp nướng bên trái xe, rổ bánh rồi bàn ra món dọc bên phải, ba bàn khách ở nửa phải, góc bừa bộn ở góc trong bên trái. Số liệu: `data/layouts.json`, khoá `vn_banhmi@1`.
+- Chỗ mặc định của xe bánh mì ✅ (fen xếp mẫu 24/12): xe sát góc trái phía đường, bếp nướng bên trái xe, rổ bánh rồi bàn ra món dài 1,3 m kê dọc sát rổ bên phải (25/12), góc bàn có khay đũa muỗng nước chấm, ba bàn khách ở nửa phải, góc bừa bộn ở góc trong bên trái. Số liệu: `data/layouts.json`, khoá `vn_banhmi@1`.
 - Đầu bếp và chỗ khách mua mang về đi theo xe; bồi bàn đứng chờ và lấy món đi theo bàn ra món.
 - **Về mặc định**: mọi món về chỗ ban đầu. Lên hạng hoặc đổi mặt bằng thì xếp lại từ đầu; mua thêm bàn mà chỗ mặc định bị vướng thì bàn tự tìm chỗ trống gần nhất.
 - Dời đồ không tốn tiền.
+
+### 6.2 Xe bánh mì: kiểu xe + tên quán ✅ (fen chốt 25/12)
+
+- **Xe mặc định: xe inox tủ kính** đúng kiểu Sài Gòn. Thân xe sơn tay "BÁNH MÌ" đỏ, "PATÊ" xanh dương, "THỊT NƯỚNG" nâu đỏ.
+- **Bảng tên trên nóc**: luôn có chữ "Bánh mì", người chơi đặt tên quán thì ghi tiếp vào sau, ví dụ đặt "Tu3tle" thì bảng ghi "Bánh mì Tu3tle". Tên tối đa 16 ký tự 🟡, chữ tự nhỏ lại cho vừa bảng.
+- **Xe gỗ mái bạt** (bản cũ) giữ lại làm **skin**. Chưa chốt: mở skin bằng gì, giá bao nhiêu, còn skin nào nữa.
 
 ## 7. Luật bếp ✅
 
@@ -449,7 +455,7 @@ Lề đường bên kia đường đang trống. Đây là chỗ để người 
 - **Dù che mưa** ✅ (24/12), chỉ ở Quán lề đường: **300 xu một cây**, tối đa bằng số bàn. Dù mua về nằm gấp ở **góc bừa bộn**. Trời mưa: người chơi chạm vào góc bừa bộn (tự chọn bàn, ưu tiên bàn có khách) hoặc chạm bàn trống, nhân vật đi lấy dù, kéo ra bàn rồi bung. Đang mưa thì chỉ bàn có dù mới có khách ngồi; **không bàn nào có dù thì chỉ còn khách mua mang về**, mất hẳn doanh thu khách ngồi lại ✅ (24/12). Tạnh thì chạm lại để cất; sáng hôm sau dù tự về góc. Đang kéo mà tạnh thì nhân vật tự đem về.
 - **Mưa nối ngày** ✅ (24/12): ngày có mưa mà hết ngày vẫn chưa đủ dù cho mọi bàn thì **hôm sau mưa tiếp** (từ sáng, 7 giờ trong game 🟡). Chỉ nối thêm một ngày, không nối mãi 🟡.
 - **Dù của bàn ra món** ✅ (24/12): luôn có sẵn một cây màu be (cùng màu bạt xe), **cất chung ở góc bừa bộn**, không tính vào số dù phải mua. Mưa thì nhân vật người chơi **tự chạy vào lấy ra che bàn ra món trước**, rồi mới làm việc khác; tạnh thì tự đem về cất. Các cây dù còn lại người chơi tự bấm để lấy và cất.
-- **Mái xe bánh mì** ✅ (24/12): mưa thì đầu bếp tự căng bạt vươn ra sau và hai bên, che chỗ nấu. Nền gạch, mặt đường sẫm màu vì ướt; dưới dù và dưới mái xe thì khô.
+- **Mái xe bánh mì** ✅ (25/12): lúc nắng, bạt sọc cuộn gọn ở mép nóc phía sau xe; mưa thì đầu bếp tự căng bạt ra sau che chỗ đứng nấu, có hai cọc chống. Nền gạch, mặt đường sẫm màu vì ướt; dưới dù và dưới mái xe thì khô.
 - **Nguyên liệu hư theo ngày** 🟡 (fen giao mình đề xuất):
 
 | Nhóm | Hạn dùng |

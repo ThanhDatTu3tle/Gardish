@@ -49,3 +49,23 @@ func test_umbrella_covers_guests_and_stays_light() -> void:
 	for mesh in [U.stand_mesh(), U.fold_mesh(), U.top_mesh()]:
 		tris += mesh.surface_get_array_index_len(0) / 3
 	check(tris <= 1400, "dù quá nặng: %d" % tris)
+
+
+func test_every_cart_skin_builds() -> void:
+	var Shop := load("res://scripts/sim/shop.gd")
+	var kits := {"inox": load("res://scripts/view/cart_inox.gd"), "go": load("res://scripts/view/cart.gd")}
+	for id in Shop.SKINS:
+		var cart: Node3D = kits[id].build("Bánh mì Tu3tle")
+		var tris: int = load("res://scripts/view/cart.gd").triangles(cart)
+		check(tris > 3000 and tris <= 11000, "%s: %d tam giác" % [id, tris])
+		for t in [0.0, 0.5, 1.0]:
+			eq(kits[id].awning_mesh(t).size(), 2, id)
+		cart.free()
+	var inox: Node3D = kits.inox.build("Bánh mì Tên Dài Mười Sáu C")
+	var fresh: Array = kits.inox.make()
+	for i in 4:
+		eq(load(kits.inox.BAKED % i).surface_get_array_len(0), fresh[i].surface_get_array_len(0), "đã sửa cart_inox.gd thì chạy lại scripts/dev/bake_cart.gd")
+	var label: Label3D = inox.get_node("TenQuan")
+	var wide: float = label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x * label.pixel_size
+	check(wide <= kits.inox.NAME_WIDTH + 0.01, "tên dài vẫn nằm gọn trong bảng")
+	inox.free()

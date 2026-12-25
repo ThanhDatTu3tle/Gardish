@@ -122,7 +122,7 @@ func _furniture() -> void:
 	add_child(tables)
 	if Cart.available():   # xe bánh mì, giỏ, bếp nướng, chồng bàn ghế
 		var x := -1.6
-		for part in [Cart.grill(), Cart.build(), Cart.basket(), Stack.build()]:
+		for part in [Cart.grill(), load("res://scripts/view/cart_inox.gd").build(), Cart.basket(), Stack.build()]:
 			part.position = Vector3(x, 0, -2.0)
 			if OS.get_cmdline_user_args().has("--no-fire") and part.has_node("ThanHong"):
 				part.get_node("ThanHong").visible = false

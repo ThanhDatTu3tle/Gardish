@@ -7,11 +7,12 @@ const TAKEAWAY := "take"
 
 ## Món rời ngoài bàn ghế. from_pass: chỗ mặc định so với bàn ra món; foot: vùng chiếm chỗ khi sắp xếp (xe gồm cả chỗ đầu bếp đứng sau xe);
 ## solid: phần không đi xuyên được. Toạ độ theo món lúc chưa xoay, mặt trước nhìn +y (ra đường).
+const PASS_LENGTH := 1.30   ## bàn ra món dài chừng này mét (hình: Cart.pass_table)
 const PROPS := {
 	"cart": {"from_pass": Vector2(-0.2, -1.1), "foot": Rect2(-1.1, -1.1, 2.2, 1.55), "solid": Rect2(-1.2, -0.45, 2.4, 0.9)},
 	"grill": {"from_pass": Vector2(-1.85, -1.0), "foot": Rect2(-0.5, -0.45, 1.0, 0.9), "solid": Rect2(-0.5, -0.45, 1.0, 0.9)},
 	"basket": {"from_pass": Vector2(1.37, -0.98), "foot": Rect2(-0.46, -0.46, 0.92, 0.92), "solid": Rect2(-0.5, -0.45, 1.0, 0.9)},
-	"pass": {"from_pass": Vector2.ZERO, "foot": Rect2(-0.8, -0.25, 1.6, 0.5), "solid": Rect2(-0.8, -0.25, 1.6, 0.5)},
+	"pass": {"from_pass": Vector2.ZERO, "foot": Rect2(-PASS_LENGTH / 2.0, -0.25, PASS_LENGTH, 0.5), "solid": Rect2(-PASS_LENGTH / 2.0, -0.25, PASS_LENGTH, 0.5)},
 	"stack": {"from_pass": Vector2(3.2, -2.3), "foot": Rect2(-1.16, -0.69, 2.56, 2.09), "solid": Rect2(-1.14, -0.67, 2.52, 2.05), "max_rank": 1},   # góc bừa bộn: chỉ có ở Quán lề đường
 }
 
@@ -263,7 +264,7 @@ static func pass_spot(g) -> Vector2:
 ## Đứng phía nào của bàn ra món cũng lấy được món: ưu tiên mặt trước, vướng thì mặt sau, rồi hai đầu bàn.
 static func _pass_side(g) -> Vector2:
 	var p := place_of(g, "pass")
-	for side in [Vector2(0, 0.85), Vector2(0, -0.85), Vector2(1.4, 0), Vector2(-1.4, 0)]:
+	for side in [Vector2(0, 0.85), Vector2(0, -0.85), Vector2(PASS_LENGTH / 2.0 + 0.6, 0), Vector2(-PASS_LENGTH / 2.0 - 0.6, 0)]:
 		if _reachable(g, p.pos + turn(side, p.rot)):
 			return side
 	return Vector2(0, 0.85)

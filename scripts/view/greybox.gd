@@ -20,6 +20,8 @@ const Bot := preload("res://scripts/sim/bot.gd")
 const Furniture := preload("res://scripts/view/furniture.gd")
 const Props := preload("res://scripts/view/props.gd")
 const Cart := preload("res://scripts/view/cart.gd")
+const CartInox := preload("res://scripts/view/cart_inox.gd")
+const Shop := preload("res://scripts/sim/shop.gd")
 const Stack := preload("res://scripts/view/stack.gd")
 const Umbrella := preload("res://scripts/view/umbrella.gd")
 const WeatherView := preload("res://scripts/view/weather_view.gd")
@@ -84,6 +86,10 @@ var weather_view: Node3D      ## mưa, gió, nắng
 var umbrella_btn: Button
 var bench_btn: Button
 var seen_weather := ""
+var cart_model: Node3D        ## xe đang hiện (theo state.cart_skin)
+var cart_kit: GDScript = CartInox
+var cart_sig := ""
+var name_box: LineEdit
 var awning: MeshInstance3D    ## mái bạt xe bánh mì, mưa thì vươn ra
 var awning_out := 0.0         ## 0 = xếp trên nóc, 1 = vươn hết
 
@@ -103,6 +109,7 @@ func _ready() -> void:
 		add_child(table_batch)
 		tray_batch = Props.tray_batch()
 		add_child(tray_batch)
+		item_nodes.pass.add_child(Props.pass_tray_peg(tray_batch, Cart.PASS_HEIGHT))
 	plate_batch = Dishes.batch(Dishes.plate_mesh())
 	add_child(plate_batch)
 	umbrellas = Umbrella.new()
@@ -128,6 +135,10 @@ func _ready() -> void:
 			game.state.weather = {"id": a.trim_prefix("--troi="), "left": 1.0e9}
 		elif a.begins_with("--xu="):
 			game.state.money = int(a.trim_prefix("--xu="))
+		elif a.begins_with("--ten="):
+			game.dispatch({"type": "shop/rename", "name": a.trim_prefix("--ten=")})
+		elif a.begins_with("--xe="):   # thử kiểu xe: inox | go
+			game.dispatch({"type": "shop/skin", "skin": a.trim_prefix("--xe=")})
 		elif a.begins_with("--du="):
 			game.state.umbrellas.owned = int(a.trim_prefix("--du="))
 	for a in OS.get_cmdline_user_args():   # soi bối cảnh: --cam=xoay,ngẩng,xa[,x,z]
@@ -262,12 +273,10 @@ func _build_world() -> void:
 		ArrangeView.add_handle(item_nodes[id], id, Vector3(r.size.x, l[1], r.size.y), Vector3(r.get_center().x, l[1] / 2.0, r.get_center().y))
 	var cart: Node3D = item_nodes.cart
 	if Cart.available():
-		cart.add_child(Cart.build())
-		awning = MeshInstance3D.new()
+		awning = MeshInstance3D.new()   # xe dựng ở _sync_cart (theo kiểu xe + tên quán)
 		awning.name = "MaiMua"
-		awning.mesh = Cart.awning_mesh(0.0)[0]
-		awning.visible = false
 		cart.add_child(awning)
+		awning.mesh = Cart.awning_mesh(0.0)[0]
 		Furniture.dress(awning, Color.WHITE, 2.4)
 		item_nodes.basket.add_child(Cart.basket())
 		item_nodes.grill.add_child(Cart.grill())
@@ -278,7 +287,7 @@ func _build_world() -> void:
 	_pickable(item_nodes.stack, Vector3(2.5, 1.3, 2.05), {"type": "corner"}, Vector3(0.12, 0.65, 0.35))
 	var pass_node: Node3D = item_nodes.pass
 	pass_node.add_child(Cart.pass_table())   # bàn gỗ thấp, để không che bảng hiệu trên xe
-	_pickable(pass_node, Vector3(1.8, 1.4, 0.9), {"type": "pass"}, Vector3(0, 0.7, 0))
+	_pickable(pass_node, Vector3(Floor.PASS_LENGTH + 0.2, 1.4, 0.9), {"type": "pass"}, Vector3(0, 0.7, 0))
 	var pl := _label3d(pass_node, 0.28, 34)
 	pl.position.z = 0.35
 	pl.text = "Quầy ra món"
@@ -412,6 +421,14 @@ func _build_hud() -> void:
 	root.add_child(toast)
 
 	start_panel = _center_panel(root, "Xe bánh mì của fen sắp mở hàng!\n\nKhách tới sẽ có bong bóng trên đầu cho biết đang cần gì.\nChạm vào khách (hoặc bàn) để bồi bàn đi làm việc đó.\nMón nấu xong nằm ở Quầy ra món: chạm khách đang chờ món là bồi bàn tự lấy rồi bưng.", "Mở hàng", _start)
+	name_box = LineEdit.new()
+	name_box.placeholder_text = "Đặt tên quán (vd: Tu3tle)"
+	name_box.max_length = Shop.NAME_MAX
+	name_box.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_box.custom_minimum_size = Vector2(0, 60)
+	name_box.text_changed.connect(func(t: String): game.dispatch({"type": "shop/rename", "name": t}))   # bảng trên xe đổi theo ngay
+	start_panel.get_child(0).add_child(name_box)
+	start_panel.get_child(0).move_child(name_box, 1)
 	hero_btn = _button(start_panel.get_child(0), "", _toggle_hero)
 	_toggle_hero()
 	if OS.get_cmdline_user_args().has("--nu"):
@@ -547,7 +564,7 @@ func _process(delta: float) -> void:
 	_sync_awning(flow, plan)
 	var cart_node: Node3D = item_nodes.cart
 	var a := -cart_node.rotation.y
-	var over := Rect2(Cart.AWNING.position * awning_out, Cart.AWNING.size * awning_out)
+	var over := Rect2(cart_kit.AWNING.position * awning_out, cart_kit.AWNING.size * awning_out)
 	var turning: bool = weather_view.step(s.weather.id, delta, flow, cam_target, umbrellas.covers(),
 			Vector4(cart_node.global_position.x, cart_node.global_position.z, cos(a), sin(a)), Vector4(over.position.x, over.position.y, over.end.x, over.end.y), street)
 	if absf(minute - lit_minute) >= 1.0 or turning:   # một phút game cập nhật một lần là đủ mượt
@@ -555,6 +572,7 @@ func _process(delta: float) -> void:
 		street.set_lamp(Daylight.apply(lit_minute, sun, sky))
 		if not plan:
 			weather_view.tint(sun, sky)
+	_sync_cart()
 	_sync_tables()
 	_sync_places()
 	_sync_parties(delta)
@@ -572,7 +590,28 @@ func _process(delta: float) -> void:
 			toast.text = ""
 
 
-## Mưa thì đầu bếp căng mái bạt xe rộng ra, tạnh thì thu lại.
+## Dựng xe khi đổi kiểu xe hoặc đổi tên quán.
+func _sync_cart() -> void:
+	var skin: String = game.state.get("cart_skin", "inox")
+	var text := Shop.sign_text(game)
+	if awning == null or cart_sig == skin + "|" + text:
+		return
+	cart_sig = skin + "|" + text
+	if cart_model != null:
+		cart_model.queue_free()
+	cart_kit = Cart if skin == "go" else CartInox
+	cart_model = cart_kit.build(text)
+	item_nodes.cart.add_child(cart_model)
+	_draw_awning()
+
+
+func _draw_awning() -> void:
+	var made: Array = cart_kit.awning_mesh(smoothstep(0.0, 1.0, awning_out))
+	awning.mesh = made[0]
+	awning.get_node("Vien").mesh = made[1]
+
+
+## Mưa thì đầu bếp căng mái bạt xe ra, tạnh thì thu lại.
 func _sync_awning(flow: float, plan: bool) -> void:
 	if awning == null:
 		return
@@ -580,10 +619,8 @@ func _sync_awning(flow: float, plan: bool) -> void:
 	var before := awning_out
 	awning_out = move_toward(awning_out, goal, flow / 1.6)
 	if awning_out != before:
-		var made: Array = Cart.awning_mesh(smoothstep(0.0, 1.0, awning_out))
-		awning.mesh = made[0]
-		awning.get_node("Vien").mesh = made[1]
-	awning.visible = awning_out > 0.0 and not plan
+		_draw_awning()
+	awning.visible = (awning_out > 0.0 or cart_kit == CartInox) and not plan   # xe inox: lúc nắng bạt cuộn gọn ở mép nóc, vẫn thấy
 	for c in chef_nodes:
 		c.set("reaching", awning_out != goal)
 
@@ -890,7 +927,7 @@ func _sync_kitchen() -> void:
 		var c: Node3D = Npc.new()
 		if not c.call("setup_person", _other_hero()):
 			c.call("setup", Color(1, 1, 1), Color(0.2, 0.15, 0.12), 3)
-		c.position = Vector3(-1.2 + chef_nodes.size() * 1.6, 0, -0.8)   # đứng sau xe, đi theo xe
+		c.position = Vector3(-0.78 + chef_nodes.size() * 1.35, 0, -0.85)   # đứng sau xe, đi theo xe
 		c.set_meta("cap", _label3d(c, 1.55, 36))
 		item_nodes.cart.add_child(c)
 		chef_nodes.append(c)
@@ -917,7 +954,7 @@ func _sync_dishes() -> void:
 		match o.state:
 			"ready":
 				if ready < 12:
-					alive[key] = _put_dish(key, o.recipe, item_nodes.pass, Vector3(-0.6 + (ready % 4) * 0.4, Cart.PASS_HEIGHT + 0.12 * (ready / 8), 0.12 if ready % 8 < 4 else -0.12), 0.0, 1.0)
+					alive[key] = _put_dish(key, o.recipe, item_nodes.pass, Vector3(-0.475 + (ready % 3) * 0.31, Cart.PASS_HEIGHT + 0.12 * (ready / 3), 0.05 if ready % 2 == 0 else -0.05), 0.0, 1.0)
 				ready += 1
 			"carried":
 				for w in rs.workers:

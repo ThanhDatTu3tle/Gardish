@@ -1,9 +1,11 @@
 extends RefCounted
-## Xe bánh mì: xe trống, giỏ bánh, bếp nướng là model GLB (lưới trơn, tô màu theo từng mảnh ở đây);
+## Xe bánh mì gỗ mái bạt = skin "go" (xe mặc định là cart_inox.gd). Giỏ, bếp nướng, bàn ra món trong file này dùng chung cho mọi xe.
+## Xe trống, giỏ bánh, bếp nướng là model GLB (lưới trơn, tô màu theo từng mảnh ở đây);
 ## đồ trong tủ kính, đồ trên bàn, kính, chữ dựng bằng code. Mét; gốc ở sàn giữa xe, mặt trước nhìn +z.
 
 const Furniture := preload("res://scripts/view/furniture.gd")
 const Kit := preload("res://scripts/view/mesh_kit.gd")
+const Floor := preload("res://scripts/sim/floor.gd")
 
 const CART := "res://assets/models/bread-cart.glb"
 const BASKET := "res://assets/models/bread-basket.glb"
@@ -51,7 +53,7 @@ static func available() -> bool:
 	return ResourceLoader.exists(CART) and ResourceLoader.exists(BASKET) and ResourceLoader.exists(GRILL)
 
 
-static func build(goods: Array = GOODS) -> Node3D:
+static func build(_shop_name := "", goods: Array = GOODS) -> Node3D:
 	var root := Node3D.new()
 	root.name = "XeBanhMi"
 	_mesh(root, "Xe", _cart(), 2.4)
@@ -114,12 +116,17 @@ static func awning_mesh(t: float) -> Array:
 			pole.rings = 0
 			k.add(pole, Transform3D(Basis(), Vector3(top.x, top.y / 2.0, top.z)), WOOD_LIGHT, 0.6)
 	var whole := k.build(false, true)
+	k.indices = _bold(k)
+	return [whole, k.build(false, true)]
+
+
+## Chỉ số các tam giác có viền (để lưới viền khỏi vẽ phần không viền).
+static func _bold(k: RefCounted) -> PackedInt32Array:
 	var kept := PackedInt32Array()
 	for i in range(0, k.indices.size(), 3):
 		if k.colors[k.indices[i]].a > 0.0:
 			kept.append_array(k.indices.slice(i, i + 3))
-	k.indices = kept
-	return [whole, k.build(false, true)]
+	return kept
 
 
 static func _sheet(k: RefCounted, a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color, outline: float) -> void:
@@ -163,18 +170,19 @@ static func grill() -> Node3D:
 	return root
 
 
-## Bàn gỗ thấp đặt món vừa nấu xong ("quầy ra món"), 1,6 x 0,5 m khớp vật cản trong lõi sim.
+## Bàn gỗ thấp đặt món vừa nấu xong ("quầy ra món"), dài Floor.PASS_LENGTH, sâu 0,5 m, khớp vật cản trong lõi sim.
 static func pass_table() -> Node3D:
 	var root := Node3D.new()
 	root.name = "BanRaMon"
 	var k := Kit.new()
 	for i in 3:
-		_box(k, Vector3(0, PASS_HEIGHT - 0.02, (i - 1) * 0.166), Vector3(1.6, 0.04, 0.16), [WOOD_LIGHT, WOOD_LIGHT.lightened(0.08), WOOD_LIGHT.darkened(0.06)][i], 0.6)
-	for x in [-0.70, 0.70]:
+		_box(k, Vector3(0, PASS_HEIGHT - 0.02, (i - 1) * 0.166), Vector3(Floor.PASS_LENGTH, 0.04, 0.16), [WOOD_LIGHT, WOOD_LIGHT.lightened(0.08), WOOD_LIGHT.darkened(0.06)][i], 0.6)
+	var leg := Floor.PASS_LENGTH / 2.0 - 0.09
+	for x in [-leg, leg]:
 		for z in [-0.18, 0.18]:
 			_box(k, Vector3(x, (PASS_HEIGHT - 0.04) / 2.0, z), Vector3(0.06, PASS_HEIGHT - 0.04, 0.06), WOOD, 0.6)
 		_box(k, Vector3(x, 0.16, 0), Vector3(0.04, 0.05, 0.34), WOOD_DARK, 0.5)
-	_box(k, Vector3(0, 0.16, 0), Vector3(1.38, 0.05, 0.04), WOOD_DARK, 0.5)
+	_box(k, Vector3(0, 0.16, 0), Vector3(leg * 2.0 - 0.02, 0.05, 0.04), WOOD_DARK, 0.5)
 	_mesh(root, "Ban", k.build(false, true), 0.6)
 	return root
 

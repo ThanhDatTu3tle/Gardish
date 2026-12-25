@@ -171,6 +171,16 @@ func test_slanted_items_use_their_real_shape() -> void:
 
 
 ## Bàn ra món kê sát rổ bánh: mặt trước bị chắn thì bồi bàn đứng phía kia, không báo hết đường (lỗi fen gặp 24/12).
+func test_pass_stands_next_to_basket_by_default() -> void:
+	var g = new_game()
+	var p := Floor.place_of(g, "pass")
+	var b := Floor.place_of(g, "basket")
+	eq(Arrange.blocker(g, "pass", p.pos, p.rot), "", "chỗ mặc định hợp lệ")
+	var gap: float = Floor.footprint(g, "pass", p.pos, p.rot).position.x - Floor.footprint(g, "basket", b.pos, b.rot).end.x
+	check(absf(gap) < 0.03, "bàn ra món kê sát rổ bánh: hở %.2f m" % gap)
+	check(Floor.pass_spot(g).x > p.pos.x, "bồi bàn đứng phía bàn khách để lấy món")
+
+
 func test_pass_works_from_any_free_side() -> void:
 	var g = new_game()
 	for rot in [0, 90, 180, 270]:

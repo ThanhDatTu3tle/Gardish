@@ -53,6 +53,8 @@ static func create(content, line_id: String, seed_value: int) -> Dictionary:
 		"umbrellas": {"owned": 0, "open": [], "line": false},   # line = cây dù be của bàn ra món (có sẵn) đang bung
 		"rain": {"today": false, "again": false},               # hôm nay có mưa chưa; hôm nay là ngày mưa thêm vì thiếu dù
 		"bench": 0,
+		"shop_name": "",        # tên người chơi đặt; bảng trên xe ghi "Bánh mì <tên>" (shop.gd)
+		"cart_skin": "inox",    # kiểu xe: "inox" mặc định, "go" = xe gỗ mái bạt
 		"layout": {},   # chỗ người chơi đã dời: { id món: { x, y, rot (độ) } } (arrange.gd)
 		# kho, chợ, thực đơn
 		"inventory": {},

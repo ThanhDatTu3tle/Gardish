@@ -205,14 +205,25 @@ func _process(delta: float) -> void:
 ## Soi xe bánh mì: --view=cart (cả cụm) | cart_case (tủ kính) | cart_top (bàn, nồi hấp) | cart_back | cart_basket | cart_grill
 func _cart_view(what: String) -> void:
 	var t0 := Time.get_ticks_msec()
-	var parts := [Cart.build(), Cart.basket(), Cart.grill()]
+	var skin: GDScript = Cart if OS.get_cmdline_user_args().has("--xe=go") else load("res://scripts/view/cart_inox.gd")
+	var parts := [skin.build("Bánh mì Tu3tle"), Cart.basket(), Cart.grill()]
 	parts[1].position = Cart.BASKET_POS
 	parts[2].position = Vector3(-1.65, 0, 0.1)
 	for p in parts:
 		add_child(p)
+	if skin != Cart:
+		for t in ([1.0] if what == "cart_rain" else [0.0]):
+			var made: Array = skin.awning_mesh(t)
+			var roof := MeshInstance3D.new()
+			roof.mesh = made[0]
+			add_child(roof)
+			Furniture.dress(roof, Color.WHITE, 2.4)
+			roof.get_node("Vien").mesh = made[1]
 	print("Xe / giỏ / bếp: %d / %d / %d tam giác, dựng %d ms" % [Cart.triangles(parts[0]), Cart.triangles(parts[1]), Cart.triangles(parts[2]), Time.get_ticks_msec() - t0])
 	var cams := {
 		"cart": [Vector3(1.6, 2.6, 5.6), Vector3(0, 1.05, 0), 38.0],
+		"cart_rain": [Vector3(-3.4, 3.0, -4.4), Vector3(0, 1.1, -0.4), 40.0],
+		"cart_front": [Vector3(0.15, 1.35, 4.2), Vector3(0, 1.15, 0), 36.0],
 		"cart_case": [Vector3(-0.2, 1.75, 2.6), Vector3(-0.42, 1.2, 0.2), 26.0],
 		"cart_top": [Vector3(1.1, 1.9, 2.4), Vector3(0.45, 1.0, 0), 30.0],
 		"cart_back": [Vector3(-2.4, 2.6, -4.6), Vector3(0, 1.0, 0), 38.0],
