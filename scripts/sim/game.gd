@@ -148,6 +148,8 @@ func dispatch(cmd: Dictionary) -> Dictionary:
 		Arrange.settle(self, type == "rank/up" or type == "site/choose")
 		if type == "rank/up":
 			Weather.put_away(self)
+	if r.ok and type == "menu/learn":
+		Arrange.welcome(self, cmd.get("recipe", ""))
 	sync_rng()
 	return r
 

@@ -15,7 +15,6 @@ const S := 2.4                       ## model cao 1 đơn vị -> xe cao 2,4 m, 
 const COUNTER := 0.360 * S
 const PASS_HEIGHT := 0.62
 const GRILL_SIZE := 0.9
-const STEAMER_SIZE := 1.4            ## nồi hấp: 1 = rộng 0,4 m; 1,4 vừa khít giữa tủ kính và cột phải
 const SHELVES := [0.374 * S, 0.459 * S, 0.551 * S]   ## mặt sàn tủ và hai kệ
 const CASE := Rect2(-0.352 * S, 0.012 * S, 0.362 * S, 0.165 * S)   ## lòng tủ: x, z (từ trong ra), rộng, sâu
 
@@ -172,16 +171,23 @@ static func grill() -> Node3D:
 
 ## Bàn gỗ thấp đặt món vừa nấu xong ("quầy ra món"), dài Floor.PASS_LENGTH, sâu 0,5 m, khớp vật cản trong lõi sim.
 static func pass_table() -> Node3D:
+	return wood_table("BanRaMon", Floor.PASS_LENGTH, 0.5, 3)
+
+
+## Bàn gỗ ghép ván, cao PASS_HEIGHT.
+static func wood_table(label: String, length: float, depth: float, planks: int) -> Node3D:
 	var root := Node3D.new()
-	root.name = "BanRaMon"
+	root.name = label
 	var k := Kit.new()
-	for i in 3:
-		_box(k, Vector3(0, PASS_HEIGHT - 0.02, (i - 1) * 0.166), Vector3(Floor.PASS_LENGTH, 0.04, 0.16), [WOOD_LIGHT, WOOD_LIGHT.lightened(0.08), WOOD_LIGHT.darkened(0.06)][i], 0.6)
-	var leg := Floor.PASS_LENGTH / 2.0 - 0.09
+	var wide := depth / planks
+	for i in planks:
+		_box(k, Vector3(0, PASS_HEIGHT - 0.02, (i - (planks - 1) / 2.0) * wide), Vector3(length, 0.04, wide - 0.006), [WOOD_LIGHT, WOOD_LIGHT.lightened(0.08), WOOD_LIGHT.darkened(0.06)][i % 3], 0.6)
+	var leg := length / 2.0 - 0.09
+	var out := depth / 2.0 - 0.07
 	for x in [-leg, leg]:
-		for z in [-0.18, 0.18]:
+		for z in [-out, out]:
 			_box(k, Vector3(x, (PASS_HEIGHT - 0.04) / 2.0, z), Vector3(0.06, PASS_HEIGHT - 0.04, 0.06), WOOD, 0.6)
-		_box(k, Vector3(x, 0.16, 0), Vector3(0.04, 0.05, 0.34), WOOD_DARK, 0.5)
+		_box(k, Vector3(x, 0.16, 0), Vector3(0.04, 0.05, out * 2.0 - 0.02), WOOD_DARK, 0.5)
 	_box(k, Vector3(0, 0.16, 0), Vector3(leg * 2.0 - 0.02, 0.05, 0.04), WOOD_DARK, 0.5)
 	_mesh(root, "Ban", k.build(false, true), 0.6)
 	return root
@@ -484,24 +490,13 @@ static func _good(k: RefCounted, id: String, p: Vector3) -> void:
 
 # ---------- đồ trên bàn ----------
 
-## Nồi hấp hai tầng, đĩa bánh bao, nồi nước sốt, chồng giấy gói.
+## Thớt với hai ổ bánh đang làm dở, nồi nước sốt. Nồi hấp không nằm trên xe nữa: có bàn hấp riêng (steam.gd), học món mới có.
 static func _counter() -> ArrayMesh:
 	var k := Kit.new()
-	var alu := Color(0.77, 0.79, 0.82)
-	var pot := Transform3D(Basis.from_scale(Vector3.ONE * STEAMER_SIZE), Vector3(0.49, COUNTER, -0.04))
-	k.lathe([Vector2(0.20, 0), Vector2(0.20, 0.07), Vector2(0.185, 0.075)], [IRON, IRON.lightened(0.15)], 16, pot, 0.7)
+	var board := Vector3(0.52, COUNTER, 0.02)
+	_box(k, board + Vector3(0, 0.014, 0), Vector3(0.40, 0.028, 0.30), WOOD_LIGHT.lightened(0.12), 0.5)
 	for i in 2:
-		var y := 0.075 + i * 0.13
-		k.lathe([Vector2(0.186, y), Vector2(0.186, y + 0.112), Vector2(0.196, y + 0.114), Vector2(0.196, y + 0.130), Vector2(0.17, y + 0.130)], [alu, alu.darkened(0.12), alu.lightened(0.2)], 16, pot, 0.6)
-		for x in [-1.0, 1.0]:
-			_box(k, pot * Vector3(x * 0.212, y + 0.070, 0), Vector3(0.045, 0.022, 0.085) * STEAMER_SIZE, IRON, 0.4)
-	k.lathe([Vector2(0.196, 0.335), Vector2(0.180, 0.372), Vector2(0.115, 0.408), Vector2(0.0, 0.420)], [alu, alu.lightened(0.12), alu.lightened(0.25)], 16, pot, 0.6)
-	_box(k, pot * Vector3(0, 0.436, 0), Vector3(0.075, 0.030, 0.030) * STEAMER_SIZE, IRON, 0.4)
-	# bánh bao
-	var dish := Vector3(0.085 * S, COUNTER, 0.150 * S)
-	_plate(k, dish, Vector2(0.21, 0.15))
-	for q in [Vector3(-0.05, 0.012, 0.01), Vector3(0.05, 0.012, 0.01)]:
-		k.lathe([Vector2(0.040, 0), Vector2(0.050, 0.022), Vector2(0.040, 0.050), Vector2(0.014, 0.066), Vector2(0.008, 0.076), Vector2(0, 0.078)], [Color(0.95, 0.92, 0.86), Color(0.98, 0.96, 0.91), Color(1, 0.98, 0.94), Color(0.92, 0.86, 0.76)], 10, Kit.at(dish + q), 0.35)
+		_loaf(k, board + Vector3(-0.09 + i * 0.16, 0.075, 0.0), 0.25, 0.050, 0.15 - i * 0.25)
 	# nồi sốt tráng men vàng
 	var sauce := Vector3(0.185, COUNTER, -0.30)
 	k.lathe([Vector2(0.070, 0), Vector2(0.078, 0.10), Vector2(0.084, 0.104), Vector2(0.050, 0.126), Vector2(0.0, 0.132)], [Color(0.93, 0.76, 0.32), Color(0.98, 0.90, 0.62)], 12, Kit.at(sauce), 0.5)

@@ -246,7 +246,7 @@ Lề đường bên kia đường đang trống. Đây là chỗ để người 
 ### 6.1 Sắp xếp quán 🟡 (23/12, mình làm theo ý fen, chờ fen chơi thử)
 
 - Nút **Sắp xếp** trên thanh trên cùng. Bật lên thì **giờ trong game dừng**, có lưới ô. **Món dời được giữ nguyên màu thật; thứ không dời được (cảnh, bàn đang có khách) thành bản vẽ xanh** ✅ (24/12).
-- Dời được: xe bánh mì, bếp nướng, giỏ bánh mì, bàn ra món, góc bừa bộn (hai chồng ghế cao thấp, chồng bàn, bình gas, ba cái thau, thùng thức ăn thừa: một món chung, chỗ cất dù; **chỉ có ở Quán lề đường** ✅ 24/12), từng bộ bàn ghế. Mỗi món **xoay 30°, 45° hoặc 90°** mỗi lần bấm, cộng dồn được ✅ (24/12); va chạm tính theo hình đã xoay.
+- Dời được: xe bánh mì, bếp nướng, bàn hấp (hai món này phải học món mới có, xem mục 6.3), giỏ bánh mì, bàn ra món, góc bừa bộn (hai chồng ghế cao thấp, chồng bàn, bình gas, ba cái thau, thùng thức ăn thừa: một món chung, chỗ cất dù; **chỉ có ở Quán lề đường** ✅ 24/12), từng bộ bàn ghế. Mỗi món **xoay 30°, 45° hoặc 90°** mỗi lần bấm, cộng dồn được ✅ (24/12); va chạm tính theo hình đã xoay.
 - Một ô lưới = 0,5 m, món hít theo nửa ô. Nền xanh = đặt được, đỏ = vướng. Thả chỗ vướng thì món về chỗ cũ, có báo lý do.
 - Không đặt được khi: đè lên món khác, ra ngoài lưới, hoặc làm bồi bàn hết đường tới một bàn hay bàn ra món.
 - **Lưới chỉ vẽ phần đặt được**: thấy ô trống là đặt được. Dải sát lề đường (khoảng 1,4 m) nằm ngoài lưới vì khách đi và xếp hàng ở đó.
@@ -262,6 +262,24 @@ Lề đường bên kia đường đang trống. Đây là chỗ để người 
 - **Xe mặc định: xe inox tủ kính** đúng kiểu Sài Gòn. Thân xe sơn tay "BÁNH MÌ" đỏ, "PATÊ" xanh dương, "THỊT NƯỚNG" nâu đỏ.
 - **Bảng tên trên nóc**: luôn có chữ "Bánh mì", người chơi đặt tên quán thì ghi tiếp vào sau, ví dụ đặt "Tu3tle" thì bảng ghi "Bánh mì Tu3tle". Tên tối đa 16 ký tự 🟡, chữ tự nhỏ lại cho vừa bảng.
 - **Xe gỗ mái bạt** (bản cũ) giữ lại làm **skin**. Chưa chốt: mở skin bằng gì, giá bao nhiêu, còn skin nào nữa.
+
+### 6.3 Đồ nấu mở theo món ✅ (fen chốt 25/12)
+
+Đầu game quán **chưa có** bếp nướng, nồi hấp, xửng hấp. Đủ cấp và học món nào thì có đồ của món đó, không trả thêm tiền:
+
+| Học món | Cấp | Giá học | Có thêm |
+|---|---|---|---|
+| Bánh bao thịt | 🟡 2 | 🟡 150 xu | nồi hấp nhôm |
+| Há cảo | 2 | 200 xu | cụm 3 chồng xửng tre cao thấp |
+| Bánh mì nướng đường phố | 2 | 200 xu | bếp nướng than |
+| Bánh mì thịt nướng | 3 | 300 xu | bếp nướng than (nếu chưa có) |
+
+- Nồi hấp và xửng hấp đặt chung một **bàn hấp** (bàn gỗ 1,55 × 0,8 m, cùng kiểu bàn ra món), hiện ra khi học món đầu tiên trong hai món. Bàn dời được, xoay được; chỗ mặc định ở phía sau rổ bánh.
+- Chỗ mặc định đang bị món khác chiếm thì đồ mới tự đứng vào chỗ trống gần nhất.
+- Tắt bán món đó thì đồ vẫn còn.
+- Vì vậy bánh bao không còn là món có sẵn 🟡: đầu game bán bánh mì và xôi mặn; kho đầu game đổi 18 bột mì thành 12 nếp để nấu được xôi.
+- Hai món nướng dùng chung một bếp: học món nào trước thì có bếp từ món đó ✅.
+- Hiện học món bằng nút **Học món** trên thanh trên cùng (tạm, chờ cảnh thực đơn).
 
 ## 7. Luật bếp ✅
 

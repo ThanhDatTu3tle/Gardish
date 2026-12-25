@@ -12,6 +12,7 @@ const Bot := preload("res://scripts/sim/bot.gd")
 func _plain():
 	var g = new_game()
 	g.state.line = "vn_hutieu"
+	g.state.menu.unlocked.append("banh_mi_thit_nuong")   # có bếp nướng để thử dời
 	return g
 
 
@@ -24,6 +25,7 @@ func test_default_layout_is_legal() -> void:
 	for t in content().tiers.values() if content().tiers is Dictionary else content().tiers:
 		if int(t.rank) == 1:
 			g.state.tables = t.tables.duplicate()
+	g.state.menu.unlocked.append_array(["banh_mi_thit_nuong", "banh_bao", "ha_cao"])   # đủ bếp nướng, bàn hấp
 	eq(Floor.unreachable(g), 0, "từ cửa tới được mọi chỗ")
 	for id in Arrange.ids(g):
 		var p := Floor.place_of(g, id)
@@ -208,3 +210,59 @@ func test_stack_is_a_movable_item() -> void:
 		check(Floor.PROPS.stack.foot.encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)), "hình thò ra ngoài vùng chiếm chỗ: %s" % box)
 	check(pile.surface_get_array_index_len(0) / 3 <= 17000, "chồng bàn ghế quá nặng")
 	check(Stack.junk_mesh().surface_get_array_index_len(0) / 3 <= 9200, "đồ cũ quá nặng")
+
+
+## Bếp nướng, nồi hấp, xửng hấp: đầu game chưa có, học món nào mới có đồ của món đó (fen chốt 25/12).
+func test_cooking_gear_comes_with_the_dish() -> void:
+	var g = new_game()
+	eq(g.state.menu.unlocked, ["banh_mi", "xoi_man"], "món đầu game")
+	check(not Arrange.ids(g).has("grill") and not Arrange.ids(g).has("steam"), "đầu game chưa có bếp nướng, bàn hấp")
+	fails(g.dispatch({"type": "menu/learn", "recipe": "banh_bao"}), "req.missing")
+	g.state.level = 3
+	g.state.money = 5000
+	ok(g.dispatch({"type": "menu/learn", "recipe": "banh_bao"}))
+	check(Arrange.ids(g).has("steam") and not Arrange.ids(g).has("grill"), "học bánh bao thì có bàn hấp")
+	ok(g.dispatch({"type": "menu/learn", "recipe": "ha_cao"}))
+	ok(g.dispatch({"type": "menu/learn", "recipe": "banh_mi_thit_nuong"}))
+	check(Arrange.ids(g).has("grill"), "học bánh mì thịt nướng thì có bếp nướng")
+	eq(Floor.unreachable(g), 0)
+	eq(g.state.layout.size(), 0, "chỗ mặc định trống thì đứng đúng chỗ đó")
+
+
+## Bánh mì nướng đường phố (cấp 2) cũng mở bếp nướng; học thêm món nướng thứ hai thì bếp vẫn đứng yên chỗ người chơi đã dời.
+func test_street_grilled_bread_opens_the_grill() -> void:
+	var g = new_game()
+	g.state.level = 3
+	g.state.money = 5000
+	ok(g.dispatch({"type": "menu/learn", "recipe": "banh_mi_nuong"}))
+	check(Arrange.ids(g).has("grill") and not Arrange.ids(g).has("steam"), "có bếp nướng, chưa có bàn hấp")
+	var p := Floor.place_of(g, "grill")
+	ok(_move(g, "grill", p.pos.x, p.pos.y, 90))
+	var moved: Dictionary = Floor.place_of(g, "grill").duplicate()
+	ok(g.dispatch({"type": "menu/learn", "recipe": "banh_mi_thit_nuong"}))
+	eq(Floor.place_of(g, "grill"), moved, "bếp đứng yên")
+
+
+func test_new_gear_avoids_moved_items() -> void:
+	var g = new_game()
+	g.state.level = 3
+	g.state.money = 5000
+	var spot: Vector2 = Floor.default_place(g, "steam").pos
+	ok(_move(g, "pair_1", spot.x, spot.y))   # người chơi đã kê bàn đúng chỗ sẽ đặt bàn hấp
+	ok(g.dispatch({"type": "menu/learn", "recipe": "ha_cao"}))
+	var p := Floor.place_of(g, "steam")
+	eq(Arrange.blocker(g, "steam", p.pos, p.rot), "", "bàn hấp tự tìm chỗ trống")
+	check(p.pos.distance_to(spot) > 0.3, "không đè lên bàn khách")
+	eq(Floor.unreachable(g), 0)
+
+
+func test_steam_table_fits_its_footprint() -> void:
+	var Steam := load("res://scripts/view/steam.gd")
+	var room := Rect2(-Floor.STEAM_SIZE / 2.0, Floor.STEAM_SIZE)
+	var tris := 0
+	for part in [[Steam.pot_mesh(), Steam.POT_AT], [Steam.baskets_mesh(), Vector3.ZERO]]:
+		var box: AABB = part[0].get_aabb()
+		box.position += part[1]
+		check(room.encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)), "thò ra ngoài mặt bàn: %s" % box)
+		tris += part[0].surface_get_array_index_len(0) / 3
+	check(tris <= 9000, "đồ hấp quá nặng: %d" % tris)

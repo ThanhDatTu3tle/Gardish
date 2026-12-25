@@ -11,12 +11,13 @@ const LIFT := 0.06             ## nhấc món lên khi đang kéo
 const LIFT_OVER := 0.85        ## đang vướng món khác: nhấc hẳn qua đầu bàn ghế
 const MOST := 32               ## nhiều nhất chừng này món một lúc (cỡ mảng trong shader)
 const TURNS := [30, 45, 90]    ## các nút xoay, độ
-const NAMES := {"cart": "Xe bánh mì", "grill": "Bếp nướng", "basket": "Giỏ bánh mì", "pass": "Bàn ra món", "stack": "Góc bừa bộn"}
+const NAMES := {"cart": "Xe bánh mì", "grill": "Bếp nướng", "steam": "Bàn hấp", "basket": "Giỏ bánh mì", "pass": "Bàn ra món", "stack": "Góc bừa bộn"}
 const TABLE_NAMES := {"single": "Bàn đơn", "pair": "Bàn đôi", "four": "Bàn 4 người", "six": "Bàn 6 người"}
 ## Hộp bao phần nhìn thấy của món (to hơn vùng chiếm chỗ), và cao bao nhiêu mét. Bàn thì lấy vùng chiếm chỗ.
 const LOOK := {
 	"cart": [Rect2(-1.22, -0.62, 2.44, 1.27), 2.7],
 	"grill": [Rect2(-0.62, -0.52, 1.24, 1.04), 1.5],
+	"steam": [Rect2(-Floor.STEAM_SIZE / 2.0 - Vector2(0.06, 0.06), Floor.STEAM_SIZE + Vector2(0.12, 0.12)), 1.4],
 	"basket": [Rect2(-0.58, -0.58, 1.16, 1.16), 1.3],
 	"pass": [Rect2(-Floor.PASS_LENGTH / 2.0 - 0.04, -0.30, Floor.PASS_LENGTH + 0.08, 0.60), 2.65],
 	"stack": [Rect2(-1.19, -0.72, 2.64, 2.15), 2.65],

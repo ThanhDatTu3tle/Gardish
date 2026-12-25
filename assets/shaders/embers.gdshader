@@ -5,6 +5,9 @@ render_mode unshaded, cull_disabled, shadows_disabled, blend_premul_alpha, depth
 // COLOR.r = loại (0 than, 0.33 lửa, 0.66 tàn, 1 khói), COLOR.g = lệch pha, UV = góc của tấm (x: -1..1, y: 0..1), UV2 = nửa rộng, cao (mét)
 
 uniform float power : hint_range(0.0, 1.0) = 1.0;   // 0 = bếp tắt, 1 = đang nướng
+uniform vec3 smoke_color = vec3(0.62, 0.60, 0.58);
+uniform float smoke_alpha = 0.30;   // bàn hấp dùng lại phần khói làm hơi nước: trắng, dày hơn
+uniform float smoke_wisp = 0.0;    // 1 = xé thành sợi như hơi nước, 0 = cụm tròn mờ
 
 varying flat float kind;
 varying flat float phase;
@@ -73,8 +76,9 @@ void fragment() {
 		a = on * 0.6;
 	} else {                                // khói mỏng
 		float d = length(vec2(UV.x, UV.y * 2.0 - 1.0));
-		a = smoothstep(1.0, 0.0, d) * 0.30 * smoothstep(0.0, 0.2, life) * (1.0 - life) * power;
-		col = vec3(0.62, 0.60, 0.58) * a;
+		a = smoothstep(1.0, 0.0, d) * smoke_alpha * smoothstep(0.0, 0.2, life) * (1.0 - life) * power;
+		a *= mix(1.0, smoothstep(0.30, 0.75, noise(UV * vec2(1.6, 2.2) + vec2(phase * 31.0, phase * 17.0 - TIME * 0.45))) * 1.5, smoke_wisp);
+		col = smoke_color * a;
 	}
 	ALBEDO = col;
 	ALPHA = a;

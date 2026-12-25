@@ -8,18 +8,22 @@ const TAKEAWAY := "take"
 ## Món rời ngoài bàn ghế. from_pass: chỗ mặc định so với bàn ra món; foot: vùng chiếm chỗ khi sắp xếp (xe gồm cả chỗ đầu bếp đứng sau xe);
 ## solid: phần không đi xuyên được. Toạ độ theo món lúc chưa xoay, mặt trước nhìn +y (ra đường).
 const PASS_LENGTH := 1.30   ## bàn ra món dài chừng này mét (hình: Cart.pass_table)
+const STEAM_SIZE := Vector2(1.55, 0.80)   ## bàn hấp: dài, sâu (hình: view/steam.gd)
+## dishes: chỉ có khi đã học một trong các món này (bếp nướng, bàn hấp).
 const PROPS := {
 	"cart": {"from_pass": Vector2(-0.2, -1.1), "foot": Rect2(-1.1, -1.1, 2.2, 1.55), "solid": Rect2(-1.2, -0.45, 2.4, 0.9)},
-	"grill": {"from_pass": Vector2(-1.85, -1.0), "foot": Rect2(-0.5, -0.45, 1.0, 0.9), "solid": Rect2(-0.5, -0.45, 1.0, 0.9)},
+	"grill": {"from_pass": Vector2(-1.85, -1.0), "foot": Rect2(-0.5, -0.45, 1.0, 0.9), "solid": Rect2(-0.5, -0.45, 1.0, 0.9), "dishes": ["banh_mi_nuong", "banh_mi_thit_nuong"]},
+	"steam": {"from_pass": Vector2(-3.2, -1.1), "foot": Rect2(-STEAM_SIZE / 2.0, STEAM_SIZE), "solid": Rect2(-STEAM_SIZE / 2.0, STEAM_SIZE), "dishes": ["banh_bao", "ha_cao"]},
 	"basket": {"from_pass": Vector2(1.37, -0.98), "foot": Rect2(-0.46, -0.46, 0.92, 0.92), "solid": Rect2(-0.5, -0.45, 1.0, 0.9)},
 	"pass": {"from_pass": Vector2.ZERO, "foot": Rect2(-PASS_LENGTH / 2.0, -0.25, PASS_LENGTH, 0.5), "solid": Rect2(-PASS_LENGTH / 2.0, -0.25, PASS_LENGTH, 0.5)},
 	"stack": {"from_pass": Vector2(3.2, -2.3), "foot": Rect2(-1.16, -0.69, 2.56, 2.09), "solid": Rect2(-1.14, -0.67, 2.52, 2.05), "max_rank": 1},   # góc bừa bộn: chỉ có ở Quán lề đường
 }
 
 
-## Các món rời đang có ở hạng hiện tại.
+## Các món rời đang có: đúng hạng quán, và đã học món cần tới nó.
 static func prop_ids(g) -> Array:
-	return PROPS.keys().filter(func(id): return int(g.state.rank) <= int(PROPS[id].get("max_rank", 99)))
+	var learned: Array = g.state.menu.unlocked
+	return PROPS.keys().filter(func(id): return int(g.state.rank) <= int(PROPS[id].get("max_rank", 99)) and (not PROPS[id].has("dishes") or PROPS[id].dishes.any(func(d): return learned.has(d))))
 
 
 static func layout(g) -> Dictionary:
@@ -316,7 +320,7 @@ static func _world(c: Vector2i) -> Vector2:
 
 ## Lưới A* dựng lại khi bố cục bàn đổi.
 static func grid(g) -> AStarGrid2D:
-	var key := "%s|%s|%d|%s" % [g.state.tables, g.state.get("layout", {}), int(g.state.rank), g.state.line]
+	var key := "%s|%s|%s|%s" % [g.state.tables, g.state.get("layout", {}), prop_ids(g), g.state.line]
 	if _grid != null and key == _grid_key:
 		return _grid
 	var a := AStarGrid2D.new()

@@ -7,7 +7,7 @@
     { "id": "tomato_soup", "line": "vn_banhmi", "rank": 2, "name": "dish.tomato_soup", "icon": "🍲", "ingredients": { "tomato": 2, "egg": 1, "water": 1}, "difficulty": 17, "price": 27, "unlock": { "level": 12, "cost": 0}, "seasons": [3] },
     { "id": "chicken_rice", "line": "vn_banhmi", "rank": 2, "name": "dish.chicken_rice", "icon": "🍛", "ingredients": { "rice": 1, "chicken": 1, "onion": 1}, "difficulty": 26, "price": 38, "unlock": { "level": 13, "cost": 150} },
     { "id": "banh_mi", "line": "vn_banhmi", "name": "dish.banh_mi", "icon": "🥖", "ingredients": { "bread": 1, "pork": 1, "cucumber": 1, "cha_lua": 1, "pate": 1}, "difficulty": 15, "price": 50, "unlock": { "level": 1, "cost": 0}, "rank": 1, "seasons": [0] },
-    { "id": "banh_bao", "line": "vn_banhmi", "name": "dish.banh_bao", "icon": "🥟", "ingredients": { "flour": 1, "pork": 1, "quail_egg": 1}, "difficulty": 20, "price": 30, "unlock": { "level": 1, "cost": 0}, "rank": 1 },
+    { "id": "banh_bao", "line": "vn_banhmi", "name": "dish.banh_bao", "icon": "🥟", "ingredients": { "flour": 1, "pork": 1, "quail_egg": 1}, "difficulty": 20, "price": 30, "unlock": { "level": 2, "cost": 150}, "rank": 1 },
     { "id": "xoi_man", "line": "vn_banhmi", "name": "dish.xoi_man", "icon": "🍚", "ingredients": { "glutinous_rice": 1, "pate": 1, "lap_xuong": 1, "quail_egg": 1, "cha_lua": 1}, "difficulty": 16, "price": 45, "unlock": { "level": 1, "cost": 0}, "rank": 1 },
     { "id": "banh_mi_thit_nuong", "line": "vn_banhmi", "name": "dish.banh_mi_thit_nuong", "icon": "🥖", "ingredients": { "bread": 1, "pork": 2, "cucumber": 1, "carrot": 1, "herbs": 1}, "difficulty": 18, "price": 70, "unlock": { "level": 3, "cost": 300}, "rank": 1, "seasons": [2] },
     { "id": "banh_mi_nuong", "line": "vn_banhmi", "name": "dish.banh_mi_nuong", "icon": "🍞", "ingredients": { "bread": 1, "pork": 1, "herbs": 1}, "difficulty": 16, "price": 58, "unlock": { "level": 2, "cost": 200}, "rank": 1, "seasons": [2] },
@@ -70,7 +70,7 @@
       "cucumber": 24,
       "cha_lua": 24,
       "pate": 24,
-      "flour": 18,
+      "glutinous_rice": 12,
       "quail_egg": 30,
       "lap_xuong": 12
     }

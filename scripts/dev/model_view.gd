@@ -68,6 +68,23 @@ func _ready() -> void:
 	gm.albedo_color = Color(0.75, 0.7, 0.6)
 	ground.material_override = gm
 	add_child(ground)
+	if view.begins_with("hap"):   # bàn hấp: nồi hấp + ba chồng xửng, kèm một người đứng để so cỡ
+		var Steam := load("res://scripts/view/steam.gd")
+		var bench: Node3D = Steam.build()
+		add_child(bench)
+		print("Bàn hấp: %d tam giác (nồi %d, xửng %d)" % [Cart.triangles(bench), Steam.pot_mesh().get_faces().size() / 3, Steam.baskets_mesh().get_faces().size() / 3])
+		if view == "hap":
+			var n = Npc.new()
+			n.setup_person("main_nam")
+			n.position = Vector3(1.3, 0, -0.1)
+			add_child(n)
+		var eye := Camera3D.new()
+		add_child(eye)
+		eye.position = Vector3(0.5, 2.0, 3.0) if view == "hap" else Vector3(-0.2, 1.75, 2.1)
+		eye.look_at(Vector3(0.15, 0.75, 0) if view == "hap" else Vector3(0.0, 0.90, 0))
+		eye.fov = 38.0
+		eye.current = true
+		return
 	if view.begins_with("cart"):
 		_cart_view(view)
 		return
@@ -202,7 +219,7 @@ func _process(delta: float) -> void:
 		n.step(delta, walking, n.sit_blend > 0.5, n.get_meta("eat", false))
 
 
-## Soi xe bánh mì: --view=cart (cả cụm) | cart_case (tủ kính) | cart_top (bàn, nồi hấp) | cart_back | cart_basket | cart_grill
+## Soi xe bánh mì: --view=cart (cả cụm) | cart_case (tủ kính) | cart_top (bàn, thớt) | cart_back | cart_basket | cart_grill
 func _cart_view(what: String) -> void:
 	var t0 := Time.get_ticks_msec()
 	var skin: GDScript = Cart if OS.get_cmdline_user_args().has("--xe=go") else load("res://scripts/view/cart_inox.gd")

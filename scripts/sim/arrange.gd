@@ -150,6 +150,17 @@ static func settle(g, new_floor: bool) -> void:
 				g.state.layout[t.id] = _entry(fit, t.rot)
 
 
+## Vừa học món mở bếp nướng / bàn hấp: chỗ mặc định đang bị món khác chiếm thì đặt vào chỗ trống gần nhất.
+static func welcome(g, recipe: String) -> void:
+	for id in Floor.prop_ids(g):
+		if Floor.PROPS[id].get("dishes", []).has(recipe):
+			var p := Floor.place_of(g, id)
+			if _bump(g, id, p.pos, p.rot) != "":
+				var fit := nearest(g, id, p.pos, p.rot, 8.0)
+				if fit != Vector2.INF:
+					_layout(g)[id] = _entry(fit, p.rot)
+
+
 static func _layout(g) -> Dictionary:
 	if not g.state.has("layout"):
 		g.state.layout = {}
