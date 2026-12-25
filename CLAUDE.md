@@ -52,7 +52,10 @@ scripts/view/     greybox.gd: lát cắt greybox xe bánh mì 3D (scenes/greybox
                   batch.gd: vẽ gộp vật giống nhau bằng MultiMesh (renderer Mobile KHÔNG tự gộp) - vật lặp nhiều (ghế, món, cây) phải đi qua đây; mesh_kit.gd: gộp khối cơ bản thành một lưới màu đỉnh
                   Viền là lưới riêng không đổ bóng (Furniture.dress); đèn dùng Furniture.mobile_shadow (1 lớp bóng). Mục tiêu mỗi khung hình: ~200.000 tam giác kể cả viền, dưới 150-200 lần vẽ
                   Thử tải: scenes/stress_test.tscn (nút "Thử tải" ở bảng mở hàng); đo tự động: `godot --path . res://scenes/stress_test.tscn --disable-vsync -- --report [--near] [--no-outline] [--no-fire] [--no-street] [--night] [--npc=24]`
-scripts/ui/       debug_screen.gd: màn hình thử chữ + nút (scenes/debug.tscn) - công cụ kiểm tra luật cho dev, không dùng để chơi
+scripts/ui/       giao diện "cuốn sổ của chủ quán" (luật + bố cục: docs/07-GIAO-DIEN.md). kit.gd: màu, chữ Mali, atlas, khung, nút; hud.gd: ví, lịch, đồng hồ, kệ nút, giấy nhắc, báo tin (`say`);
+                  ticket_rail.gd: dây phiếu khách; bubbles.gd: bong bóng + thẻ tên + xu bay vẽ đè lên cảnh 3D; panels.gd: các bảng (start, menu, shop, settings, guide, day); guide.gd: chữ mục Hướng dẫn (đổi luật thì xem lại); slide.gd: thanh kéo; prefs.gd: cài đặt theo máy (cỡ HUD). greybox.gd giữ `hud`, `panels`, `bubbles`
+                  Hình: assets/ui/atlas.png nướng từ tools/ui/svg + model thật bằng scripts/dev/bake_ui.gd (cần cửa sổ)
+                  debug_screen.gd: màn hình thử chữ + nút (scenes/debug.tscn) - công cụ kiểm tra luật cho dev, không dùng để chơi
 tests/           test_*.gd (mỗi hàm test_ là một test), run_tests.gd chạy hết
 tools/so-do/     web xem sơ đồ cấp quán (Vite + TS), có .gdignore để Godot bỏ qua
 ```

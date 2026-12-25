@@ -5,6 +5,7 @@ extends Node3D
 const Arrange := preload("res://scripts/sim/arrange.gd")
 const Floor := preload("res://scripts/sim/floor.gd")
 const Daylight := preload("res://scripts/view/daylight.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
 
 const PICK_LAYER := 2          ## lớp va chạm riêng, không đụng việc chạm khách lúc chơi
 const LIFT := 0.06             ## nhấc món lên khi đang kéo
@@ -100,8 +101,7 @@ func enter() -> void:
 	host.paused = true
 	_was_cam = [host.cam_target, host.cam_yaw, host.cam_elev, host.cam_dist]
 	_fly([Vector3(2.0, 0, 1.2), 0.0, 62.0, 13.5])
-	host.hud_bar.visible = false
-	host.hud_hint.visible = false
+	host.hud.visible = false
 	_ui.visible = true
 	host.lit_minute = -99.0
 	set_preview(false)
@@ -116,8 +116,7 @@ func leave() -> void:
 	selected = ""
 	host.paused = _was_paused
 	host.lit_minute = -99.0      # trả ánh sáng về giờ trong game
-	host.hud_bar.visible = true
-	host.hud_hint.visible = true
+	host.hud.visible = true
 	_ui.visible = false
 	_screen.visible = false
 	_show_crew(true)
@@ -155,7 +154,6 @@ func _show_crew(yes: bool) -> void:
 	for n in host.worker_nodes.values() + host.chef_nodes:
 		n.visible = yes
 	host.street.get_node("DayDien").visible = yes   # dây điện cắt ngang mặt lưới
-	host.camera.set_cull_mask_value(host.LABEL_LAYER, yes)   # bong bóng, tên quầy
 
 
 ## Gọi mỗi khung hình khi đang bật.
@@ -239,7 +237,7 @@ func _press_at(pos: Vector2, finger: int) -> bool:
 	var id := _item_at(pos)
 	if id == "":
 		return false
-	host.toast.text = ""
+	host.hud.say("")
 	select(id)
 	_drag = true
 	_moved = false
@@ -264,8 +262,7 @@ func _drag_to(pos: Vector2) -> void:
 	if to != _at:
 		_at = to
 		_why = Arrange.blocker(g, selected, to, rot)
-		host.toast.text = tr(_why) if _why != "" else ""   # đang đỏ thì nói ngay vì sao
-		host.toast_left = 60.0
+		host.hud.say(tr(_why) if _why != "" else "", 60.0)   # đang đỏ thì nói ngay vì sao
 		_refresh_ui()
 
 
@@ -296,7 +293,7 @@ func _send(cmd: Dictionary) -> void:
 	if not r.ok:
 		host._toast(tr(r.reason))
 	else:
-		host.toast.text = ""
+		host.hud.say("")
 
 
 func _turn(deg: int) -> void:
@@ -346,16 +343,26 @@ func _build_ui() -> void:
 	_title = Label.new()
 	words.add_child(_title)
 	_note = Label.new()
-	_note.add_theme_font_size_override("font_size", 18)
+	_note.add_theme_font_size_override("font_size", 24)
 	_note.modulate = Color(1, 1, 1, 0.8)
 	_note.clip_text = true
 	words.add_child(_note)
 	for deg in TURNS:
-		_turn_btns.append(host._button(row, "Xoay %d°" % deg, _turn.bind(deg)))
-	_drop_btn = host._button(row, "Bỏ chọn", select.bind(""))
-	_reset_btn = host._button(row, "Về mặc định", _reset)
-	_preview_btn = host._button(row, "Xem thử", func(): set_preview(not preview))
-	host._button(row, "Xong", leave)
+		_turn_btns.append(_button(row, "Xoay %d°" % deg, _turn.bind(deg)))
+	_drop_btn = _button(row, "Bỏ chọn", select.bind(""))
+	_reset_btn = _button(row, "Về mặc định", _reset)
+	_preview_btn = _button(row, "Xem thử", func(): set_preview(not preview))
+	_button(row, "Xong", leave)
+
+
+func _button(parent: Node, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(110, 84)
+	b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
 
 
 func _refresh_ui() -> void:
@@ -380,7 +387,8 @@ func _refresh_ui() -> void:
 
 static func _theme() -> Theme:
 	var th := Theme.new()
-	th.default_font_size = 24
+	th.default_font = Kit.font(600)
+	th.default_font_size = 28
 	th.set_color("font_color", "Label", INK)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "Button", INK)

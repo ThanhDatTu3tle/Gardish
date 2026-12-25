@@ -30,14 +30,18 @@ const Npc := preload("res://scripts/view/npc.gd")
 const Dishes := preload("res://scripts/view/dishes.gd")
 const ArrangeView := preload("res://scripts/view/arrange_view.gd")
 const People := preload("res://scripts/view/people.gd")
+const Menu := preload("res://scripts/sim/menu.gd")
+const Hud := preload("res://scripts/ui/hud.gd")
+const Panels := preload("res://scripts/ui/panels.gd")
+const Bubbles := preload("res://scripts/ui/bubbles.gd")
 const HAIR_COLORS := [Color(0.22, 0.16, 0.13), Color(0.35, 0.22, 0.12), Color(0.12, 0.1, 0.1), Color(0.55, 0.4, 0.2), Color(0.62, 0.62, 0.62)]
 
 const CARRY_AT := Vector3(0, 0.50, 0.33)   ## đĩa trên tay so với người bưng
 const WALK_LINE := 0.7   ## khách đi dọc vỉa hè, cách cửa quán chừng này về phía đường
-const LABEL_LAYER := 2   ## lớp hình của chữ nổi, để chế độ sắp xếp tắt cả loạt
 const LINE := "vn_banhmi"
+const BUBBLE_Y := 1.75      ## mũi bong bóng cao cách đất chừng này
+const LOW_STOCK := 5        ## món nào không đủ nấu chừng này phần thì nhắc đi chợ
 const GEAR := {"banh_mi_nuong": "bếp nướng", "banh_mi_thit_nuong": "bếp nướng", "banh_bao": "nồi hấp", "ha_cao": "xửng hấp"}   ## học món nào thì có đồ nấu nào (luật: Floor.PROPS "dishes")
-const MOOD_COLOR := {"green": Color(0.35, 0.75, 0.35), "yellow": Color(0.95, 0.75, 0.2), "red": Color(0.9, 0.25, 0.2)}
 const GUEST_COLORS := [Color(0.55, 0.65, 0.9), Color(0.9, 0.6, 0.55), Color(0.65, 0.85, 0.6), Color(0.85, 0.7, 0.9), Color(0.95, 0.8, 0.5)]
 
 var content
@@ -51,28 +55,19 @@ var camera: Camera3D
 var static_root: Node3D
 var table_sig := ""
 var party_nodes := {} ## id party -> Node3D
-var hero := "main_nu"   ## _build_ui gọi _toggle_hero() một lần nên mặc định thành main_nam
-var hero_btn: Button
+var hero := "main_nam"        ## chủ quán người chơi chọn ở bảng Mở hàng (chưa lưu vào ván)
 var worker_nodes := {} ## id worker -> Node3D
 var chef_nodes: Array[Node3D] = []
 var plate_batch: Node3D
 var food_batches := {}       ## món -> lô vẽ gộp
 var dish_nodes := {}         ## "o<id món>" hoặc "d<id bàn>#i" (đĩa dơ) -> { plate, food, full: thời gian ăn lúc bắt đầu }
-var table_labels := {} ## id bàn -> Label3D
 var chair_nodes := {} ## id bàn -> Array[{node, sp: Vector2, face: float, shift: float, origin: Vector3}]
 
 # HUD
-var hud_bar: PanelContainer
-var hud_top: Label
-var hud_hint: Label
-var toast: Label
-var toast_left := 0.0
-var play_btn: Button
-var speed_btns: Array[Button] = []
-var auto_btn: Button
-var day_panel: PanelContainer
-var day_text: Label
-var start_panel: PanelContainer
+var hud: Control              ## HUD (scripts/ui/hud.gd): ví, lịch, đồng hồ, dây phiếu, kệ nút
+var panels: Control           ## các bảng giữa màn hình (scripts/ui/panels.gd)
+var bubbles: Control          ## bong bóng khách, thẻ tên, xu bay (scripts/ui/bubbles.gd)
+var takings := 0              ## tiền vừa thu, chờ sự kiện khách rời bàn để cho xu bay từ bàn đó
 var street: Node3D
 var sun: DirectionalLight3D
 var sky: Environment
@@ -85,16 +80,10 @@ var item_nodes := {}          ## id món dời được (cart, grill, steam, bas
 var place_sig := ""
 var umbrellas: Node3D         ## dù gấp / đang kéo / bung
 var weather_view: Node3D      ## mưa, gió, nắng
-var umbrella_btn: Button
-var learn_panel: PanelContainer
-var learn_list: VBoxContainer
-var learn_paused := false
-var bench_btn: Button
 var seen_weather := ""
 var cart_model: Node3D        ## xe đang hiện (theo state.cart_skin)
 var cart_kit: GDScript = CartInox
 var cart_sig := ""
-var name_box: LineEdit
 var awning: MeshInstance3D    ## mái bạt xe bánh mì, mưa thì vươn ra
 var awning_out := 0.0         ## 0 = xếp trên nóc, 1 = vươn hết
 
@@ -168,6 +157,7 @@ func _ready() -> void:
 func _new_game() -> void:
 	arrange.leave()
 	game = Game.new(content, State.create(content, LINE, int(Time.get_unix_time_from_system()) % 100000))
+	game.event.connect(_on_event)
 	for id in party_nodes:
 		party_nodes[id].queue_free()
 	party_nodes.clear()
@@ -175,8 +165,7 @@ func _new_game() -> void:
 	place_sig = ""
 	seen_weather = ""
 	paused = true
-	start_panel.visible = true
-	day_panel.visible = false
+	panels.open("start")
 
 
 # ---------- dựng cảnh ----------
@@ -233,21 +222,6 @@ func _person(color: Color, height := 1.3) -> Node3D:
 	return n
 
 
-func _label3d(parent: Node3D, y: float, size := 64) -> Label3D:
-	var l := Label3D.new()
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.font_size = size
-	l.pixel_size = 0.006
-	l.outline_size = 14
-	l.modulate = Color(0.15, 0.1, 0.08)
-	l.outline_modulate = Color(1, 1, 1)
-	l.position.y = y
-	l.no_depth_test = true
-	l.layers = LABEL_LAYER
-	parent.add_child(l)
-	return l
-
-
 func _build_world() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
@@ -298,10 +272,6 @@ func _build_world() -> void:
 	var pass_node: Node3D = item_nodes.pass
 	pass_node.add_child(Cart.pass_table())   # bàn gỗ thấp, để không che bảng hiệu trên xe
 	_pickable(pass_node, Vector3(Floor.PASS_LENGTH + 0.2, 1.4, 0.9), {"type": "pass"}, Vector3(0, 0.7, 0))
-	var pl := _label3d(pass_node, 0.28, 34)
-	pl.position.z = 0.35
-	pl.text = "Quầy ra món"
-	pl.modulate = Color(0.4, 0.3, 0.2)
 
 	static_root = Node3D.new()
 	add_child(static_root)
@@ -341,7 +311,6 @@ func _sync_tables() -> void:
 	table_sig = sig
 	for c in static_root.get_children():
 		c.queue_free()
-	table_labels.clear()
 	chair_nodes.clear()
 	for id in item_nodes.keys():
 		if not Floor.PROPS.has(id):
@@ -373,92 +342,34 @@ func _sync_tables() -> void:
 		_pickable(n, Vector3(w + 0.8, 1.2, 2.0), {"type": "table", "id": t.id}, Vector3(0, 0.6, 0))
 		var room: Rect2 = Floor._table_rect(t.seats)
 		ArrangeView.add_handle(n, t.id, Vector3(room.size.x, 1.0, room.size.y), Vector3(0, 0.5, 0))
-		table_labels[t.id] = _label3d(n, 1.4, 44)
 	if int(game.state.get("bench", 0)) > 0:
 		var door := Floor.vec(content.layout_for(LINE).door)
 		var bench := _box(static_root, Vector3(2.4, 0.45, 0.5), Vector3(door.x - 1.8, 0.22, door.y - 0.6), Color(0.62, 0.62, 0.6))
 		bench.name = "GheDa"
 
 
-
-
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var th := Theme.new()
-	th.default_font_size = 24
-	root.theme = th
-	layer.add_child(root)
-
-	var bar := PanelContainer.new()
-	hud_bar = bar
-	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	bar.add_theme_stylebox_override("panel", _panel_style(Color(1, 0.97, 0.9, 0.92)))
-	root.add_child(bar)
-	var row := HBoxContainer.new()
-	bar.add_child(row)
-	hud_top = Label.new()
-	hud_top.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud_top.add_theme_color_override("font_color", Color(0.2, 0.14, 0.1))
-	row.add_child(hud_top)
-	play_btn = _button(row, "", _toggle_play)
-	for s in [1.0, 2.0, 3.0]:
-		speed_btns.append(_button(row, "x%d" % int(s), _set_speed.bind(s)))
-	auto_btn = _button(row, "", func(): auto_serve = not auto_serve)
-	_button(row, "Sắp xếp", func(): arrange.enter())
-	_button(row, "Đi chợ", _quick_market)
-	_button(row, "Học món", _open_learn)
-	umbrella_btn = _button(row, "Mua dù", _buy_umbrella)
-	bench_btn = _button(row, "Mua ghế đá", func(): _cmd({"type": "bench/buy"}, "Đã mua ghế đá: khách chờ bàn ngồi đây, kiên nhẫn lâu hơn"))
-
-	hud_hint = Label.new()
-	hud_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	hud_hint.offset_top = -64
-	hud_hint.offset_left = 16
-	hud_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud_hint.add_theme_color_override("font_color", Color(0.15, 0.1, 0.05))
-	hud_hint.add_theme_color_override("font_outline_color", Color(1, 1, 1))
-	hud_hint.add_theme_constant_override("outline_size", 8)
-	root.add_child(hud_hint)
-	toast = Label.new()
-	toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	toast.offset_top = 90
-	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast.add_theme_color_override("font_color", Color(0.75, 0.2, 0.1))
-	toast.add_theme_color_override("font_outline_color", Color(1, 1, 1))
-	toast.add_theme_constant_override("outline_size", 8)
-	root.add_child(toast)
-
-	start_panel = _center_panel(root, "Xe bánh mì của fen sắp mở hàng!\n\nKhách tới sẽ có bong bóng trên đầu cho biết đang cần gì.\nChạm vào khách (hoặc bàn) để bồi bàn đi làm việc đó.\nMón nấu xong nằm ở Quầy ra món: chạm khách đang chờ món là bồi bàn tự lấy rồi bưng.", "Mở hàng", _start)
-	name_box = LineEdit.new()
-	name_box.placeholder_text = "Đặt tên quán (vd: Tu3tle)"
-	name_box.max_length = Shop.NAME_MAX
-	name_box.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_box.custom_minimum_size = Vector2(0, 60)
-	name_box.text_changed.connect(func(t: String): game.dispatch({"type": "shop/rename", "name": t}))   # bảng trên xe đổi theo ngay
-	start_panel.get_child(0).add_child(name_box)
-	start_panel.get_child(0).move_child(name_box, 1)
-	hero_btn = _button(start_panel.get_child(0), "", _toggle_hero)
-	_toggle_hero()
+	bubbles = Bubbles.new()
+	layer.add_child(bubbles)
+	bubbles.setup(self)
+	hud = Hud.new()
+	layer.add_child(hud)
+	hud.setup(self)
+	panels = Panels.new()
+	var over := CanvasLayer.new()   # bảng nằm trên dải báo tin và thanh sắp xếp
+	over.layer = 3
+	add_child(over)
+	over.add_child(panels)
+	panels.setup(self)
 	if OS.get_cmdline_user_args().has("--nu"):
-		_toggle_hero()
-	_button(start_panel.get_child(0), "Thử tải (đo số hình/giây)", func(): get_tree().change_scene_to_file("res://scenes/stress_test.tscn"))
-	learn_panel = _center_panel(root, "", "Đóng", _close_learn)
-	learn_list = VBoxContainer.new()
-	learn_panel.get_child(0).add_child(learn_list)
-	learn_panel.get_child(0).move_child(learn_list, 1)
-	learn_panel.visible = false
-	day_panel = _center_panel(root, "", "Sang ngày mới", _next_day)
-	day_text = day_panel.get_child(0).get_child(0)
+		pick_hero("main_nu")
 
 
-## Chọn chủ quán nam hay nữ trước khi mở hàng (tạm để ở bảng này tới khi có màn hình chọn nhân vật; chưa lưu vào ván).
-func _toggle_hero() -> void:
-	hero = _other_hero()
-	hero_btn.text = "Chủ quán: %s (chạm để đổi)" % ("Nam" if hero == "main_nam" else "Nữ")
+## Đổi chủ quán nam / nữ (tạm chọn ở bảng Mở hàng tới khi có màn hình chọn nhân vật).
+func pick_hero(id: String) -> void:
+	hero = id
 	for key in worker_nodes.keys():   # dựng lại người ở khung hình sau
 		worker_nodes[key].queue_free()
 	worker_nodes.clear()
@@ -471,47 +382,8 @@ func _other_hero() -> String:
 	return "main_nu" if hero == "main_nam" else "main_nam"
 
 
-func _panel_style(color: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = color
-	sb.set_corner_radius_all(14)
-	sb.set_content_margin_all(14)
-	return sb
-
-
-func _button(parent: Node, text: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(70, 52)
-	b.pressed.connect(cb)
-	parent.add_child(b)
-	return b
-
-
-func _center_panel(root: Control, text: String, button: String, cb: Callable) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	p.grow_vertical = Control.GROW_DIRECTION_BOTH
-	p.custom_minimum_size = Vector2(720, 0)
-	p.add_theme_stylebox_override("panel", _panel_style(Color(1, 0.97, 0.9, 0.97)))
-	root.add_child(p)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 16)
-	p.add_child(v)
-	var l := Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_color_override("font_color", Color(0.2, 0.14, 0.1))
-	v.add_child(l)
-	var b := _button(v, button, cb)
-	b.custom_minimum_size = Vector2(0, 64)
-	return p
-
-
 func _start() -> void:
-	start_panel.visible = false
+	panels.close()
 	paused = false
 
 
@@ -525,7 +397,7 @@ func _toggle_play() -> void:
 
 func _next_day() -> void:
 	game.dispatch({"type": "day/next"})
-	day_panel.visible = false
+	panels.close()
 	paused = false
 
 
@@ -536,10 +408,6 @@ func _weather_news(id: String) -> String:
 	return tr(content.weathers[id].name) + (". " + mood if mood != "" else "")
 
 
-func _buy_umbrella() -> void:
-	_cmd({"type": "umbrella/buy"}, "Đã mua một cây dù (%d xu), cất ở góc bừa bộn" % int(content.umbrella_rules.price))
-
-
 ## Tạm thời (chưa có cảnh chợ): mua đủ nguyên liệu cho khoảng 1 ngày như bot.
 func _quick_market() -> void:
 	var before: int = game.state.money
@@ -547,44 +415,37 @@ func _quick_market() -> void:
 	_toast("Đã mua nguyên liệu hết %d xu" % (before - game.state.money) if before > game.state.money else "Kho còn đủ, chưa cần mua")
 
 
-## Tạm thời (chưa có cảnh thực đơn): bảng học món, ghi rõ món nào mở bếp nướng, nồi hấp, xửng hấp.
-func _open_learn() -> void:
-	if learn_panel.visible:
-		return
-	learn_paused = paused
-	paused = true
-	learn_panel.visible = true
-	_fill_learn()
-
-
-func _close_learn() -> void:
-	learn_panel.visible = false
-	paused = learn_paused
-
-
-func _fill_learn() -> void:
-	for c in learn_list.get_children():
-		c.queue_free()
+## Món của hạng này chưa học, xếp theo cấp rồi giá.
+func to_learn() -> Array:
 	var s: Dictionary = game.state
 	var ids: Array = content.recipes_for(LINE).filter(func(id): return int(content.recipes[id].rank) <= int(s.rank) and not s.menu.unlocked.has(id))
 	ids.sort_custom(func(a, b): return int(content.recipes[a].unlock.level) * 100000 + int(content.recipes[a].unlock.cost) < int(content.recipes[b].unlock.level) * 100000 + int(content.recipes[b].unlock.cost))
-	(learn_panel.get_child(0).get_child(0) as Label).text = "Học món mới" if not ids.is_empty() else "Đã học hết món của hạng này"
-	for id in ids:
-		var r: Dictionary = content.recipes[id]
-		var row := HBoxContainer.new()
-		learn_list.add_child(row)
-		var l := Label.new()
-		l.text = tr(r.name) + ("  (có thêm %s)" % _new_gear(id) if _new_gear(id) != "" else "")
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.add_theme_color_override("font_color", Color(0.2, 0.14, 0.1))
-		row.add_child(l)
-		var b := _button(row, "Cấp %d · %d xu" % [int(r.unlock.level), int(r.unlock.cost)], _learn.bind(id))
-		b.custom_minimum_size = Vector2(230, 52)
-		b.disabled = int(s.level) < int(r.unlock.level) or int(s.money) < int(r.unlock.cost)
+	return ids
+
+
+## Món học được ngay (đủ cấp, đủ tiền): số trên nút Thực đơn.
+func learnable() -> Array:
+	return to_learn().filter(func(id): return int(game.state.level) >= int(content.recipes[id].unlock.level) and int(game.state.money) >= int(content.recipes[id].unlock.cost))
+
+
+## Có món đang bán mà kho không còn đủ nấu vài phần: dấu "!" trên nút Đi chợ.
+func low_stock() -> bool:
+	return Menu.available(game, LOW_STOCK).size() < game.state.menu.active.size()
+
+
+## Bấm một món đồ trên kệ gỗ.
+func shelf_pressed(id: String) -> void:
+	match id:
+		"market":
+			_quick_market()
+		"arrange":
+			arrange.enter()
+		_:
+			panels.open(id)
 
 
 ## Đồ nấu sẽ có thêm khi học món này; rỗng nếu không có, hoặc quán đã có đồ đó nhờ món khác.
-func _new_gear(id: String) -> String:
+func new_gear(id: String) -> String:
 	var gear: String = GEAR.get(id, "")
 	for other in game.state.menu.unlocked:
 		if GEAR.get(other, "") == gear:
@@ -593,14 +454,12 @@ func _new_gear(id: String) -> String:
 
 
 func _learn(id: String) -> void:
-	var gear := _new_gear(id)
+	var gear := new_gear(id)
 	_cmd({"type": "menu/learn", "recipe": id}, "Đã học %s%s" % [tr(content.recipes[id].name), ", quán có thêm " + gear if gear != "" else ""])
-	_fill_learn()
 
 
-func _toast(text: String) -> void:
-	toast.text = text
-	toast_left = 2.5
+func _toast(text: String, hold := 2.6) -> void:
+	hud.say(text, hold)
 
 
 # ---------- vòng lặp ----------
@@ -651,11 +510,10 @@ func _process(delta: float) -> void:
 	_sync_dishes()
 	if arrange.on:
 		arrange.update()
-	_sync_hud()
-	if toast_left > 0.0:
-		toast_left -= delta
-		if toast_left <= 0.0:
-			toast.text = ""
+	bubbles.visible = not arrange.on
+	if bubbles.visible:
+		bubbles.sync(delta)
+	hud.sync(delta)
 
 
 ## Dựng xe khi đổi kiểu xe hoặc đổi tên quán.
@@ -694,56 +552,105 @@ func _sync_awning(flow: float, plan: bool) -> void:
 
 
 func _show_day_end() -> void:
-	var st: Dictionary = game.state.restaurant.stats
-	memo.dishes = int(st.get("dishes", 0))
-	day_text.text = "Hết ngày %d!\n\nPhục vụ xong %d bàn · %d bàn bỏ về\nBán %d món · Thu %d xu (tiền tip %d)\n\nTiền hiện có: %d xu" % [
-		game.state.day, st.get("served", 0), st.get("walkouts", 0), st.get("dishes", 0),
-		int(st.get("revenue", 0)) + int(st.get("tips", 0)), st.get("tips", 0), game.state.money]
-	day_panel.visible = true
+	memo.dishes = int(game.state.restaurant.stats.get("dishes", 0))
+	panels.open("day")
 
 
-func _sync_hud() -> void:
+## Sự kiện từ lõi: tiền vào thì xu bay từ bàn khách về ví, lên cấp / lên sao thì báo.
+func _on_event(name: String, data: Dictionary) -> void:
+	match name:
+		"money/earned":
+			hud.money_moved(int(data.amount))
+			takings = int(data.amount) if data.reason == "sales" else 0
+		"money/spent", "money/charged":
+			hud.money_moved(-int(data.amount))
+		"party/left":
+			if data.ate and takings > 0 and party_nodes.has(data.id):
+				bubbles.fly_coins(party_nodes[data.id].get_meta("bubble"), takings, hud.purse_spot())
+			takings = 0
+		"level/up":
+			_toast("Lên cấp %d!" % int(data.level), 3.5)
+		"star/up":
+			_toast("Quán được %d sao rồi!" % int(data.star), 3.5)
+
+
+## Việc nên làm lúc này, cho tờ giấy nhắc: [icon, câu]. Rỗng = không có gì phải nhắc.
+func hint() -> Array:
 	var s: Dictionary = game.state
-	var d := Calendar.date_of(content, s.day)
-	hud_top.text = "Ngày %d · %s · %02d:%02d · %s    %d xu · Cấp %d · %d sao" % [
-		s.day, tr(content.calendar.weekdays[d.weekday]), int(s.minute) / 60, int(s.minute) % 60,
-		tr(content.weathers[s.weather.id].name), s.money, s.level, s.star]
-	play_btn.text = "▶" if paused else "II"
-	for i in speed_btns.size():
-		speed_btns[i].toggle_mode = true
-		speed_btns[i].set_pressed_no_signal(absf(speed - float(i + 1)) < 0.01)
-	auto_btn.text = "Tự phục vụ: bật" if auto_serve else "Tự phục vụ: tắt"
-	var tables := Floor.tables(game).size()
-	umbrella_btn.visible = s.rank <= int(content.umbrella_rules.get("max_rank", 1)) and int(s.umbrellas.owned) < tables
-	umbrella_btn.text = "Dù %d xu (%d/%d)" % [int(content.umbrella_rules.price), int(s.umbrellas.owned), tables]
-	bench_btn.visible = int(s.get("bench", 0)) == 0
-	hud_hint.text = _hint()
-
-
-func _hint() -> String:
-	var s: Dictionary = game.state
-	if not Floor.accepting(game, float(s.minute)) and s.restaurant.parties.is_empty():
-		return "Chưa tới giờ bán (06:00–12:00, 14:00–18:00, 19:00–21:00). Bấm x3 cho nhanh."
 	if not Crew.player_ok(game):
-		return "Bạn kiệt sức rồi! (bảng Đội làm ở phần sau - tạm thời chờ tới giờ ăn)"
-	var me := Service.player(game)
-	if not me.task.is_empty():
-		return "Bồi bàn đang đi làm việc..."
-	var t := Service.auto_task(game, me)
-	match t.get("kind", ""):
-		"menu":
-			return "Có khách chờ menu: chạm vào khách đó."
-		"order":
-			return "Khách xem menu xong rồi: chạm để ghi món."
-		"pickup", "serve":
-			return "Món đã xong: chạm vào khách đang chờ món để bưng."
-		"clean":
-			return "Có bàn dơ: chạm vào bàn để dọn."
-		"umbrella":
-			return "Trời mưa! Chạm vào góc bừa bộn (hoặc bàn trống) để đi lấy dù ra che." if t.open else "Tạnh mưa rồi: chạm vào góc bừa bộn để cất dù."
+		return ["warn", "Bạn kiệt sức rồi, chờ tới giờ ăn cho lại sức nhé."]
 	if Weather.needs_umbrella(game) and int(s.umbrellas.owned) == 0:
-		return "Trời mưa mà chưa có dù: chỉ còn khách mua mang về. Bấm Dù 300 xu để mua."
-	return ""
+		return ["umbrella", "Mưa rồi mà chưa có dù, chỉ còn khách mua mang về. Mua dù ở Mua sắm."]
+	if not Floor.accepting(game, float(s.minute)) and s.restaurant.parties.is_empty():
+		return ["wait", "Quán đang nghỉ. Tranh thủ đi chợ, xếp lại quán, hoặc tua nhanh."]
+	var job := next_job()
+	match job.get("kind", ""):
+		"menu":
+			return ["menu", "Có khách chờ menu."]
+		"order":
+			return ["note", "Khách xem menu xong, tới ghi món thôi."]
+		"pickup", "serve":
+			return ["bell", "Món xong rồi, bưng ra cho khách."]
+		"clean":
+			return ["sponge", "Có bàn dơ, chạm vào bàn để dọn."]
+		"umbrella":
+			return ["umbrella", "Trời mưa! Chạm góc bừa bộn để lấy dù." if job.open else "Tạnh mưa rồi, chạm góc bừa bộn để cất dù."]
+	return []
+
+
+func next_job() -> Dictionary:
+	var me := Service.player(game)
+	return Service.auto_task(game, me) if me.task.is_empty() else {}
+
+
+## Bấm giấy nhắc việc: đưa camera tới chỗ cần làm, bong bóng khách đó nhảy lên cho dễ thấy.
+func show_job() -> void:
+	var job := next_job()
+	if job.has("party") and party_nodes.has(job.party):
+		_look_at_party(int(job.party))
+	elif job.has("table") and item_nodes.has(job.table):
+		_glide(item_nodes[job.table].position)
+	elif job.get("kind", "") == "pickup":
+		_glide(item_nodes.pass.position)
+
+
+func _look_at_party(id: int) -> void:
+	bubbles.focus_id = id
+	bubbles.focus_left = 1.4
+	_glide(party_nodes[id].get_meta("bubble"))
+
+
+## Lướt camera vừa đủ để một chỗ lọt vào khoảng trống giữa HUD; đang thấy rõ rồi thì camera đứng yên.
+func _glide(at: Vector3) -> void:
+	var k: float = hud.zoom
+	var box := Rect2(Vector2.ZERO, hud.size * k).grow_individual(-130, -200 * k, -130, -200 * k)
+	var from := cam_target
+	var goal := Vector3(clampf(at.x, -6.0, 10.0), 0, clampf(at.z, -1.0, 5.5))
+	var to := goal
+	for i in 21:
+		cam_target = from.lerp(goal, i / 20.0)
+		_update_camera()
+		if not camera.is_position_behind(at) and box.has_point(camera.unproject_position(at)):
+			to = cam_target
+			break
+	cam_target = from
+	_update_camera()
+	if to.is_equal_approx(from):
+		return
+	create_tween().tween_method(func(v: Vector3):
+		cam_target = v
+		_update_camera(), from, to, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Chạm một phiếu trên dây: như chạm vào khách đó.
+func ticket_pressed(id: int) -> void:
+	if id < 0:
+		_toast("Khách đang chờ bàn trống, dọn bàn nhanh nhé")
+		return
+	var p := Customers.find(game, id)
+	if not p.is_empty():
+		_look_at_party(id)
+		_act_on_party(p)
 
 
 # ---------- khách ----------
@@ -834,18 +741,13 @@ func _sync_parties(delta: float) -> void:
 			person.step(vis_dt, moving, seated, seated and p.phase == "eating")
 			center += person.position
 		center /= maxf(1.0, people.size())
-		var bubble: Label3D = node.get_meta("bubble")
-		bubble.visible = p.phase != "walking"
-		bubble.position = (center if p.table == "" else targets[0] - Vector3(0, 0, Floor.seat_offset(0, 2).y)) + Vector3(0, 2.1, 0)
+		var over: Vector3 = (center if p.table == "" else targets[0] - Vector3(0, 0, Floor.seat_offset(0, 2).y)) + Vector3(0, BUBBLE_Y if p.table != "" else BUBBLE_Y - 0.35, 0)
 		if p.table != "" and p.table != Floor.TAKEAWAY:
 			var tp := Floor.table_pos(game, p.table)
-			bubble.position = Vector3(tp.x, 2.1, tp.y)
-		bubble.text = _bubble_text(p)
-		var mood := Customers.mood(game, p)
-		var waiting: bool = ["wait_menu", "wait_order", "wait_food", "queue"].has(p.phase)
-		bubble.modulate = MOOD_COLOR[mood].darkened(0.25) if waiting else Color(0.3, 0.25, 0.2)
+			over = Vector3(tp.x, BUBBLE_Y, tp.y)
+		node.set_meta("bubble", over)
 		var pick: StaticBody3D = node.get_meta("pick")
-		pick.position = bubble.position - Vector3(0, 1.3, 0)
+		pick.position = Vector3(over.x, 0.8, over.z)
 	# Khách đã đi: cho đi bộ ra đường rồi mới biến mất
 	for id in party_nodes.keys():
 		if alive.has(id):
@@ -853,7 +755,6 @@ func _sync_parties(delta: float) -> void:
 		var node: Node3D = party_nodes[id]
 		if not node.has_meta("leaving"):
 			node.set_meta("leaving", true)
-			(node.get_meta("bubble") as Label3D).visible = false
 			(node.get_meta("pick") as StaticBody3D).queue_free()
 		var gone := true
 		var door := Floor.vec(content.layout_for(LINE).door)
@@ -910,8 +811,7 @@ func _make_party(p: Dictionary) -> Node3D:
 		node.add_child(person)
 		people.append(person)
 	node.set_meta("people", people)
-	var bubble := _label3d(node, 0, 44)
-	node.set_meta("bubble", bubble)
+	node.set_meta("bubble", Vector3.ZERO)
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -922,34 +822,6 @@ func _make_party(p: Dictionary) -> Node3D:
 	node.add_child(body)
 	node.set_meta("pick", body)
 	return node
-
-
-func _bubble_text(p: Dictionary) -> String:
-	var ratio := float(p.patience) / maxf(1.0, float(p.patience_max))
-	var bar := ""
-	for i in 5:
-		bar += "●" if ratio > i / 5.0 else "○"
-	match p.phase:
-		"queue":
-			return "Chờ bàn\n" + bar
-		"wait_menu":
-			return "Menu?\n" + bar
-		"reading":
-			return "(đang xem menu)"
-		"wait_order":
-			return "Gọi món!\n" + bar
-		"wait_food":
-			var n := 0
-			var ready := 0
-			for o in game.state.restaurant.orders:
-				if int(o.party) == int(p.id) and o.state != "served":
-					n += 1
-					if o.state == "ready":
-						ready += 1
-			return ("Món xong rồi!" if ready > 0 else "Chờ %d món" % n) + "\n" + bar
-		"eating":
-			return "Ngon!" if not p.takeaway else "Cảm ơn!"
-	return ""
 
 
 # ---------- bồi bàn, đầu bếp, món ----------
@@ -965,9 +837,6 @@ func _sync_workers(delta: float) -> void:
 			node = Npc.new()
 			if not node.call("setup_person", hero if key == "player" else _other_hero()):   # phục vụ tạm mượn model chủ quán giới còn lại
 				node.call("setup", Color(0.95, 0.95, 0.95) if key == "player" else Color(0.6, 0.8, 0.95), Color(0.2, 0.15, 0.12), 3 if key == "player" else 1)
-			var cap := _label3d(node, 1.6, 44)
-			cap.text = "Bạn" if key == "player" else "Phục vụ"
-			node.set_meta("cap", cap)
 			add_child(node)
 			worker_nodes[key] = node
 		var target := Vector3(float(w.pos[0]), 0, float(w.pos[1]))
@@ -979,10 +848,6 @@ func _sync_workers(delta: float) -> void:
 		node.set("carrying", not w.carrying.is_empty() or w.get("umbrella", false))
 		node.set("reaching", w.task.get("kind", "") == "umbrella" and float(w.work) > 0.0)
 		node.call("step", delta * (0.0 if paused else speed), (node.position - before_w).length() > 0.004, false, false)
-		var cap: Label3D = node.get_meta("cap")
-		cap.text = "Bạn" if key == "player" else "Phục vụ"
-		if key == "player" and not Crew.player_ok(game):
-			cap.text = "Bạn (kiệt sức)"
 	for key in worker_nodes.keys():
 		if not alive.has(key):
 			worker_nodes[key].queue_free()
@@ -996,20 +861,12 @@ func _sync_kitchen() -> void:
 		if not c.call("setup_person", _other_hero()):
 			c.call("setup", Color(1, 1, 1), Color(0.2, 0.15, 0.12), 3)
 		c.position = Vector3(-0.78 + chef_nodes.size() * 1.35, 0, -0.85)   # đứng sau xe, đi theo xe
-		c.set_meta("cap", _label3d(c, 1.55, 36))
 		item_nodes.cart.add_child(c)
 		chef_nodes.append(c)
 	for i in chef_nodes.size():
 		chef_nodes[i].call("step", get_process_delta_time() * (0.0 if paused else speed), false, false, false)
-		var cap: Label3D = chef_nodes[i].get_meta("cap")
-		if i >= chefs.size():
-			chef_nodes[i].visible = false
-			continue
-		var cooking := ""
-		for o in game.state.restaurant.orders:
-			if o.state == "cooking" and int(o.chef) == int(chefs[i].id):
-				cooking = "nấu %d%%" % int(float(o.progress) * 100)
-		cap.text = cooking
+		chef_nodes[i].visible = i < chefs.size()
+		chef_nodes[i].set_meta("chef", int(chefs[i].id) if i < chefs.size() else -1)
 
 
 ## Món ăn theo từng chặng: quầy ra món -> tay bồi bàn -> trước mặt khách (vơi dần) -> đĩa dơ chờ dọn.
@@ -1127,7 +984,7 @@ func _zoom_cam(factor: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if game == null or start_panel.visible or day_panel.visible:
+	if game == null or panels.current != "":
 		return
 	# Điện thoại phát cả sự kiện chuột giả từ ngón tay: bỏ qua, chỉ dùng sự kiện chạm
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
@@ -1191,6 +1048,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _pick_at(pos: Vector2) -> void:
 	if arrange.on:   # chạm ra ngoài: bỏ chọn
 		arrange.select("")
+		return
+	var party: int = bubbles.hit(pos)   # bong bóng nằm trên cùng nên xét trước
+	if party >= 0:
+		_on_pick({"type": "party", "id": party})
 		return
 	var from := camera.project_ray_origin(pos)
 	var to := from + camera.project_ray_normal(pos) * 100.0
